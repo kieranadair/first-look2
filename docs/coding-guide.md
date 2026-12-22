@@ -10,6 +10,6 @@ User instructions take precedence over generic skill defaults.
 
 ## Checks
 
-On the prototype branch, run `./prototypes/check.sh` from the repository root for both analytical suites. It reads the checked-in evidence. Regenerate evidence only when the exercise inputs or logic change, then review the diff. Keep the prototype runner on that branch.
+Run `./prototypes/check.sh` from the repository root for both analytical suites. It reads the checked-in evidence. Regenerate evidence only when the exercise inputs or logic change, then review the diff.
 
 When the production project is established, give it one fast check command and run that same command in CI. Start with tests for metadata-driven eligibility of views and controls. Check numerical results as calculations are implemented.

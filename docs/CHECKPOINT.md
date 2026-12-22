@@ -4,9 +4,9 @@
 
 **Resume at `/to-spec`.** All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
 
-**Branch layout.** [Main](https://github.com/kieranadair/first-look2/blob/main/docs/CHECKPOINT.md) holds the current guidance, contracts, research and evidence. [Prototype branch](https://github.com/kieranadair/first-look2/tree/prototype/analytical-and-rule-exercises) adds the throwaway UI and executable exercises. Check the current branch and working tree before switching. Preserve local work.
+**Use `main` for all work.** Keep experimental source, review captures and tests under [prototypes](../prototypes/). Check the working tree on resume and preserve local changes.
 
-If Git reports a proxy connection failure on port 8080, retry the same command with escalated sandbox permissions, preserving proxy settings and TLS verification. Only if the checkout is empty, explicitly fetch the prototype branch and create it with `--no-track` because origin maps only HEAD. The earlier public corpus publication was approved. Preserve source attributions and documented rights limitations.
+If Git reports a proxy connection failure on port 8080, retry the same command with escalated sandbox permissions, preserving proxy settings and TLS verification. Only if the checkout is empty, fetch `refs/heads/main:refs/remotes/origin/main` from origin. If the local branch is missing and origin maps only HEAD, use `git checkout --no-track -b main origin/main`. The earlier public corpus publication was approved. Preserve source attributions and documented rights limitations.
 
 Use [working decisions](product-conception.md#working-decisions) for scope and when to ask. Follow [AGENTS.md](../AGENTS.md) for task-specific references. The [earlier history](checkpoint-history.md) is archival. Older “next steps”, open questions and trial proposals in research notes do not override the [resolved decisions](https://github.com/kieranadair/first-look2/issues/1).
 
@@ -76,12 +76,12 @@ The [blocker review](research/investigation-blocker-review.md) covers the 2,290 
 ## Milestone handoff
 
 1. Review the diff and branch status. Update the next action here and link the relevant decision. Mark superseded guidance where future readers might follow it.
-2. Run the checks for changed work and record any remaining limits. Keep lasting guidance and evidence on `main`. Keep throwaway source and its tests on `prototype/analytical-and-rule-exercises`. Bring shared updates from main into the prototype branch.
-3. When publication is authorised, commit the reviewed files, push without force and verify the remote branch tips against local commits. If work remains local, state exactly what is unsynced in the handoff.
+2. Run the checks for changed work and record any remaining limits. Keep the checkpoint, evidence and corresponding prototype changes together on `main`.
+3. When publication is authorised, commit the reviewed files, push without force and verify that remote `main` matches the local commit. If work remains local, state exactly what is unsynced in the handoff.
 
 For missing Matt Pocock skills, check the [upstream skills directory](https://github.com/mattpocock/skills/tree/main/skills).
 
-## Reproduction commands for the prototype branch
+## Reproducing the analytical exercises
 
 ```sh
 ./prototypes/check.sh
@@ -98,7 +98,7 @@ Semantic specimen checks use `jsonschema`; dataset evidence scripts are in `data
 
 https://first-look-layout-prototype.kieran-adair324288.chatgpt.site
 
-Owner-private; do not change audience or republish as part of resuming. Original A/B/C UI source and old review captures are on the prototype branch. Published static export is also archived there under `prototypes/published-site/`. Exact Site IDs/version are in `docs/site-deployment.json`; separate Sites checkout `/workspace/sites/first-look-prototype` is not automatically synced with GitHub. Original source-page photographs remain in the conversation, not locally archived.
+Owner-private; do not change audience or republish as part of resuming. Original A/B/C UI source and old review captures are in `prototypes/analytical-experience/`. The published static export is archived under `prototypes/published-site/`. Exact Site IDs/version are in `docs/site-deployment.json`; separate Sites checkout `/workspace/sites/first-look-prototype` is not automatically synced with GitHub. Original source-page photographs remain in the conversation, not locally archived.
 
 ## Follow-up on category changes
 

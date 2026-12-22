@@ -12,6 +12,6 @@ An analyst data-sensemaking investigation grounded in Stephen Few's *Now You See
 
 **Publication status:** saved to GitHub after explicit user approval of public publication. The source-rights notes below remain applicable.
 
-`main` holds the checkpoint, research, generated evidence and attributed sample corpus. Throwaway UI and rule-exercise source lives on [prototype/analytical-and-rule-exercises](https://github.com/kieranadair/first-look2/tree/prototype/analytical-and-rule-exercises). Check out that branch to run the examples; these are prototypes, not a production application or validated automated inference system.
+Use `main` for all project work. The [prototypes](prototypes/) directory contains the UI studies, analytical exercises and tests. Run `./prototypes/check.sh` from the repository root to check both analytical suites.
 
 Sample source attribution, pinned revisions, hashes and usage-rights limitations are preserved in [the corpus report](docs/research/sample-dataset-corpus.md) and [manifest](data/samples/manifest.json). No blanket licence for third-party datasets is asserted.

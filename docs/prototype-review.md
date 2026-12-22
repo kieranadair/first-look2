@@ -29,4 +29,4 @@ Continue through section-level prototypes, likely one per Few section, so each c
 
 ## Shared experience settled
 
-[Explore the analytical page and control experience](https://github.com/kieranadair/first-look2/issues/5#issuecomment-7946376736) records the decision. See [the product conception](product-conception.md#interface-direction-selected-through-prototype-review) for navigation and control scope. The reviewed study and captures are preserved on the prototype branch. Section-level chart refinements can wait until the build.
+[Explore the analytical page and control experience](https://github.com/kieranadair/first-look2/issues/5#issuecomment-7946376736) records the decision. See [the product conception](product-conception.md#interface-direction-selected-through-prototype-review) for navigation and control scope. The reviewed study and captures are preserved in [the prototype directory](../prototypes/analytical-experience/). Section-level chart refinements can wait until the build.

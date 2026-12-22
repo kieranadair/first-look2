@@ -37,7 +37,7 @@ The foreground server listens on `0.0.0.0:3000`. It needs a manual restart after
 
 This is an interface study, not a complete implementation of all 48 investigations or a stack decision. Semantic interpretations are manually supplied and visibly labelled as such; no LLM/Jev/statistical selector ran. Monetary units remain unspecified rather than assigning a currency not established in the source. Geographic boundary matching is not connected; the spatial page says so instead of fabricating a map. Metadata edits do not run a general rule engine. No backend persistence, uploads, model APIs or deployment are included.
 
-Source presentation uses a directly served HTML/CSS/JS prototype to make layout comparisons cheap. It does not select vanilla JavaScript over Streamlit/React for production. No variant has been selected. Capture the reviewed prototype on a throwaway branch once a design verdict exists; do not promote this code to production unchanged.
+This HTML/CSS/JS study informed the [selection of Analytical Journal](../../docs/prototype-review.md). Keep it as a design reference under `prototypes/`.
 
 Review captures are under `review/`. Operational checks used installed headless Chromium to render all sections, check local context, retained-parent drill-down, metadata editing, bins, time spans, and 390px overflow. These checks do not validate inference or the analytical rule engine.
 
