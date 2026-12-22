@@ -7,7 +7,7 @@ import streamlit as st
 
 from bars import control, show_comparison
 from contribution_charts import show_contributions
-from comparisons import compare
+from comparisons import compare, entity_fields
 from interpretation import interpret
 from metadata_review import FAMILIES, Review, analyse
 
@@ -70,10 +70,18 @@ def review_panel(review: Review) -> None:
 
 
 def show_categories(review: Review) -> None:
+    entities = entity_fields(review)
+    modes = ["Comparisons", "Contributions and concentration"]
+    if entities:
+        modes.append("Entity rankings")
     mode = control("categories", "mode", st.radio, "Explore", "Comparisons",
-                   options=["Comparisons", "Contributions and concentration"], horizontal=True)
+                   options=modes, horizontal=True)
     if mode == "Contributions and concentration":
         show_contributions(review)
+        return
+    if mode == "Entity rankings":
+        field = control("categories", "entity", st.selectbox, "Identify items by", None, options=entities)
+        show_comparison(compare(review, field, by_entity=True))
         return
     groupings = review.groupings()
     if not groupings:

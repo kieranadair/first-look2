@@ -104,7 +104,7 @@ Select a category or an entity key and a count or additive total. Each share
 uses the original whole for that calculation. Groups must partition that
 whole and have defined, nonnegative values. For example, Superstore orders
 partition by Region but overlap by Category. Signed rankings remain under
-**Comparisons**.
+**Comparisons** for categories and **Entity rankings** for identified items.
 
 Set the child field’s **Parent** in **Categories and hierarchies** during
 metadata review. Expand an item to see its children alongside the parent

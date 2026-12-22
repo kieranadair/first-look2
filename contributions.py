@@ -1,9 +1,7 @@
 from dataclasses import dataclass, field, replace
 from math import fsum, isclose, isfinite
 
-import pandas as pd
-
-from comparisons import Comparison, compare
+from comparisons import compare, entity_fields
 from metadata_review import Review
 
 
@@ -38,39 +36,25 @@ class Contributions:
 
 
 def item_fields(review: Review) -> list[str]:
-    return review.groupings() + [
-        col for col in review.data if review.get("Role", col).value == "identifier"
-        and review.get("Entity", col).value and review.data[col].notna().all()
-        and review.data[col].nunique() >= 2
-    ]
+    return review.groupings() + entity_fields(review)
 
 
-def by_entity(review: Review, grouping: str, base: Comparison) -> Comparison:
-    keys = review.data[grouping]
-    result = Comparison(grouping, base.grain, ())
-    for name, calc in base.available.items():
-        if calc.operation == "rows":
-            values = keys.value_counts()
-        elif calc.operation == "valid":
-            values = review.data[calc.inputs[0]].groupby(keys).count()
-        elif calc.operation == "distinct" and grouping not in calc.inputs:
-            values = review.data[calc.inputs[0]].groupby(keys).nunique()
-        elif calc.operation == "total":
-            values = pd.to_numeric(review.data[calc.inputs[0]]).groupby(keys).sum(min_count=1)
-        else:
-            continue
-        result.add(calc.operation, name, calc.unit, calc.inputs, values, population=calc.population)
-    return result
+def partition(values: dict[str, float | None], whole: float) -> tuple[dict[str, float], str]:
+    defined = {k: v for k, v in values.items() if v is not None and isfinite(v) and v >= 0}
+    if not defined or len(defined) != len(values):
+        return {}, "Every item needs a defined, nonnegative contribution"
+    if not isclose(fsum(defined.values()), whole, rel_tol=1e-12):
+        return {}, "Items overlap or do not cover the whole"
+    return defined, ""
 
 
-def contributions(review: Review, grouping: str, base: Comparison | None = None) -> Contributions:
+def contributions(review: Review, grouping: str) -> Contributions:
     result = Contributions(grouping)
-    base = base or compare(review)
-    if grouping not in item_fields(review):
-        result.failed["Grouping"] = "Requires a category or identified entities with complete keys"
-        return result
-    grouped = (by_entity(review, grouping, base) if review.get("Role", grouping).value == "identifier"
-               else compare(review, grouping))
+    base = compare(review)
+    grouped = compare(review, grouping, by_entity=grouping in entity_fields(review))
+    for status, reasons in ((result.failed, grouped.failed), (result.unresolved, grouped.unresolved)):
+        status.update({name: reason for name, reason in reasons.items()
+                       if name == "Grouping" or name.startswith(("Total ", "Distinct "))})
     for name, calc in grouped.available.items():
         if calc.operation not in ("rows", "valid", "total", "distinct"):
             continue
@@ -81,20 +65,19 @@ def contributions(review: Review, grouping: str, base: Comparison | None = None)
                 result.unresolved[name] = base.unresolved.get(name, "Whole is not established")
             continue
         whole = base.available[name].values["All rows"]
-        values = {key: value for key, value in calc.values.items() if value is not None and isfinite(value)}
         if whole is None or not isfinite(whole) or whole <= 0:
             result.failed[name] = "Shares need a positive whole"
-        elif len(values) != len(calc.values) or min(values.values()) < 0:
-            result.failed[name] = "Every group must have a defined, nonnegative contribution"
-        elif not isclose(fsum(values.values()), whole, rel_tol=1e-12):
-            result.failed[name] = "Groups overlap or do not cover the whole"
+            continue
+        values, reason = partition(calc.values, whole)
+        if reason:
+            result.failed[name] = reason
         else:
             result.available[name] = Contribution(name, calc.unit, calc.population, whole, values)
-    attach_children(review, grouping, list(result.available.values()))
+    attach_children(review, grouping, list(result.available.values()), result)
     return result
 
 
-def attach_children(review: Review, grouping: str, parents: list[Contribution]) -> None:
+def attach_children(review: Review, grouping: str, parents: list[Contribution], result: Contributions) -> None:
     if not parents:
         return
     for (name, scope), fact in review.facts.items():
@@ -103,6 +86,7 @@ def attach_children(review: Review, grouping: str, parents: list[Contribution]) 
         child = scope[0]
         pairs = review.data[[grouping, child]].fillna("").drop_duplicates()
         if pairs[child].duplicated().any():
+            result.failed[f"{grouping} → {child}"] = "Children belong to multiple parents"
             continue
         members = pairs.groupby(grouping)[child].agg(list).to_dict()
         detail = compare(review, child)
@@ -110,19 +94,18 @@ def attach_children(review: Review, grouping: str, parents: list[Contribution]) 
         for parent in parents:
             calc = detail.available.get(parent.label)
             if not calc:
+                status = result.failed if parent.label in detail.failed else result.unresolved
+                status[f"{parent.label} by {child}"] = detail.failed.get(
+                    parent.label, detail.unresolved.get(parent.label, "Child calculation unavailable"))
                 continue
             branches = {}
             for key, amount in parent.values.items():
-                values = {}
-                for item in members[key]:
-                    value = calc.values[item]
-                    if value is None or not isfinite(value) or value < 0:
-                        break
-                    values[item] = value
+                values, reason = partition({k: calc.values[k] for k in members[key]}, amount)
+                if reason:
+                    result.failed[f"{parent.label} · {key} → {child}"] = reason
                 else:
-                    if isclose(fsum(values.values()), amount):
-                        branches[key] = replace(parent, values=values, children={})
+                    branches[key] = replace(parent, values=values, children={})
             if branches:
                 parent.children[child] = branches
                 descendants.extend(branches.values())
-        attach_children(review, child, descendants)
+        attach_children(review, child, descendants, result)

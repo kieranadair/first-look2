@@ -41,6 +41,7 @@ def test_superstore_drill_keeps_all_parents_and_the_original_denominator(orders)
     assert furniture.shares["Chairs"] == pytest.approx(617 / 9994 * 100)
     assert sum(furniture.shares.values()) == pytest.approx(rows.shares["Furniture"])
     assert len(rows.values) == 3
+    assert "Total Profit · Furniture → Sub-Category" in category.failed
     profit = category.available["Total Profit"]
     assert "Furniture" not in profit.children["Sub-Category"]
     assert "Technology" in profit.children["Sub-Category"]
@@ -84,9 +85,25 @@ def test_analyst_can_expand_shares_and_switch_to_treemap_and_pareto():
     app.main.radio[0].set_value("Contributions and concentration").run()
     assert not app.exception
     app.main.selectbox[-1].select("East").run()
-    assert len(app.main.get("bidi_component")) == 2
+    shares = [table.value for table in app.dataframe if "% of whole" in table.value]
+    assert shares[0]["Item"].tolist() == ["East", "West"]
+    assert shares[0]["% of whole"].tolist() == [60, 40]
+    assert shares[1]["Item"].tolist() == ["A", "B"]
+    assert shares[1]["% of whole"].tolist() == [40, 20]
     assert any("5 rows" in caption.value for caption in app.caption)
     for chart in ["Treemap", "Pareto"]:
         app.main.radio[-1].set_value(chart).run()
         assert not app.exception
-        assert app.main.get("bidi_component")
+        assert app.main.radio[-1].value == chart
+    assert app.dataframe[0].value["Cumulative %"].tolist() == [60, 100]
+
+
+def test_entity_rankings_and_unavailable_share_reasons():
+    review = analyse("clients.csv", b"Client ID,Net\na,5\na,4\nb,-2")
+    assert "Total Net" in contributions(review, "Client ID").unresolved
+    review.correct("Add across rows", ("Net",), "no")
+    assert "Total Net" in contributions(review, "Client ID").failed
+    review.correct("Add across rows", ("Net",), "yes")
+    assert "Total Net" in contributions(review, "Client ID").failed
+    ranking = compare(review, "Client ID", by_entity=True)
+    assert ranking.available["Total Net"].values == {"a": 9, "b": -2}

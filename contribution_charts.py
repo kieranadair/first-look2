@@ -35,6 +35,9 @@ def share_bars(review: Review, field: str, data: Contribution, key: str) -> None
                     "label": {"show": True, "position": "right", "formatter": "{c}%"},
                     "data": [round(shares[item], 3) for item in order]}],
     }, height=f"{50 + len(order) * 35}px", key=f"share-{key}")
+    with st.expander(f"Contribution values by {field}"):
+        st.dataframe([{"Item": labels[k], "Value": data.values[k], "% of whole": shares[k]}
+                      for k in order], hide_index=True)
     branches = {name: children for name, children in data.children.items()
                 if any(k in children for k in order)}
     if not branches:
@@ -70,7 +73,7 @@ def treemap(data: Contribution, key: str) -> None:
         field = control(key, f"level-{fields}", st.selectbox, "Show detail by", None, options=choices)
         fields.append(field)
         layer = [branch for parent in layer for branch in parent.children.get(field, {}).values()]
-    st.caption("Area shows contribution. Colour identifies the parent group. Percentages use the original whole.")
+    st.caption("Area shows contribution. Colour distinguishes groups. Percentages use the original whole.")
     st_echarts(options={
         "animation": False,
         "tooltip": {"renderMode": "richText"},
@@ -104,6 +107,10 @@ def pareto(data: Contribution, key: str) -> None:
              "lineStyle": {"color": "#ad592f"}, "data": [total for _, _, total in points]},
         ],
     }, height="440px", key=f"pareto-{key}")
+    with st.expander("Cumulative contributions"):
+        st.dataframe([{"Item": labels[item], "Rank": rank, "% of items": rank / len(points) * 100,
+                       "% of whole": share, "Cumulative %": cumulative}
+                      for rank, (item, share, cumulative) in enumerate(points, 1)], hide_index=True)
 
 
 @st.fragment

@@ -83,13 +83,19 @@ class Comparison:
                                             denominator, population, divisor_values)
 
 
+def operation_scope(review: Review, col: str, grouping: str | None) -> tuple[str, ...]:
+    if grouping and review.get("Role", grouping).value == "category":
+        return col, grouping
+    return (col,)
+
+
 def total_supported(result: Comparison, review: Review, col: str, groups: pd.Series) -> bool:
     label = f"Total {col}"
     kind = review.get("Quantity kind", col).value
     if kind in ("rate", "ratio", "percentage", "average"):
         result.failed[label] = f"A supplied {kind} cannot be summed"
         return False
-    scope = (col, result.grouping) if result.grouping else (col,)
+    scope = operation_scope(review, col, result.grouping)
     rows_allowed = result.allowed(label, review.get("Add across rows", *scope).value, "Row additivity")
     time_allowed = True
     valid = review.data[col].notna()
@@ -106,12 +112,21 @@ def total_supported(result: Comparison, review: Review, col: str, groups: pd.Ser
     return rows_allowed and time_allowed
 
 
-def compare(review: Review, grouping: str | None = None) -> Comparison:
+def entity_fields(review: Review) -> list[str]:
+    return [col for col in review.data if review.get("Role", col).value == "identifier"
+            and review.get("Entity", col).value and review.data[col].notna().all()
+            and review.data[col].nunique() >= 2]
+
+
+def compare(review: Review, grouping: str | None = None, *, by_entity: bool = False) -> Comparison:
     frame = review.data
     groups = frame[grouping].fillna("") if grouping else pd.Series("All rows", index=frame.index)
     result = Comparison(grouping, review.get("Row meaning").value or "Source row",
                         review.order(grouping) if grouping else ())
-    if grouping and (review.get("Role", grouping).value != "category" or frame[grouping].nunique() < 2):
+    if by_entity and grouping not in entity_fields(review):
+        result.failed["Grouping"] = "Requires two or more identified entities with complete keys"
+        return result
+    if not by_entity and grouping and (review.get("Role", grouping).value != "category" or frame[grouping].nunique() < 2):
         result.failed["Grouping"] = "Requires a category with two or more observed levels"
         return result
     rows = frame.groupby(groups, sort=False).size()
@@ -119,7 +134,7 @@ def compare(review: Review, grouping: str | None = None) -> Comparison:
     counts = {"Rows": rows}
     entities: dict[str, str] = {}
     for col in frame:
-        if review.get("Role", col).value != "identifier":
+        if col == grouping or review.get("Role", col).value != "identifier":
             continue
         entity = review.get("Entity", col).value
         if not entity:
@@ -157,7 +172,7 @@ def compare(review: Review, grouping: str | None = None) -> Comparison:
         result.add("valid", f"Valid {col}", "observations", (col,), valid, population=f"Valid {col}")
         result.add("coverage", f"Valid {col} / Rows", "fraction", (col,), valid / rows,
                    "Rows", divisors=rows)
-        scope = (col, grouping) if grouping else (col,)
+        scope = operation_scope(review, col, grouping)
         if result.allowed(f"Mean {col}", review.get("Mean", *scope).value, "Observation mean"):
             result.add("mean", f"Mean {col}", unit, (col,), total / valid.where(valid > 0),
                        f"Valid {col}", f"Valid {col}", valid)
