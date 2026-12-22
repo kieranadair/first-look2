@@ -2,8 +2,8 @@ import csv
 import re
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime
 from io import BytesIO, StringIO
+from typing import Literal
 
 from openpyxl import load_workbook
 
@@ -12,6 +12,14 @@ from openpyxl import load_workbook
 class RowCounts:
     field: str
     bars: list[tuple[str, int]]
+
+    @property
+    def labels(self) -> list[str]:
+        values = [value for value, _ in self.bars]
+        blank = "(empty cell)"
+        while blank in values:
+            blank += "*"
+        return [value or blank for value in values]
 
 
 def read_table(filename: str, content: bytes) -> list[list[str]]:
@@ -27,42 +35,49 @@ def read_table(filename: str, content: bytes) -> list[list[str]]:
         book.close()
 
 
-def infer_role(field: str, values: tuple[str, ...]) -> str:
-    if re.search(r"(customer|patient|employee|first|last)[ _-]*name$", field, re.I):
-        return "identifier"
-    if re.search(r"(^|[\W_])(id|identifier|uuid|key)($|[\W_])", field, re.I):
-        return "identifier"
-    observed = [value for value in values if value != ""]
-    unique = set(observed)
-    if len(unique) < 2:
-        return "constant"
-    if all(re.fullmatch(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?", v.strip())
-           for v in unique):
-        return "number"
-    try:
-        for value in unique:
-            datetime.fromisoformat(value)
-        return "time"
-    except ValueError:
-        pass
-    if len(unique) == len(observed):
-        return "possible identifier"
-    return "category"
+Role = Literal["identifier", "number", "time", "possible identifier", "category"]
 
 
 @dataclass(frozen=True)
 class Field:
-    role: str
+    role: Role
     order: tuple[str, ...] = ()
 
 
-def infer_field(name: str, values: tuple[str, ...]) -> Field:
-    role = infer_role(name, values)
-    levels = ("low", "medium", "high")
-    observed = set(values) - {""}
-    if role != "identifier" and all(v.casefold() in levels for v in observed):
-        return Field("category", tuple(sorted(observed, key=lambda v: levels.index(v.casefold()))))
-    return Field(role)
+def infer_field(name: str, counts: Counter[str], observed: set[str]) -> Field:
+    words = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
+    if observed == {"0", "1"} and re.match(r"(is|has)[ _-]", words, re.I):
+        return Field("category")
+    if re.search(r"(^|[ _-])(type|category)[ _-]id$", words, re.I) and any(
+        counts[v] > 1 for v in observed
+    ):
+        return Field("category")
+    if re.search(r"(customer|patient|employee|first|last)[ _-]*name$", words, re.I):
+        return Field("identifier")
+    if re.search(r"(^|[\W_])(id|identifier|uuid|key)($|[\W_])", words, re.I):
+        return Field("identifier")
+
+    scales = (
+        ("low", "medium", "high"),
+        ("very negative", "negative", "neutral", "positive", "very positive"),
+    )
+    for levels in scales:
+        if all(v.casefold() in levels for v in observed):
+            order = sorted(observed, key=lambda v: (levels.index(v.casefold()), v))
+            return Field("category", tuple(order))
+
+    number = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+    if all(number.fullmatch(v.strip()) for v in observed):
+        return Field("number")
+    date = re.compile(
+        r"(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})"
+        r"(?:[ T]\d{1,2}:\d{2}.*)?"
+    )
+    if all(date.fullmatch(v.strip()) for v in observed):
+        return Field("time")
+    if all(counts[v] == 1 for v in observed):
+        return Field("possible identifier")
+    return Field("category")
 
 
 def investigate(
@@ -74,10 +89,14 @@ def investigate(
     headers, *rows = table
     charts = []
     for name, values in zip(headers, zip(*rows, strict=True), strict=True):
-        field = (reviewed or {}).get(name) or infer_field(name, values)
-        if field.role != "category" or len(set(values) - {""}) < 2:
+        counts = Counter(values)
+        observed = set(counts) - {""}
+        if len(observed) < 2:
             continue
-        bars = Counter(values).most_common()
+        field = (reviewed or {}).get(name) or infer_field(name, counts, observed)
+        if field.role != "category":
+            continue
+        bars = counts.most_common()
         if field.order:
             ranks = {value: i for i, value in enumerate(field.order)}
             bars.sort(key=lambda pair: ranks.get(pair[0], len(ranks)))

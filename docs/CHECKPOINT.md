@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Implementation tickets published.** The [First Look specification](https://github.com/kieranadair/first-look2/issues/9) has 17 approved sub-issues. Implementation has not begun. Start with [First working investigation](https://github.com/kieranadair/first-look2/issues/10) when the build is requested. Use GitHub’s native blockers to determine which tickets can start next.
+**First working investigation implemented.** [#10](https://github.com/kieranadair/first-look2/issues/10) delivers the first row-count charts under [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#11](https://github.com/kieranadair/first-look2/issues/11) for automated metadata acquisition and editable review. Check GitHub’s native blockers before starting subsequent tickets.
+
+Run the app and checks using the [README](../README.md#run-first-look). Last local run passed type checking, 13 app tests and 32 historical tests. The upload checks cover UTF-8 CSV and the first XLSX sheet through Streamlit, including chart mounting. Visual review stays with the owner. Role and order inference in investigation.py is provisional. Numeric codes and unique labels may need reviewed roles. The Bike Sharing free-bike sample has constant flags and vehicle type, so no C01 comparison is expected for those fields.
 
 All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
 

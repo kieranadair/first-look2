@@ -9,10 +9,13 @@ from investigation import RowCounts, investigate
 VISIBLE_BARS = 16
 
 
+def escape_echarts_js_marker(value: str) -> str:
+    return value.replace("--x_x--0_0--", "--x_x--\u200b0_0--")
+
+
 def show_counts(chart: RowCounts) -> None:
     st.subheader(f"Rows by {chart.field}")
-    labels = [value.replace("--x_x--0_0--", "--x_x--\u200b0_0--") or "(blank)"
-              for value, _ in chart.bars]
+    labels = [escape_echarts_js_marker(value) for value in chart.labels]
     long_list = len(labels) > VISIBLE_BARS
     options = {
         "grid": {"left": 0, "right": 90 if long_list else 60, "top": 6,

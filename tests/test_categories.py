@@ -1,4 +1,5 @@
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 from openpyxl import Workbook
@@ -52,8 +53,6 @@ EF,None,1,2020-03-20 08:47:01,F,x""")
 
 
 def test_superstore_groups_records_without_ranking_entity_names():
-    from pathlib import Path
-
     path = Path("data/samples/flat/tableau_superstore__orders.csv")
     groups = {c.field: c.bars for c in investigate(path.name, path.read_bytes())}
     assert "Customer Name" not in groups
@@ -81,5 +80,33 @@ def test_upload_in_first_section(extension):
     data = upload(extension, ["Order ID", "Region", "Priority", "Value"])
     app.sidebar.file_uploader[0].set_value((f"table.{extension}", data, "application/octet-stream")).run()
     assert not app.exception
+    assert len(app.main.get("bidi_component")) == len(app.main.subheader)
     assert [heading.value for heading in app.main.subheader] == ["Rows by Region", "Rows by Priority"]
     assert "4 source rows" in app.main.caption[0].value
+
+
+def test_repeated_camel_case_identifier_does_not_become_a_category():
+    charts = investigate("extract.csv", b"CustomerID,Region\nAB,N\nAB,N\nCD,S")
+    assert [chart.field for chart in charts] == ["Region"]
+
+
+def test_call_center_orders_sentiment_and_withholds_dates():
+    path = Path("data/samples/flat/rwfd_call_center.csv")
+    groups = {c.field: c.bars for c in investigate(path.name, path.read_bytes())}
+    assert [value for value, _ in groups["sentiment"]] == [
+        "Very Negative", "Negative", "Neutral", "Positive", "Very Positive"
+    ]
+    assert "call_timestamp" not in groups
+
+
+def test_blank_label_does_not_hide_literal_token():
+    chart, = investigate("tokens.csv", b"Group,n\n(blank),1\n,2\nA,3\nA,4")
+    assert chart.labels == ["A", "(blank)", "(empty cell)"]
+
+
+def test_coded_groups_are_distinct_from_record_ids_and_quantities():
+    data = b"item_id,type_id,is_ready,qty\n1,2,0,0\n1,2,1,1\n2,3,0,0"
+    assert {c.field: c.bars for c in investigate("codes.csv", data)} == {
+        "type_id": [("2", 2), ("3", 1)],
+        "is_ready": [("0", 2), ("1", 1)],
+    }

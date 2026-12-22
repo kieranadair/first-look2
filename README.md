@@ -34,6 +34,6 @@ The first section counts source rows for each inferred category. Ties keep
 source order. Long lists have a slider. Empty cells form a separate group.
 
 This first slice uses provisional roles. Repeated text labels suggest a
-category, while unique labels, likely identifiers, numbers and ISO dates
-are withheld. Low, medium and high have a natural order. Full metadata
+category, while unique labels, likely identifiers, ordinary measurements and date-like values
+are withheld. Low to high and negative to positive scales retain their natural order. Full metadata
 acquisition and editable review follow in [#11](https://github.com/kieranadair/first-look2/issues/11).
