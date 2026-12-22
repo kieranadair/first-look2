@@ -2,7 +2,7 @@
 
 ## Start here
 
-The user requested a GitHub checkpoint before a fresh conversation. The canonical documents, corpus and generated evidence are on `main`. All throwaway source studies are on `prototype/analytical-and-rule-exercises`; check out that branch to run the scripts. It includes this same documentation baseline. This is a save/handoff, not approval of unresolved designs or closure of the active decision.
+The user requested a GitHub checkpoint before a fresh conversation. The canonical documents, corpus and generated evidence are committed on local `main`. All throwaway source studies are being captured on local `prototype/analytical-and-rule-exercises`; check out that branch to run the scripts. **GitHub publication is BLOCKED:** automatic approval review rejected the push because the repository is public and sample redistribution rights are unspecified. No source commits have been pushed. The user needs to explicitly approve public publication of the full corpus/generated artifacts or provide another authorised destination. Do not retry or work around the rejection without that approval. It includes this same documentation baseline. A local Git bundle at `/workspace/first-look2-checkpoint.bundle` preserves both branches. This is a save/handoff, not approval of unresolved designs or closure of the active decision.
 
 Read `AGENTS.md`, this file, `docs/product-conception.md`, `docs/investigation-framework.md`, then `docs/dataset-capabilities.md`. Load `docs/coding-guide.md` when coding. The earlier detailed context is preserved in `docs/checkpoint-history.md`; this checkpoint supersedes its stale current-state and uncommitted-status claims.
 
