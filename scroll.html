@@ -13,14 +13,19 @@
   state.section = section;
   const target = state.offsets[section] || 0;
   main.onscroll = null;
+  const pending = new AbortController();
+  for (const event of ["wheel", "pointerdown", "keydown", "touchstart"]) {
+    main.addEventListener(event, () => pending.abort(), {signal: pending.signal, passive: true});
+  }
   const deadline = performance.now() + 5000;
   function restore() {
-    if (main.firstLook !== state || state.section !== section) return;
-    main.scrollTop = target;
-    if (main.scrollTop < target && performance.now() < deadline) {
+    if (main.firstLook !== state || state.section !== section) return pending.abort();
+    if (!pending.signal.aborted) main.scrollTop = target;
+    if (!pending.signal.aborted && main.scrollTop < target && performance.now() < deadline) {
       requestAnimationFrame(restore);
       return;
     }
+    pending.abort();
     main.onscroll = () => {
       if (main.scrollHeight > main.clientHeight) state.offsets[section] = main.scrollTop;
     };

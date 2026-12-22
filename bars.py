@@ -11,13 +11,18 @@ def safe_label(value: str) -> str:
     return value.replace("--x_x--0_0--", "--x_x--\u200b0_0--")
 
 
-def aligned_bars(view: Comparison, selected: list[str], order: list[str], expanded: bool) -> None:
+def filtered_groups(view: Comparison, order: list[str]) -> dict[str, str]:
     display = dict(zip(order, group_labels(order)))
     if len(order) > VISIBLE_BARS:
         chosen = control(view.grouping, "filter", st.multiselect, f"Show only · {view.grouping}",
                          [], options=list(display.values()), placeholder="All groups")
         if chosen:
-            order[:] = [key for key in order if display[key] in chosen]
+            return {key: label for key, label in display.items() if label in chosen}
+    return display
+
+
+def aligned_bars(view: Comparison, selected: list[str], display: dict[str, str], expanded: bool) -> None:
+    order = list(display)
     capacity = VISIBLE_BARS * 2 if expanded else VISIBLE_BARS
     start = 0
     if len(order) > capacity:
@@ -66,7 +71,7 @@ def control(group, name, widget, label, default, **kwargs):
     value = saved.get(key, default)
     if widget == st.multiselect:
         value = [item for item in value if item in kwargs["options"]]
-        kwargs["default"] = value or default
+        kwargs["default"] = value
     elif widget == st.slider:
         kwargs["value"] = min(value, kwargs["max_value"])
     else:
@@ -75,19 +80,19 @@ def control(group, name, widget, label, default, **kwargs):
     return saved[key]
 
 
-def details(view: Comparison, selected: list[str], order: list[str]) -> None:
+def details(view: Comparison, selected: list[str], display: dict[str, str]) -> None:
     if control(view.grouping, "details", st.checkbox, "Values, denominators and eligibility", False):
         st.text(f"Observation: {view.grain}  ·  Grouping: {view.grouping or 'Whole table'}")
         st.dataframe([{
             "Calculation": name, "Operation": calc.operation, "Inputs": ", ".join(calc.inputs) or "Source rows",
             "Population": calc.population, "Unit": calc.unit, "Denominator": calc.denominator,
         } for name, calc in view.available.items()], hide_index=True)
-        data: dict[str, list] = {"Group": group_labels(order)}
+        data: dict[str, list] = {"Group": list(display.values())}
         for name in selected:
             calc = view.available[name]
-            data[name] = [calc.values[key] for key in order]
+            data[name] = [calc.values[key] for key in display]
             if calc.divisors:
-                data[f"{name} · denominator"] = [calc.divisors[key] for key in order]
+                data[f"{name} · denominator"] = [calc.divisors[key] for key in display]
         st.dataframe(data, hide_index=True)
         decisions = [{"Calculation": name, "Status": status, "Reason": reason}
                      for status, flags in (("Failed", view.failed), ("Unresolved", view.unresolved))
@@ -101,7 +106,7 @@ def show_comparison(view: Comparison) -> None:
     if view.grouping is None:
         st.dataframe([{"Calculation": name, "Value": calc.values["All rows"], "Unit": calc.unit}
                       for name, calc in view.available.items()], hide_index=True)
-        details(view, list(view.available), ["All rows"])
+        details(view, list(view.available), {"All rows": "All rows"})
         return
     heading = st.empty()
     labels = list(view.available)
@@ -113,7 +118,8 @@ def show_comparison(view: Comparison) -> None:
     heading.subheader(f"{'Rows' if selected[0] == 'Rows' else 'Comparisons'} by {view.grouping}")
     order = view.rank(selected[0])
     expanded = control(view.grouping, "expanded", st.toggle, "Expand chart", False)
-    aligned_bars(view, selected, order, expanded)
+    display = filtered_groups(view, order)
+    aligned_bars(view, selected, display, expanded)
     if any(view.available[k].peers for k in selected):
         st.caption("Dashed line · median     Shading · middle 50%     Both use all groups, including hidden ones.")
-    details(view, selected, order)
+    details(view, selected, display)

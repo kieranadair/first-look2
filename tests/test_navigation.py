@@ -16,19 +16,19 @@ def opened_app():
 
 def test_all_sections_keep_the_table_and_metadata_review_available():
     app = opened_app()
-    sections = app.sidebar.radio[0].options
-    assert [option.split("  ")[-1] for option in sections] == [
+    sections = [option.split("  ")[-1] for option in app.sidebar.radio[0].options]
+    assert sections == [
         "Variation within categories", "Variation within measures", "Variation across space",
         "Variation through time", "Quantitative relationships", "Categorical relationships",
         "Multiple perspectives and variables",
     ]
     for section in sections[1:]:
-        app.sidebar.radio[0].set_value(section.split("  ")[-1]).run()
-        assert app.main.title[0].value == section.split("  ")[-1]
+        app.sidebar.radio[0].set_value(section).run()
+        assert app.main.title[0].value == section
         assert not app.main.subheader
     app.sidebar.toggle[0].set_value(True).run()
     assert "Observations and entities" in app.selectbox[0].options
-    app.sidebar.radio[0].set_value(sections[0].split("  ")[-1]).run()
+    app.sidebar.radio[0].set_value(sections[0]).run()
     assert [heading.value for heading in app.main.subheader] == ["Rows by Region", "Rows by Channel"]
 
 
@@ -59,9 +59,11 @@ def test_crowded_chart_filter_stays_local_and_resets_on_replacement():
     rows = "Area,Team,Cost\n" + "".join(f"A{i % 25},T{i % 20},{i}\n" for i in range(100))
     upload = ("crowded.csv", rows.encode(), "text/csv")
     app.sidebar.file_uploader[0].set_value(upload).run()
-    filters = [w for w in app.main.multiselect if w.label.startswith("Show only")]
-    assert len(filters) == 2
-    filters[0].set_value(["A4", "A6"]).run()
+    def filters():
+        return [w for w in app.main.multiselect if w.label.startswith("Show only")]
+
+    assert len(filters()) == 2
+    filters()[0].set_value(["A4", "A6"]).run()
     assert not app.exception
     app.main.checkbox[0].set_value(True).run()
     app.main.checkbox[1].set_value(True).run()
@@ -70,7 +72,15 @@ def test_crowded_chart_filter_stays_local_and_resets_on_replacement():
     assert len(tables[1]) == 20
     app.sidebar.radio[0].set_value("Variation across space").run()
     app.sidebar.radio[0].set_value("Variation within categories").run()
-    filters = [w for w in app.main.multiselect if w.label.startswith("Show only")]
-    assert filters[0].value == ["A4", "A6"]
+    assert filters()[0].value == ["A4", "A6"]
     app.sidebar.file_uploader[0].set_value(("second.csv", *upload[1:])).run()
-    assert all(not w.value for w in app.main.multiselect if w.label.startswith("Show only"))
+    assert all(not w.value for w in filters())
+
+
+def test_cleared_comparison_stays_on_rows():
+    app = opened_app()
+    app.main.multiselect[0].set_value([]).run()
+    app.sidebar.radio[0].set_value("Variation through time").run()
+    app.sidebar.radio[0].set_value("Variation within categories").run()
+    assert app.main.multiselect[0].value == []
+    assert app.main.subheader[0].value == "Rows by Region"
