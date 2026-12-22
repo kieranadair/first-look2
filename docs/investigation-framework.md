@@ -9,9 +9,9 @@ Statements labelled **candidate** or **open** remain untested or undecided. Purp
 ## End-to-end investigation
 
 1. The analyst supplies one prepared, curated flat CSV/Excel table. Source preparation and joins happen elsewhere.
-2. Automated profiling, types, tests, LLM descriptions and potentially typed decision models establish structural and analytical metadata. The first screen lets the analyst review and amend it.
+2. Invite an optional description. Follow the [agreed workflow](metadata-acquisition.md#agreed-workflow) to populate the entire contract automatically for review and correction.
 3. Populate one scrollable page per section below from prebuilt best-practice templates. The framework defines coverage; metadata/rules establish applicable fields, calculations, views and controls. Statistical/model evidence supports these choices rather than restricting the app to noteworthy results.
-4. The analyst examines variation within categories and measures, geography and time, then relationships among quantitative variables, categorical variables, and multiple perspectives. This records the supplied section order; enforced linear navigation and completion gates have not been specified.
+4. The analyst examines variation within categories and measures, geography and time, then relationships among quantitative variables, categorical variables, and multiple perspectives. Allow free navigation in this sequence. Returning to a section preserves the analyst’s place and local choices during the visit.
 5. Filtering and brushing support closer examination. View-level operations can select variables, regroup, aggregate, transform, compare, annotate or enrich where appropriate. Their exact availability is a later decision. Chat is not required.
 6. Return to the populated app as the reusable analytical environment. Saving views is optional. The aim is enough understanding of patterns, shape, relationships and holes to proceed with downstream work; no mandatory findings journal or significance-based completion test was requested.
 

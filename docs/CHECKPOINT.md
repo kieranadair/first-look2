@@ -2,11 +2,13 @@
 
 ## Start here
 
-The user requested a GitHub checkpoint before a fresh conversation. **Publication succeeded:** the canonical documents, corpus and generated evidence are on GitHub `main`; all throwaway source studies are on `prototype/analytical-and-rule-exercises`. Check out the prototype branch to run the scripts. Both branches include this documentation baseline. The user explicitly approved public publication of the full corpus/generated artifacts after the earlier automatic-review rejection; that block is resolved, not a pending permission request. Source attributions and unspecified-rights limitations remain documented; approval is not a new third-party licence grant.
+**Resume at `/to-spec`.** All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
 
-Start from https://github.com/kieranadair/first-look2/blob/main/docs/CHECKPOINT.md . Prototype source: https://github.com/kieranadair/first-look2/tree/prototype/analytical-and-rule-exercises . A local Git bundle at `/workspace/first-look2-checkpoint.bundle` is an additional backup. This save/handoff does not approve unresolved designs or close the active decision.
+**Branch layout.** [Main](https://github.com/kieranadair/first-look2/blob/main/docs/CHECKPOINT.md) holds the current guidance, contracts, research and evidence. [Prototype branch](https://github.com/kieranadair/first-look2/tree/prototype/analytical-and-rule-exercises) adds the throwaway UI and executable exercises. Check the current branch and working tree before switching. Preserve local work.
 
-Read `AGENTS.md`, this file, `docs/product-conception.md`, `docs/investigation-framework.md`, then `docs/dataset-capabilities.md`. Load `docs/coding-guide.md` when coding. The earlier detailed context is preserved in `docs/checkpoint-history.md`; this checkpoint supersedes its stale current-state and uncommitted-status claims.
+If Git reports a proxy connection failure on port 8080, retry the same command with escalated sandbox permissions, preserving proxy settings and TLS verification. Only if the checkout is empty, explicitly fetch the prototype branch and create it with `--no-track` because origin maps only HEAD. The earlier public corpus publication was approved. Preserve source attributions and documented rights limitations.
+
+Use [working decisions](product-conception.md#working-decisions) for scope and when to ask. Follow [AGENTS.md](../AGENTS.md) for task-specific references. The [earlier history](checkpoint-history.md) is archival. Older “next steps”, open questions and trial proposals in research notes do not override the [resolved decisions](https://github.com/kieranadair/first-look2/issues/1).
 
 ## Product and settled direction
 
@@ -14,18 +16,18 @@ Build an analyst workhorse for Few's **lay of the land**: understanding an unfam
 
 Current priority is the **system that establishes dataset properties and drives chart rules**, not the app interface. No predefined business metric catalogue: establish entities, summable/countable values, grain, categories, time, shape, hierarchy and joint structure; derive applicable totals, counts, means, ratios and transformations from reusable operations. Generated calculation records carry meaning/lineage, not individually authored metric definitions.
 
-Scripts measure; user-authorised subagents interpret gaps using evidence. Preserve origins and scope. Existing agent judgements are useful exercise inputs, not independent expert truth or a deployed external LLM/Jev pipeline.
+Use [the agreed workflow](metadata-acquisition.md#agreed-workflow). Optional analyst context, source information, skrub, Python libraries and automated checks come first. The LLM API fills remaining gaps. Present the complete contract for review and correction. Existing subagent interpretations are planning evidence. Live integration belongs to the build.
 
-**All assignments passing their metadata criteria are included.** No top-K or interestingness gate. Statistical evidence can choose useful initial defaults/groupings. Hierarchy drill and selectors can reduce upfront rendering while retaining all eligible coverage. Related small multiples belong in coherent comparison containers.
+**All assignments passing their metadata criteria are included.** No top-K or interestingness gate. Statistical evidence can choose useful initial defaults/groupings. Showing every eligible permutation in Few’s sequence is welcome. Use drill-down or selectors when they help inspection. Chart count alone is no reason to hide comparisons. Related small multiples belong in coherent comparison containers.
 
-Whole-app prototyping is paused. Analytical Journal (variant A) won the overall feel, but chart coverage/presentation/interactions were far from the target. Future visual prototypes should work section by section, using chart examples the user can supply. Do not restart layout selection or broad purpose grilling. Streamlit/ECharts preferred; final stack still open.
+Whole-app prototyping is paused. Analytical Journal (variant A) won the overall feel, but chart coverage/presentation/interactions were far from the target. Future visual prototypes should work section by section, using chart examples the user can supply. Do not restart layout selection or broad purpose grilling. Use Python, Streamlit and Apache ECharts via `streamlit-echarts`. Check responsiveness and navigation with many charts during the first section prototype. React with TypeScript is a fallback only for material limitations.
 
 ## Current executable exercise
 
 - `prototypes/operation-inventory/`: reusable operation generator and nine passing tests.
 - Input: `docs/research/dataset-property-fixtures.json`, manually normalised from profiles and scoped subagent interpretations, no named metric list.
 - Output: `docs/research/operation-inventory.json`, **865 operation/grouping assignments** across seven datasets. Means use valid field-value counts; a computational sum for a mean does not authorise a business activity total. Count ratios are not automatically composition or mean memberships. Twenty field/population total properties withheld (six failed, fourteen unresolved) without blocking their valid means/counts.
-- `prototypes/investigation-inventory/`: executable criteria exercise, **15 passing tests**.
+- `prototypes/investigation-inventory/`: executable criteria exercise, **23 tests including the follow-up exercises**.
 - Output: `docs/research/investigation-inventory.json`, **7,434 assignment/family records: 2,741 pass, 2,403 fail, 2,290 unresolved**. **26 of 48 variants** have passing records. Every variant has coverage records in each dataset, not exhaustive generation of every possible binding.
 - Policy: `docs/research/investigation-exercise-policy.json` contains explicitly provisional cardinality, empirical quantile/bin, singleton, window, scale and interaction settings. These are NOT approved product defaults.
 - Group-comparison families preserve all supported pair choices without materialising one record per chart. Overlays and interactions are variants too. Counts above are NOT standalone chart counts.
@@ -46,6 +48,8 @@ Subagent review caught/fixed false failures for mixed profiles and ungrouped fre
 
 ## Interaction principles
 
+Assume one prepared table with a manageable number of fields, even when fairly wide. Follow Few’s sequence of predefined graphs. Use ordinary website navigation. Scrolling leaves expanded charts open and returning to a step preserves the analyst’s place and local choices during the visit. Keep selections within the chart and its linked companions. Skip cross-section selection transfer and global dashboard filters. Focus design effort on the metadata and rules that populate the graphs.
+
 Filtering removes data only when removal helps clarity/inspection; it is not a substitute for comparison. Brushing retains surrounding context. Contribution drill retains parents and children against the **same original whole total**. Category-by-region belongs in categorical relationships. Context dimensions can become panels or optional filters when useful. No automatic universal rebasing of percentages or peer references. Time needs absence-as-zero versus unobserved, recorded precision versus cadence, supported grains and scoped coverage.
 
 ## Artifact map
@@ -65,19 +69,27 @@ Repo: https://github.com/kieranadair/first-look2
 
 Map: [Map the Few-based data-sensemaking app](https://github.com/kieranadair/first-look2/issues/1).
 
-Active OPEN/claimed decision: [Define how initial analysis establishes analytical metadata](https://github.com/kieranadair/first-look2/issues/8). Preserve it as open. Working information/model/statistical-role baselines are closed decisions 2–4, not empirical validation. Prototype decision 5 stays open/paused. Stack 6 and validation 7 stay open. No production implementation tickets.
+[Metadata acquisition decision #8](https://github.com/kieranadair/first-look2/issues/8#issuecomment-7945677313) is closed. [Validation decision #7](https://github.com/kieranadair/first-look2/issues/7#issuecomment-7945989282) is closed. Use the seven existing tables and reusable rule logic to check which investigations and controls can appear. Numerical checks belong to prototype and build work. The owner judges usefulness outside the project. [Explore the analytical page and control experience](https://github.com/kieranadair/first-look2/issues/5#issuecomment-7946376736) is closed. The stack decision is also closed. Whole-app prototyping remains paused. Use Wayfinder conversationally without question widgets. Keep the [live map](https://github.com/kieranadair/first-look2/issues/1) authoritative for issue status.
 
-Next: inspect the meaningful passing/unresolved inventory outcomes, determine which remaining blockers are acquisition, reusable policy or missing evaluation logic, and advance those against Few's questions. Do not treat raw assignment counts as success, seed bespoke sample metrics, reopen settled purpose or resume whole-app UI. Use Wayfinder/grill-with-docs conversationally; no Codex question widgets. Do not ask questions that existing notes/data can answer.
+The [blocker review](research/investigation-blocker-review.md) covers the 2,290 unresolved baseline records. The separate category-period exercise below addresses the 738 C05/C06 placeholders. No further inventory work is required for the spec. Last test run passed all 32 tests across the operation and investigation suites (9 and 23).
 
-Skill location in this environment: `/home/agent/.codex/plugins/cache/mattpocock/mattpocock-skills/1.3.2/skills/`. If absent in a fresh environment, discover the installed skill rather than assuming this absolute path.
+## Milestone handoff
 
-## Run after checkout of the prototype branch
+1. Review the diff and branch status. Update the next action here and link the relevant decision. Mark superseded guidance where future readers might follow it.
+2. Run the checks for changed work and record any remaining limits. Keep lasting guidance and evidence on `main`. Keep throwaway source and its tests on `prototype/analytical-and-rule-exercises`. Bring shared updates from main into the prototype branch.
+3. When publication is authorised, commit the reviewed files, push without force and verify the remote branch tips against local commits. If work remains local, state exactly what is unsynced in the handoff.
+
+For missing Matt Pocock skills, check the [upstream skills directory](https://github.com/mattpocock/skills/tree/main/skills).
+
+## Reproduction commands for the prototype branch
 
 ```sh
+./prototypes/check.sh
+
+# Regenerate evidence only when needed
 python prototypes/operation-inventory/generate.py
-python -m unittest discover -s prototypes/operation-inventory -p 'test_*.py'
 python prototypes/investigation-inventory/evaluate.py
-python -m unittest discover -s prototypes/investigation-inventory -p 'test_*.py'
+python prototypes/investigation-inventory/category_period.py
 ```
 
 Semantic specimen checks use `jsonschema`; dataset evidence scripts are in `data/samples/provenance/`. Do not repeat visual/mobile checks; see the on-demand coding guide.
@@ -87,3 +99,9 @@ Semantic specimen checks use `jsonschema`; dataset evidence scripts are in `data
 https://first-look-layout-prototype.kieran-adair324288.chatgpt.site
 
 Owner-private; do not change audience or republish as part of resuming. Original A/B/C UI source and old review captures are on the prototype branch. Published static export is also archived there under `prototypes/published-site/`. Exact Site IDs/version are in `docs/site-deployment.json`; separate Sites checkout `/workspace/sites/first-look-prototype` is not automatically synced with GitHub. Original source-page photographs remain in the conversation, not locally archived.
+
+## Follow-up on category changes
+
+The [C05/C06 support exercise](research/investigation-blocker-review.md#follow-up-evidence-for-c05-and-c06) now measures actual category × period values, overlap, gaps and ordinary shares separately from the baseline inventory. Reproduce it with `python prototypes/investigation-inventory/category_period.py` after operation generation. In Superstore, both boundary months support Category profit shares but 21 intermediate months contain negative grouped totals. The endpoint and trajectory rules are settled. Precise default dates and signed-share presentation can wait for chart work.
+
+The user requires item-specific missing-period handling for time series and slopes. The [per-item exercise](research/investigation-blocker-review.md#per-item-coverage-for-time-series-and-slopes) now reports common endpoint support, contiguous runs and gap reasons via category_period.py --detail with optional --range. Florida and Washington have equal monthly counts but different slope support. Tests include controlled gaps in Stocks outside the original fixtures. See the [worked denominator example](research/metadata-decision-guide.md#why-the-denominator-matters) and [chart policy](chart-build-policy.md) for the agreed treatment.

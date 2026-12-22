@@ -1,6 +1,6 @@
 # Metadata requirements — working draft
 
-Status: working requirements baseline for [Define the metadata needed to populate Few’s framework](https://github.com/kieranadair/first-look2/issues/2#issuecomment-7936098050), resolved at the information-model level. Chart/data testing must refine it and establish the useful division between deterministic rules and AI judgement. This is not a final executable schema, tool selection or validation result.
+Status: working requirements baseline for [Define the metadata needed to populate Few’s framework](https://github.com/kieranadair/first-look2/issues/2#issuecomment-7936098050), resolved at the information-model level. Use the [agreed acquisition workflow](metadata-acquisition.md#agreed-workflow) for the division of work. This is not a final executable schema, tool selection or validation result.
 
 The next level of detail is now drafted in the [classification contract](classification-contract.md), with [manual worked cases](classification-worked-cases.md) for Superstore and contrasting corpus tables. These specify record contents, contextual calculations and downstream bindings; they are discussion proposals, not executed inference or chart rules.
 
@@ -72,7 +72,7 @@ These definitions belong to the view/rule decision, informed by this metadata in
 
 The user wants a beautiful, fully populated interface showing what automated analysis established, with Snowflake Cortex as a reference. All generated information must be inspectable and amendable. Detailed interface design follows the information requirements; it is not the current decision to grill on.
 
-The immediate task is to work backwards from every investigation and chart: identify the information required to determine whether to show it, what to bind, and how to calculate it. Compare industry semantic models and academic research, then exercise those requirements against representative analyst datasets. A field table or any other specific review layout has not been selected.
+The [requirements matrix](research/chart-requirements-matrix.json) traces investigations to the properties they need. The [prototype review](prototype-review.md) records the chosen interface direction.
 
 ## Required output of this decision
 

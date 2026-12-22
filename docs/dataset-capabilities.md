@@ -65,9 +65,9 @@ Use a finite generation sequence: source values and entity counts → meaningful
 
 Thresholds, estimators, denominator conventions and reference behaviour live in reusable template policies. Dataset properties supply inputs to those choices. Statistical results can help choose initial settings; absence of a strong pattern does not fail an ordinary valid investigation.
 
-## Holistic coverage without rendering every variant at once
+## Organising complete coverage
 
-Generate every meaningful assignment that passes the chart criteria. Organise that coverage through initial defaults, hierarchies, grouped small multiples and direct controls. Eligible detail remains accessible; it is not pruned by an interestingness shortlist. Parent/child drill can reduce upfront charts while preserving the investigation. A selector can expose alternate passing quantitative pairs without requiring every possible pair to occupy its own initial card.
+Generate every meaningful assignment that passes the chart criteria. A section can show every eligible pairing in sequence or as grouped small multiples. For example, put sales per order and sales per customer alongside one another so analysts can compare them without switching a selector. Use controls and hierarchy drill where they make inspection easier.
 
 Do not conflate two decisions:
 
@@ -83,6 +83,6 @@ The user has established holistic coverage with useful defaults and drill-down. 
 - Acquisition recipes gather facts needed by operation and chart rules. They do not need a bespoke metric interpretation for every generated sum/count expression.
 - The 48-chart criteria continue to evaluate the resulting bindings. Passing means inclusion; initial presentation can use the hierarchy/default mechanisms above.
 
-The bounded operation-inventory exercise is now executable: see [results and limits](research/operation-inventory-report.md) and `prototypes/operation-inventory/`. The same rules generated 865 operation/grouping assignments from manually normalised properties across seven tables, without a named metric list. Temporal/shape transformations and chart flags remain outside that implementation. Next is operation-to-investigation evaluation, not another predefined-metric catalogue.
+The bounded operation-inventory exercise is now executable: see [results and limits](research/operation-inventory-report.md) and `prototypes/operation-inventory/`. The same rules generated 865 operation/grouping assignments from manually normalised properties across seven tables, without a named metric list. Temporal/shape transformations and chart flags remain outside that implementation.
 
-That next step now has a separate [investigation-inventory exercise](research/investigation-inventory-report.md). It evaluates assignments/families against the 48 criteria variants with provisional policies and explicit unresolved states. It does not imply exhaustive candidate generation or production-approved chart defaults.
+See the separate [investigation-inventory exercise](research/investigation-inventory-report.md). It evaluates assignments/families against the 48 criteria variants with provisional policies and explicit unresolved states. It does not imply exhaustive candidate generation or production-approved chart defaults.

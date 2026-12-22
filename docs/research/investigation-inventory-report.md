@@ -36,6 +36,8 @@ These are not standalone-chart counts. Comparison families retain every supporte
 
 The output preserves flags and reasons but does not yet offer a production taxonomy of unresolved causes. Several candidate assignments deliberately remain unresolved until their data dependencies or reusable policies are established.
 
+A subsequent [blocker review](investigation-blocker-review.md) separates acquisition, reusable policy and unexecuted evaluation work across all 2,290 unresolved records. It also traces why C05/C06's 738 placeholder records are not yet categorical endpoint bindings. This review does not change their build flags or approve open policies.
+
 ## Explicit exercise assumptions
 
 The policy file defines bar/treemap cardinality, empirical quantiles and plotting positions, histogram intervals, sample-tail/singleton treatment, panel/overlay organisation, temporal windows, scale conventions and profile interaction consequences. These are working inputs to the logic trial, not user-approved product defaults. Empirical singleton distributions are labelled n=1; no population-tail or statistical-inference claim is made.

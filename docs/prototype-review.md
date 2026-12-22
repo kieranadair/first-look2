@@ -27,6 +27,6 @@ The user has paused whole-app prototyping. The study established a good overall 
 
 Continue through section-level prototypes, likely one per Few section, so each can address its full investigation flow, relevant charts, navigation, grouping, decisions and chart-specific controls. Analytical Journal remains the overall visual direction. The existing whole-app prototype is a reference, not the next build target.
 
-The next Wayfinder step is to scope the variation-within-categorical-variables prototype from the existing catalogue before coding: account for every investigation family, its presentation and interactions, and the metadata needed to populate it. Subsequent section work should build on what is learned rather than presume a single universal control scheme.
+## Shared experience settled
 
-The overall interaction decision remains open. The dedicated throwaway review-capture branch remains pending; the published Sites source is already committed separately.
+[Explore the analytical page and control experience](https://github.com/kieranadair/first-look2/issues/5#issuecomment-7946376736) records the decision. See [the product conception](product-conception.md#interface-direction-selected-through-prototype-review) for navigation and control scope. The reviewed study and captures are preserved on the prototype branch. Section-level chart refinements can wait until the build.

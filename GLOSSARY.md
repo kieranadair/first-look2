@@ -7,6 +7,9 @@ The app supports an initial investigation of an unfamiliar, prepared dataset usi
 **Dataset properties**:
 Established characteristics of observations, entities, values, categories, time, space and relationships that determine which analytical operations and investigations are meaningful.
 
+**Meaning of absence**:
+Whether a missing record represents zero activity or leaves the value unknown. For example, a day without sales transactions can mean zero sales, while a day without a water sample leaves water quality unknown.
+
 **Investigation binding**:
 A prepared investigation assigned to particular fields, calculations, populations and observation grains. The same chart design can have several meaningful bindings within one dataset.
 

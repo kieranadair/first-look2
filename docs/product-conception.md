@@ -1,14 +1,31 @@
 # Data sensemaking app: working conception
 
-This document captures the user's direction during wayfinding. It is an outline, not an implementation specification or a completed planning map.
+This document captures the user's direction during wayfinding. It summarises the decisions that inform the specification.
 
-The shared decision map is [Map the Few-based data-sensemaking app](https://github.com/kieranadair/first-look2/issues/1). Its child issues hold the next decisions; this document records the originating product conception.
+The shared decision map is [Map the Few-based data-sensemaking app](https://github.com/kieranadair/first-look2/issues/1). Its closed child issues record the decisions behind this conception.
 
 The detailed [investigation framework and chart catalogue](investigation-framework.md) preserves the supplied flow, chart purposes, behaviours, candidates and implications for metadata and validation. It is required input to those decisions; the summary below is not a substitute.
 
+## Working decisions
+
+Start with one prepared table of manageable width and the relevant investigation in Few’s sequence. The analyst gains time by seeing useful comparisons already drawn. Generate every eligible combination. Organise them for scanning and use ordinary website conventions for navigation.
+
+Before asking a question, check the agreed behaviour below and the relevant decision on the [map](https://github.com/kieranadair/first-look2/issues/1). Apply routine defaults independently. Reopen a decision only when new evidence changes its consequences. Ask in chat when a remaining choice materially changes scope, analytical meaning or architecture. Explain the consequence and recommend a course.
+
+For example, missing periods change what a slope means. Capture zero versus unknown once in metadata and apply it across views. An expanded chart staying open while scrolling is ordinary behaviour and needs no interview.
+
+| Stage | Enough to move on |
+| --- | --- |
+| Wayfinding | Shared decisions establish a feasible route. The seven existing tables and reusable rules explain eligibility. |
+| Specification | Describe observable behaviour and acceptance examples for which views and controls appear. Record deferred details where they arise. |
+| Section prototype | Exercise the specific chart, interaction or performance question with representative data. |
+| Build | Verify implemented calculations, integrations and behaviour. The owner assesses usefulness separately. |
+
 ## Purpose
 
-The analytical engine derives calculations from dataset properties, rather than requiring predefined named metrics. Aggregatable fields and countable entities generate meaningful totals, averages and ratios. Category cardinality, time behaviour, hierarchy and joint structure drive chart choices, transformations and controls. All passing coverage remains accessible; hierarchies and useful defaults can reduce the number of charts rendered upfront. See [dataset properties and operation derivation](dataset-capabilities.md).
+First Look systematises the initial investigation of a prepared table. When a recurring distinction changes an analytical result, capture it once as a dataset property and let the relevant investigations use it. Keep the rule as simple as the analytical question allows. Data repair stays upstream. A quirk in one file warrants a new product rule only when it exposes a reusable need in Few’s investigations. Apply this principle throughout the project, including future design discussions.
+
+The analytical engine derives calculations from dataset properties, rather than requiring predefined named metrics. Aggregatable fields and countable entities generate meaningful totals, averages and ratios. Category cardinality, time behaviour, hierarchy and joint structure drive chart choices, transformations and controls. Showing all eligible permutations together or in sequence lets analysts scan comparisons they might never think to configure. See [dataset properties and operation derivation](dataset-capabilities.md).
 
 User-directed coverage policy: all chart assignments passing their metadata-based build criteria are built and displayed. No relevance shortlist removes otherwise qualifying views. Related small multiples and companion views can be grouped without reducing that coverage. For this exercise, subagents can supply semantic judgements where automated scripts cannot; their interpretations retain evidence and provenance. See [build flags and coverage](chart-build-policy.md).
 
@@ -20,9 +37,9 @@ Stephen Few's Now You See It supplies the starting framework. Extend it where mo
 
 Target use is analyst work on laptop and desktop PCs. Mobile is not a current product requirement.
 
-1. Upload a sensibly curated dataset. Optional purpose and familiarity context may help later steps.
-2. A button initiates metadata generation using Python profiling, types, automated checks, LLM descriptions, and potentially typed decision models such as Typesafe/Jev.
-3. The first screen offers a usable interface to review and amend generated metadata.
+1. Upload a prepared dataset. Invite the analyst to describe what they know about it in their own words. They can leave this blank.
+2. Generate the entire [classification contract](classification-contract.md) automatically using automated tests, skrub, other Python libraries and an LLM API. Use any supplied description to help interpret the data.
+3. Present the populated contract in an elegant, easy-to-scan review interface. Analysts can inspect everything and correct errors without approving every property individually.
 4. One thoughtfully laid out scrollable page per framework section is populated from preconfigured chart templates. Metadata and rules select applicable fields, aggregations, and views.
 5. Data-aware controls support further operations directly on views. Chat has a limited role and is not required to explore.
 
@@ -40,7 +57,9 @@ Two analysts bringing the same dataset should receive roughly the same initial i
 
 ## Interface direction selected through prototype review
 
-Variant A, **Analytical Journal**, is the chosen baseline across the prototype. Its density is generally good; related small-multiple views should sometimes be grouped inside a shared container. Buttons are attractive and clearly labelled, but interactions still need substantial work and likely chart-specific controls. Metadata review feels good so far and should grow to expose more of the classification contract. This selects direction, not a final interaction design or application stack. See [review notes](prototype-review.md).
+Variant A, **Analytical Journal**, is the chosen baseline across the prototype. Its density is generally good; related small-multiple views should sometimes be grouped inside a shared container. Buttons are attractive and clearly labelled, but interactions still need substantial work and likely chart-specific controls. Metadata review feels good so far and should grow to expose more of the classification contract. The shared navigation and control behaviour is settled. Individual chart refinements belong to section prototypes and the build. See [review notes](prototype-review.md).
+
+Assume one prepared table with a manageable number of fields, even when fairly wide. Follow Few’s sequence of predefined graphs. Use ordinary website navigation. Scrolling leaves expanded charts open and returning to a step preserves the analyst’s place and local choices during the visit. Keep selections within the chart and its linked companions. Skip cross-section selection transfer and global dashboard filters. Focus design effort on the metadata and rules that populate the graphs.
 
 ## Cross-cutting considerations
 
@@ -72,13 +91,13 @@ The paper Data Has Entered The Chat contributes a vocabulary of follow-on operat
 
 ## Research and remaining work
 
-### Technology preference
+### Approved stack
 
-Streamlit is the preferred starting point for the final application, and Apache ECharts is the preferred chart library. React/TypeScript remains an option if it offers easier development or needed flexibility. Investigate existing data-app frameworks, maintained chart integrations, and reusable components before building custom infrastructure. Prototypes may use different stacks where useful; the final stack is not yet selected.
+[Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the decision. Use Python for metadata and rules, Streamlit for the interface and Apache ECharts through `streamlit-echarts` for charts. Check responsiveness and navigation with a populated section during prototyping. Keep React with TypeScript as a fallback if material limitations emerge.
 
 - Metadata standards, semantic layers, Typesafe/Jev, Snowflake, dbt/MetricFlow, skrub and inference validation: see docs/research/metadata-and-semantic-inference.md.
 - Chart-by-chart information requirements, major-platform semantic contracts and academic project sources: [research synthesis](research/chart-metadata-requirements.md) and [48-investigation requirements matrix](research/chart-requirements-matrix.json). This is a proposed information contract, not a selected inference implementation.
 - Tabular foundation models and statistical/Python tools for prioritising relevant views: see docs/research/tabular-models-and-relevance.md. No model or approach selected yet.
-- Test on representative analyst datasets, including real-world examples, and assess analytical validity and useful coverage as well as rendering.
-- Initial downloaded analyst corpus: [source report](research/sample-dataset-corpus.md) and [manifest](../data/samples/manifest.json), covering Real World Fake Data, Workout Wednesday and Tableau Superstore. Downloads and basic profiles are complete; chart-rule generalisability is not yet tested.
-- Further wayfinding should identify unresolved product decisions before future grill-with-docs and prototype sessions. No implementation stack has been selected.
+- Use the [agreed validation scope](https://github.com/kieranadair/first-look2/issues/7#issuecomment-7945989282) for the current stage.
+- Initial downloaded analyst corpus: [source report](research/sample-dataset-corpus.md) and [manifest](../data/samples/manifest.json), covering Real World Fake Data, Workout Wednesday and Tableau Superstore. The [inventory exercise](research/investigation-inventory-report.md) covers seven tables. Its counts describe rule coverage.
+- Wayfinding is complete. Proceed to `/to-spec`.
