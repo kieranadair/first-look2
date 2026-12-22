@@ -3,43 +3,11 @@ import csv
 from zipfile import BadZipFile
 
 import streamlit as st
-from streamlit_echarts import st_echarts
+from bars import show_comparison
+from comparisons import compare
 
-from investigation import RowCounts
 from metadata_review import FAMILIES, Review, analyse
 from interpretation import interpret
-
-VISIBLE_BARS = 16
-
-
-def escape_echarts_js_marker(value: str) -> str:
-    return value.replace("--x_x--0_0--", "--x_x--\u200b0_0--")
-
-
-def show_counts(chart: RowCounts) -> None:
-    st.subheader(f"Rows by {chart.field}")
-    labels = [escape_echarts_js_marker(value) for value in chart.labels]
-    long_list = len(labels) > VISIBLE_BARS
-    options = {
-        "grid": {"left": 0, "right": 90 if long_list else 60, "top": 6,
-                 "bottom": 4, "containLabel": True},
-        "tooltip": {"trigger": "axis", "renderMode": "richText"},
-        "xAxis": {"type": "value", "minInterval": 1},
-        "yAxis": {"type": "category", "inverse": True, "data": labels,
-                  "axisLabel": {"interval": 0, "width": 180, "overflow": "truncate"}},
-        "series": [{"type": "bar", "name": "Source rows", "barMaxWidth": 18,
-                    "itemStyle": {"color": "#206F67"},
-                    "label": {"show": True, "position": "right"},
-                    "data": [count for _, count in chart.bars]}],
-    }
-    if long_list:
-        options["dataZoom"] = [{"type": "slider", "yAxisIndex": 0, "right": 0,
-                                "startValue": 0, "endValue": VISIBLE_BARS - 1,
-                                "zoomLock": True}]
-    height = 48 + 34 * min(len(labels), VISIBLE_BARS)
-    st_echarts(options=options, height=f"{height}px")
-
-
 
 def review_panel(review: Review) -> None:
     with st.container(border=True):
@@ -130,8 +98,9 @@ if show_review:
 charts = review.charts()
 if not charts:
     st.info("No categories with at least two distinct groups were identified.")
+    show_comparison(compare(review))
 else:
-    st.caption(f"{len(review.data):,} source rows · Each bar counts rows in one group.")
+    st.caption(f"{len(review.data):,} source rows · Compare actual values on independent scales.")
     for chart in charts:
         st.divider()
-        show_counts(chart)
+        show_comparison(compare(review, chart.field))

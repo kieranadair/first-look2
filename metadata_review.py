@@ -151,8 +151,11 @@ class Review:
                 if minimum > 0:
                     domain.append("positive only")
                 self.propose(VALUES, "Valid domain", scope, choices=tuple(domain))
-                for prop in ("Quantity kind", "Ratio components"):
-                    self.propose(VALUES, prop, scope)
+                self.propose(VALUES, "Quantity kind", scope, choices=(
+                    "amount", "flow", "balance", "stock", "rate", "percentage", "ratio",
+                    "average", "score", "measurement",
+                ))
+                self.propose(VALUES, "Ratio components", scope, evidence="Numerator / Denominator")
                 for prop in ("Add across rows", "Add across time", "Mean"):
                     self.propose(VALUES, prop, scope, choices=("yes", "no"))
             elif role == "time":
@@ -168,6 +171,12 @@ class Review:
             if self.get("Geography", col).value:
                 for prop in ("Place context", "CRS", "Boundary source and match"):
                     self.propose(SPACE, prop, scope)
+        for measure in measures:
+            for category in categories:
+                for prop in ("Add across rows", "Mean"):
+                    base = self.get(prop, measure)
+                    self.propose(VALUES, prop, (measure, category), base.value, base.choices,
+                                 "From field policy")
         self.relationships(categories, entities)
         self.time_scopes(times, categories + entities, measures, description)
 
@@ -260,7 +269,8 @@ Model = Callable[[dict], list]
 
 def resolve_gaps(review: Review, model: Model) -> None:
     keys = [key for key, fact in review.facts.items()
-            if fact.editable and fact.value is None and fact.origin != "Analyst"]
+            if fact.editable and fact.value is None and fact.origin != "Analyst"
+            and fact.evidence != "From field policy"]
     gaps: list[dict] = [{"id": i, "property": name, "scope": scope, "choices": review.facts[name, scope].choices}
             for i, (name, scope) in enumerate(keys)]
     fields = {col: {name: fact.value for (name, scope), fact in review.facts.items()

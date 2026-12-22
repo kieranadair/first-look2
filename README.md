@@ -57,3 +57,22 @@ Check that these may be shared. The raw table stays local. Responses
 are proposals. Invalid choices and unsupported category orders are ignored.
 The default model is `gpt-4.1-mini`. Override it with `FIRST_LOOK_MODEL`.
 Without a key, or if the request fails, local analysis still runs.
+
+## Compare categories
+
+Choose up to three calculations together for each category. Every supported
+calculation is available in the selector. The first sets descending order
+unless the category has a natural order. Each panel has its own scale.
+The line shows the median and the band spans the 25th to 75th percentiles
+of defined group results. The slider moves all panels together.
+
+Expand **Values, denominators and eligibility** for the source fields,
+observation grain, units, exact counts, denominators and reasons for
+withheld calculations. Without a category, inspect whole-table values.
+
+In **Review metadata**, name entities on identifier fields. Under **Values
+and operations**, set mean and addition permissions for the field or
+override them for a grouping. Addition across dates needs time permission.
+For a supplied rate, enter known **Ratio components** as `Cost / Hours`
+using exact column names. Both components must support totals. The ratio
+uses rows with both values. A zero denominator leaves the result undefined.
