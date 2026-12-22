@@ -10,7 +10,7 @@ An analyst data-sensemaking investigation grounded in Stephen Few's *Now You See
 - [Latest investigation-inventory results](docs/research/investigation-inventory-report.md)
 - [Wayfinder map](https://github.com/kieranadair/first-look2/issues/1)
 
-**Publication status:** prepared locally; GitHub push was rejected by automatic approval review because this public repository would receive a full sample corpus with unspecified redistribution rights. Nothing has been pushed. Explicit user approval is needed before public publication.
+**Publication status:** saved to GitHub after explicit user approval of public publication. The source-rights notes below remain applicable.
 
 `main` holds the checkpoint, research, generated evidence and attributed sample corpus. Throwaway UI and rule-exercise source lives on [prototype/analytical-and-rule-exercises](https://github.com/kieranadair/first-look2/tree/prototype/analytical-and-rule-exercises). Check out that branch to run the examples; these are prototypes, not a production application or validated automated inference system.
 
