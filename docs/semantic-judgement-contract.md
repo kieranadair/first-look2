@@ -1,6 +1,6 @@
 # Semantic judgement contract
 
-Status: proposed exchange contract for the open metadata-acquisition decision. Provider-neutral design specimens, not a selected API, model prompt, production schema or validated inference pipeline. The companion JSON Schema and example exchanges demonstrate how to constrain and check the boundary. They do not establish semantic accuracy.
+Status: proposed exchange contract for the agreed metadata acquisition workflow. Provider-neutral design specimens, not a selected API, model prompt, production schema or validated inference pipeline. The companion JSON Schema and example exchanges demonstrate how to constrain and check the boundary. They do not establish semantic accuracy.
 
 ## Responsibility
 
@@ -11,6 +11,8 @@ The semantic component interprets evidence and proposes structured meanings. It 
 Keep one coherent table-level interpretation across calls. Initial interpretation needs the dataset overview and relationships, not isolated column snippets. Follow-up tasks receive the relevant subset plus the accepted upstream interpretation and outstanding contradictions. An LLM or Jev could serve this boundary; exact call sizes, providers and division of work remain to evaluate.
 
 ## Request packet
+
+This is a candidate for the application build. The [agreed workflow](metadata-acquisition.md#agreed-workflow) assigns the model only questions left unanswered by conventional sources. The specimen below illustrates possible supporting context. Actual API payloads and key configuration are deferred to implementation.
 
 | Contents | Purpose and construction |
 |---|---|
@@ -78,4 +80,4 @@ Checks answer narrower questions than semantic judgements. Functional dependency
 
 `data/samples/provenance/check-semantic-judgement-specimens.py` validates schemas and references and exercises nine negative cases, including stale snapshot/revision, nonexistent field, invented evidence, unsolicited judgement family, missing typed payload, unknown check, missing upstream judgement and a circular dependency. It checks all cited evidence values against trial output and exercises all seven judgement families. An intentionally inappropriate sum-of-rates proposal passes shape/reference validation, demonstrating why semantic prerequisite evaluation is a separate necessary layer. The checker does not approve that calculation.
 
-The acquisition decision remains open. Still to evaluate: provider/model behaviour against independently labelled expectations, packet size and sampling, scoped vocabulary completeness, executor argument contracts, reconciliation policy and performance. Do not treat this specimen as evidence that the entire 48-investigation rule engine exists.
+The acquisition approach is settled in [decision #8](https://github.com/kieranadair/first-look2/issues/8#issuecomment-7945677313). Still to evaluate: provider/model behaviour against independently labelled expectations, packet size and sampling, scoped vocabulary completeness, executor argument contracts, reconciliation policy and performance. Do not treat this specimen as evidence that the entire 48-investigation rule engine exists.

@@ -4,6 +4,8 @@ Status: working information baseline recorded in [Define the metadata needed to 
 
 ## What initial analysis produces
 
+The system populates the whole contract automatically, with or without the analyst’s optional dataset description. The analyst reviews the completed interpretation and corrects errors. See the [agreed acquisition workflow](metadata-acquisition.md#agreed-workflow).
+
 Latest simplification: establish the [dataset properties that generate the investigation](dataset-capabilities.md). No predefined business metric catalogue is required. Totals, counts, distinct counts, averages and meaningful ratios are generated from allowable operations and entity grain. Calculation records below describe the resulting expressions, semantics and lineage; they are not individually authored metric definitions or mandatory semantic-model tasks.
 
 A description of the dataset that supports meaningful calculations, plus a traceable set of candidate bindings for Few’s prepared investigations. These are distinct outputs: a field’s meaning persists across views; a calculation’s support can change with grouping and filters. Few supplies coverage. Analyst briefing supplies context for interpretation, not a list of questions that limits coverage.
@@ -36,7 +38,7 @@ User clarification: establish whether missing records mean no activity or no obs
 Capture separately:
 
 - Date/datetime role and actual precision; typical observed recording increment/cadence, including irregular recording.
-- Meaning of absence and applicable coverage: zero activity, no observation, or another source-defined meaning. Do not infer collection completeness solely from event records.
+- Use the existing temporal property `absence_meaning` for missing records. Apply zero to activity counts and totals for `zero_activity`. Leave a gap for `no_observation` or `unknown`. An absent record and an empty field in an existing record are distinct. A mean with no observations remains undefined.
 - Contextually allowable chronological granularities and recurring groups, with the valid measure calculation at each. Daily sales may roll up to weekly/monthly totals; a monthly aggregate does not reveal daily observations. Fine timestamps do not make every fine-grained display meaningful.
 - Consequences for scaffolding, gaps, connection of points, cycle summaries and heatmap cells. A generated date is a display scaffold, not an observation.
 

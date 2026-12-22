@@ -1,10 +1,10 @@
 # Populating the prepared analytical views — discussion draft
 
-Status: working rule model recorded in [Define how metadata populates reusable analytical views](https://github.com/kieranadair/first-look2/issues/3#issuecomment-7936611338). The decision is resolved at the shared model level; detailed defaults and rules-versus-AI allocation still require chart/data trials. The [classification contract](classification-contract.md) is the working information baseline. No view engine, rendered prototype or AI selection benchmark exists. The user directs testing on our charts and datasets to determine whether deterministic rules or a mix with AI decision-making is useful.
+The [shared rule model](https://github.com/kieranadair/first-look2/issues/3#issuecomment-7936611338) uses the [classification contract](classification-contract.md) and [agreed acquisition workflow](metadata-acquisition.md#agreed-workflow). The [rule exercise](research/investigation-inventory-report.md) and [interface study](prototype-review.md) tested separate parts of the design.
 
 ## Construction model
 
-Use [enabling dataset properties](dataset-capabilities.md) to generate operations and investigation assignments. There is no required predefined metric catalogue. Compatible sums/counts and entity grain generate meaningful averages and ratios; distribution/time/joint properties inform transformations and presentation. Hierarchies and defaults can reduce upfront rendering while retaining access to all passing assignments.
+Use [enabling dataset properties](dataset-capabilities.md) to generate operations and investigation assignments. There is no required predefined metric catalogue. Compatible sums/counts and entity grain generate meaningful averages and ratios; distribution/time/joint properties inform transformations and presentation. Show all eligible permutations where helpful. Group related comparisons for scanning.
 
 Latest user-directed inclusion policy: build and display **all** investigation bindings that pass their metadata-based criteria. There is no top-K or interestingness gate. Grouping, ordering and initial control settings organise that full eligible set; they do not justify omitting passing assignments. See [Chart build flags](chart-build-policy.md) and the [48-variant criteria registry](research/chart-build-criteria.json).
 
@@ -22,12 +22,12 @@ These are proposed conceptual boundaries, not a storage architecture. The system
 
 ## Proposed construction sequence
 
-1. **Establish dataset knowledge.** Use the working contract, including meaning, contextual operation eligibility and observed support. Candidate tools include Python, libraries, LLMs and Jev; tool allocation is open.
+1. **Establish dataset knowledge.** Use the working contract, including meaning, contextual operation eligibility and observed support. Use conventional sources and automated checks first. The LLM fills remaining gaps.
 2. **Construct meaningful calculation candidates.** Include supplied measures, valid counts/totals/centres/ratios and framework-relevant derivations. Carry output units and grain into subsequent uses. Avoid an arbitrary cross-product of every numeric field and arithmetic operation.
 3. **Assign candidates to investigations.** Use each template's required roles, observation grain and contextual prerequisites. For example, a distribution compares individual values at a declared grain; a contribution view needs a meaningful whole; a scatterplot needs meaningful paired measurements.
 4. **Check support and choose an adaptation.** Compute actual group sizes, cardinalities, density, signedness, time resolution/coverage and so on. Support can change layout, controls or eligibility for a particular representation. It does not suppress ordinary valid distributions because they lack surprising results.
 5. **Populate the section in Few's order.** Retain broad useful coverage and complementary views. Group related views thoughtfully. Do not reduce the page to one highest-scoring chart or ask analysts to select all fields before seeing results.
-6. **Set initial choices and available controls.** Use the knowledge required for each operation. Deterministic or AI-assisted selection can be evaluated here as well as in assignment. Specific default algorithms and UI layouts remain open.
+6. **Set initial choices and available controls.** Use the knowledge required for each operation. Refine chart-specific defaults during section prototypes.
 7. **Apply interactions according to their purpose.** Filtering removes data only when removal helps clarity/inspection. Brushing retains context; drill-down adds detail while retaining parents and, for categorical contribution views, the original whole-total denominator. Revisit affected results according to that investigation’s calculation semantics; do not automatically rebase every percentage/reference after hiding data.
 
 Do not require a statistical finding to justify every chart. Equally, do not generate a new chart merely because an expression can execute. The test is meaningful coverage of Few's investigations on a curated dataset.
@@ -54,7 +54,7 @@ Potential redundancy includes repeating the same binding/transformation with onl
 
 Many valid views may be present sequentially. Toggling or changing default assignments can be supported later without making manual configuration a prerequisite for the initial investigation.
 
-## What the first trials should compare
+## Section prototype and build considerations
 
 Use the same prepared designs and labelled dataset knowledge while comparing alternative assignment methods. This helps distinguish a missing metadata requirement from a poor assignment, incorrect arithmetic or inadequate chart design.
 
@@ -68,7 +68,7 @@ Use the same prepared designs and labelled dataset knowledge while comparing alt
 
 Representative cases already exist: Superstore for transactional groups/derived calculations; Hospital for measurements and fine time; Financials for contextual flow/balance operations; mortgage rates for non-additive rates; bike status for spatial snapshots; short/coarse temporal examples for supported granularity. These are starting trials, not a Superstore-specific product definition. The existing corpus's semantic labels need verification before being treated as ground truth.
 
-The engine should not be declared deterministic or AI-driven merely from this design. Trials can reveal different allocations for semantic interpretation, candidate selection and construction defaults. No API/provider access or successful automated judgement is assumed.
+Keep the metadata source and supporting evidence visible. Live API integration belongs to the build.
 
 ## Interaction purpose and filter propagation — agreed principles
 

@@ -34,7 +34,7 @@ The registry's flags are operational criteria to specify and exercise. Several r
 
 ## Consequences for candidate construction and display
 
-Latest user clarification: all passing coverage does not require rendering every hierarchy level or measure pairing upfront. Parent-level views with drill-down and useful initial pairing/representation defaults can organise the eligible set. Other passing combinations remain accessible. Calculation candidates are generated from dataset capabilities, not a hand-authored named-metric catalogue; see [Dataset properties](dataset-capabilities.md).
+Generate every eligible combination within Few’s framework. Showing all of them is welcome. Group related charts for scanning and use drill-down or selectors when they aid inspection. Chart count alone is no reason to hide comparisons. Calculation candidates are generated from dataset capabilities, not a hand-authored named-metric catalogue; see [Dataset properties](dataset-capabilities.md).
 
 1. Generate meaningful bindings across the full catalogue using roles, entity relationships and operation templates. Do not stop after one sample chart per section.
 2. Evaluate all applicable flags at the proposed binding grain and population. Signedness, group support and overlap can change with that scope.
@@ -63,4 +63,10 @@ Two delegated semantic assessments cover the seven trial datasets in `research/a
 
 The assessments contain 49 scoped interpretations. The transactional assessment also records 15 fresh full-table checks. Parent review checked references across both artifacts and independently reproduced order/customer attribute dependencies, the product-label multiplicity and the financial row-population checks. The earlier semantic specimen's order-date consistency request is therefore answered by this later evidence; the historical specimen itself is not an executed provider trace. An inferred compatible within-table monetary basis can support ordinary amount views while unknown currency identity remains local to labels or enrichment that requires it.
 
-The acquisition decision remains open. The all-passing-bindings inclusion policy above is user-directed; provider selection, complete flag execution and detailed template policies are not resolved by it.
+The acquisition approach is settled in [decision #8](https://github.com/kieranadair/first-look2/issues/8#issuecomment-7945677313). The all-passing-bindings inclusion policy above is user-directed; provider selection, complete flag execution and detailed template policies are not resolved by it.
+
+## Category time series and slope comparisons
+
+Apply the metadata’s meaning of absence before checking support. Use common endpoint dates for all items. Connect two comparable endpoint values even if the intervening series has gaps. Preserve those gaps in the trajectory. Show a one-sided value without drawing a slope or changing its date.
+
+For a share of the period total, count every eligible contributor in that period’s whole, including items without a pair. The set of drawable slopes never changes the denominator. A zero contribution can have a zero share when the whole is valid and positive.

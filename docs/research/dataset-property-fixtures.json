@@ -124,6 +124,7 @@
           "meaning_supported": true
         }
       ],
+      "absence_meaning": "unknown",
       "time_process": "event_record"
     },
     {
@@ -201,6 +202,7 @@
       ],
       "hierarchies": [],
       "geography": [],
+      "absence_meaning": "unknown",
       "time_process": "event_record"
     },
     {
@@ -278,6 +280,7 @@
           "meaning_supported": true
         }
       ],
+      "absence_meaning": "unknown",
       "time_process": "event_record"
     },
     {
@@ -333,6 +336,7 @@
       ],
       "hierarchies": [],
       "geography": [],
+      "absence_meaning": "unknown",
       "time_process": "periodic_measurement"
     },
     {
@@ -507,6 +511,7 @@
           "meaning_supported": true
         }
       ],
+      "absence_meaning": "unknown",
       "time_process": "event_record"
     },
     {
@@ -667,6 +672,7 @@
       ],
       "hierarchies": [],
       "geography": [],
+      "absence_meaning": "unknown",
       "time_process": "unknown"
     }
   ],

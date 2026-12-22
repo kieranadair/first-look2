@@ -1,6 +1,19 @@
 # Establishing analytical metadata
 
-Status: working proposal for [Define how initial analysis establishes analytical metadata](https://github.com/kieranadair/first-look2/issues/8). This extends the information contract with acquisition recipes; it does not resolve the decision or demonstrate automated semantic inference. No charts or model calls are required for this exercise.
+Status: working proposal for [Define how initial analysis establishes analytical metadata](https://github.com/kieranadair/first-look2/issues/8). The [workflow decision](https://github.com/kieranadair/first-look2/issues/8#issuecomment-7945677313) is settled. The recipes remain design exercises. No charts or model calls are required for this exercise.
+
+## Agreed workflow
+
+Initial analysis fills the **entire classification contract** automatically. The analyst can optionally describe what they know about the dataset at upload. The same process runs when they skip this step.
+
+- Use skrub and other Python libraries to profile the table. Automated tests establish measurable properties and check proposed interpretations against the data.
+- Use the supplied context, available source metadata, Python libraries and automated checks first. Assign the LLM the remaining questions these sources cannot answer. Use targeted computations to check its interpretations wherever possible.
+- Derive calculations and investigation eligibility from the resulting properties. Account for every applicable part of the contract. Make unresolved meanings visible when the evidence runs out.
+- Present the complete result in an elegant, editable review interface. The analyst checks the interpretation and corrects errors. Recompute the affected calculations and views after corrections.
+
+Use the existing [transactional](research/agent-semantic-transactional.json) and [contrasting](research/agent-semantic-contrasting.json) subagent assessments for this exercise. For example, Python measures how often Order ID repeats. The Superstore interpretation identifies a row as an order line and Order ID as the order entity key. Together they support separate line and order counts.
+
+Defer provider setup, API keys, request contents and live calls to the application build. No live API trial is needed to settle this workflow.
 
 ## Target and boundaries
 
@@ -78,4 +91,10 @@ Do not precompute every field combination. Discover candidates from semantic rol
 
 `research/metadata-acquisition-trials.json` contains fresh computations on seven existing corpus tables. The companion report distinguishes manual semantic hypotheses from computed evidence and enumerates representative binding consequences. This is a cross-dataset design trial, not an end-to-end classifier or exhaustive 48-view binding engine.
 
-The trials should establish which recipes have deterministic components, identify the exact semantic input those computations consume, and expose missing recipe outputs. Later model access permits comparison of model interpretations against independently labelled expectations. Whole dataset families should be held out when evaluating generalisability. No inference accuracy, acceptable correction rate, provider or latency target is selected by this document.
+The trials should establish which recipes have deterministic components, identify the exact semantic input those computations consume, and expose missing recipe outputs. Later model access permits comparison of model interpretations against independently labelled expectations. For [decision #7](https://github.com/kieranadair/first-look2/issues/7#issuecomment-7945989282), the existing seven tables and reasoning about the eligibility rules suffice. Additional held-out families are outside this planning scope. No inference accuracy, acceptable correction rate, provider or latency target is selected by this document.
+
+## Coverage by item on a shared calendar
+
+For categorical time series, slope comparisons and linked trajectories, acquire coverage at the population, item key, time role, calendar grain and calculation in use. Retain the selected common boundaries, actual observation dates, defined values, missing item periods, missing whole periods and calculation failures separately. Check share denominators and contributor membership by period. Recompute these facts when item identity, period boundaries, grain, population or calculation changes.
+
+Use the temporal meaning of absence once across these views. Leave the value null unless the metadata says zero activity. This decision belongs in ordinary metadata generation and review. It requires no separate investigation of each gap. See the [per-item exercise](research/investigation-blocker-review.md#per-item-coverage-for-time-series-and-slopes).
