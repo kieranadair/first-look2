@@ -100,4 +100,4 @@ The paper Data Has Entered The Chat contributes a vocabulary of follow-on operat
 - Tabular foundation models and statistical/Python tools for prioritising relevant views: see docs/research/tabular-models-and-relevance.md. No model or approach selected yet.
 - Use the [agreed validation scope](https://github.com/kieranadair/first-look2/issues/7#issuecomment-7945989282) for the current stage.
 - Initial downloaded analyst corpus: [source report](research/sample-dataset-corpus.md) and [manifest](../data/samples/manifest.json), covering Real World Fake Data, Workout Wednesday and Tableau Superstore. The [inventory exercise](research/investigation-inventory-report.md) covers seven tables. Its counts describe rule coverage.
-- Wayfinding is complete. Proceed to `/to-spec`.
+- The [First Look specification](https://github.com/kieranadair/first-look2/issues/9) consolidates the agreed behaviour and acceptance examples.

@@ -12,6 +12,6 @@ An analyst data-sensemaking investigation grounded in Stephen Few's *Now You See
 
 **Publication status:** saved to GitHub after explicit user approval of public publication. The source-rights notes below remain applicable.
 
-Use `main` for all project work. The [prototypes](prototypes/) directory contains the UI studies, analytical exercises and tests. Run `./prototypes/check.sh` from the repository root to check both analytical suites.
+Read the [First Look specification](https://github.com/kieranadair/first-look2/issues/9) for the agreed behaviour and acceptance examples. The [UI demo and rule exercises](prototypes/) are exploratory references.
 
 Sample source attribution, pinned revisions, hashes and usage-rights limitations are preserved in [the corpus report](docs/research/sample-dataset-corpus.md) and [manifest](data/samples/manifest.json). No blanket licence for third-party datasets is asserted.

@@ -2,9 +2,9 @@
 
 ## Start here
 
-**Resume at `/to-spec`.** All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
+**Specification published.** Start with the [First Look specification](https://github.com/kieranadair/first-look2/issues/9). Implementation has not begun. All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
 
-**Use `main` for all work.** Keep experimental source, review captures and tests under [prototypes](../prototypes/). Check the working tree on resume and preserve local changes.
+**Use `main` for all work.** Check the working tree on resume and preserve local changes.
 
 If Git reports a proxy connection failure on port 8080, retry the same command with escalated sandbox permissions, preserving proxy settings and TLS verification. Only if the checkout is empty, fetch `refs/heads/main:refs/remotes/origin/main` from origin. If the local branch is missing and origin maps only HEAD, use `git checkout --no-track -b main origin/main`. The earlier public corpus publication was approved. Preserve source attributions and documented rights limitations.
 
@@ -20,9 +20,11 @@ Use [the agreed workflow](metadata-acquisition.md#agreed-workflow). Optional ana
 
 **All assignments passing their metadata criteria are included.** No top-K or interestingness gate. Statistical evidence can choose useful initial defaults/groupings. Showing every eligible permutation in Few’s sequence is welcome. Use drill-down or selectors when they help inspection. Chart count alone is no reason to hide comparisons. Related small multiples belong in coherent comparison containers.
 
-Whole-app prototyping is paused. Analytical Journal (variant A) won the overall feel, but chart coverage/presentation/interactions were far from the target. Future visual prototypes should work section by section, using chart examples the user can supply. Do not restart layout selection or broad purpose grilling. Use Python, Streamlit and Apache ECharts via `streamlit-echarts`. Check responsiveness and navigation with many charts during the first section prototype. React with TypeScript is a fallback only for material limitations.
+Base the spec on Few’s investigation sequence, the metadata contract, chart eligibility rules and agreed product decisions. The demo helped select the Analytical Journal feel. Its code, chart selection and controls carry no requirements. The separate analytical exercises illustrate the rules. Neither defines the application structure or requires further work before specification.
 
-## Current executable exercise
+The approved stack is Python, Streamlit and Apache ECharts via `streamlit-echarts`. React with TypeScript is a fallback only for material limitations.
+
+## Optional reference material from rule exercises
 
 - `prototypes/operation-inventory/`: reusable operation generator and nine passing tests.
 - Input: `docs/research/dataset-property-fixtures.json`, manually normalised from profiles and scoped subagent interpretations, no named metric list.
@@ -76,7 +78,7 @@ The [blocker review](research/investigation-blocker-review.md) covers the 2,290 
 ## Milestone handoff
 
 1. Review the diff and branch status. Update the next action here and link the relevant decision. Mark superseded guidance where future readers might follow it.
-2. Run the checks for changed work and record any remaining limits. Keep the checkpoint, evidence and corresponding prototype changes together on `main`.
+2. Run the checks for changed work and record any remaining limits. Keep the checkpoint current on `main`.
 3. When publication is authorised, commit the reviewed files, push without force and verify that remote `main` matches the local commit. If work remains local, state exactly what is unsynced in the handoff.
 
 For missing Matt Pocock skills, check the [upstream skills directory](https://github.com/mattpocock/skills/tree/main/skills).
