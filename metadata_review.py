@@ -1,0 +1,268 @@
+import json
+import re
+from collections import Counter
+from dataclasses import dataclass, replace
+from typing import Callable, cast
+
+from requests import RequestException
+
+import pandas as pd
+from skrub import column_associations
+
+from investigation import Field, Role, RowCounts, infer_field, read_table, row_counts
+
+OBS = "Observations and entities"
+VALUES = "Values and operations"
+CATEGORIES = "Categories and hierarchies"
+TIME = "Time"
+SPACE = "Space"
+SHAPE = "Value shape"
+JOINT = "Joint structure"
+CONTEXT = "Context and evidence"
+FAMILIES = (OBS, VALUES, CATEGORIES, TIME, SPACE, SHAPE, JOINT, CONTEXT)
+Scope = tuple[str, ...]
+Key = tuple[str, Scope]
+
+
+@dataclass(frozen=True)
+class Fact:
+    family: str
+    value: str | None
+    origin: str
+    evidence: str = ""
+    editable: bool = False
+    choices: tuple[str, ...] = ()
+
+    @property
+    def status(self) -> str:
+        if self.value is None:
+            return "Unresolved"
+        if self.origin in ("Inference", "Model"):
+            return "Proposed"
+        return "Supplied" if self.editable else "Observed"
+
+
+class Review:
+    def __init__(self, table: list[list[str]]):
+        headers, *rows = table
+        if not headers or not rows or len(set(headers)) != len(headers) or "" in headers:
+            raise ValueError("Expected distinct headers and data rows")
+        self.table = table
+        if any(len(row) != len(headers) for row in rows):
+            raise ValueError("Expected a rectangular table")
+        self.data = pd.DataFrame(rows, columns=headers).replace("", pd.NA)
+        self.facts: dict[Key, Fact] = {}
+        self.amendments: dict[Key, Fact] = {}
+        self.notice = ""
+
+    def get(self, name: str, *scope: str) -> Fact:
+        return self.facts[name, scope]
+
+    def record(self, family: str, name: str, scope: Scope, value: object,
+               origin: str = "Python", evidence: str = "") -> None:
+        self.facts[name, scope] = Fact(family, str(value), origin, evidence)
+
+    def propose(self, family: str, name: str, scope: Scope = (), value: str | None = None,
+                choices: tuple[str, ...] = (), evidence: str = "") -> None:
+        key = (name, scope)
+        fact = Fact(family, value, "Inference", evidence, True, choices)
+        amendment = self.amendments.get(key)
+        if amendment and (not choices or not amendment.value or amendment.value in choices):
+            fact = replace(amendment, choices=choices)
+        self.facts[key] = fact
+
+    def amend(self, name: str, scope: Scope, value: str | None, origin: str, reason: str) -> None:
+        fact = self.get(name, *scope)
+        if not fact.editable or (value and fact.choices and value not in fact.choices):
+            raise ValueError("Choose a supported interpretation.")
+        if name == "Order" and value:
+            levels = json.loads(value)
+            if (not isinstance(levels, list) or not all(isinstance(x, str) for x in levels)
+                    or len(levels) != len(set(levels))
+                    or set(levels) != set(self.data[scope[0]].dropna())):
+                raise ValueError("Order must include all observed levels.")
+        self.amendments[name, scope] = replace(
+            fact, value=value, origin=origin, evidence=reason
+        )
+
+    def correct(self, name: str, scope: Scope, value: str | None) -> None:
+        previous = self.get(name, *scope)
+        self.amend(name, scope, value, "Analyst", f"Previously {previous.value} ({previous.origin})")
+        self.refresh()
+
+    def charts(self) -> list[RowCounts]:
+        fields = {}
+        for col in self.data:
+            role = self.get("Role", col).value
+            order = self.facts.get(("Order", (col,)))
+            levels = tuple(json.loads(order.value)) if order and order.value else ()
+            fields[col] = Field(cast(Role, role or "possible identifier"), levels)
+        return row_counts(self.table, fields)
+
+    def refresh(self) -> None:
+        self.facts = {k: v for k, v in self.facts.items() if not v.editable and
+                      k[0] not in ("Parent candidates", "Membership", "Coverage")}
+        description = self.get("Description").value or ""
+        grain = re.search(r"\b(?:each row (?:is|represents)|one row per)\s+([^.;\n]+)", description, re.I)
+        self.propose(OBS, "Row meaning", value=grain[1].strip() if grain else None,
+                     evidence="Analyst description" if grain else "")
+        for prop in ("Observation process", "Population", "Sampling and weights", "Source aggregation"):
+            self.propose(OBS, prop)
+        self.propose(CONTEXT, "Coverage limits")
+        categories, times, entities = [], [], []
+        for col, series in self.data.items():
+            scope = (col,)
+            counts = Counter(series.dropna())
+            inferred = infer_field(col, counts, set(counts)) if counts else Field("possible identifier")
+            choices = ["category", "identifier", "possible identifier"]
+            if ("Minimum", scope) in self.facts:
+                choices.append("number")
+            if ("Precision", scope) in self.facts:
+                choices.append("time")
+            role: str | None = inferred.role if inferred.role in choices and counts else None
+            if role == "possible identifier":
+                role = None
+            self.propose(OBS, "Role", scope, role, tuple(choices),
+                         f"Header and {len(counts)} distinct values")
+            self.propose(CONTEXT, "Meaning", scope)
+            role = self.get("Role", col).value
+            if role == "category":
+                categories.append(col)
+                self.propose(CATEGORIES, "Order", scope,
+                             json.dumps(inferred.order) if inferred.order else None)
+            elif role in ("identifier", "possible identifier") or (role is None and counts):
+                entities.append(col)
+                self.propose(OBS, "Entity", scope)
+            elif role == "number":
+                for prop in ("Unit", "Quantity kind", "Ratio components", "Valid domain"):
+                    self.propose(VALUES, prop, scope)
+                for prop in ("Add across rows", "Add across time", "Mean"):
+                    self.propose(VALUES, prop, scope, choices=("yes", "no"))
+            elif role == "time":
+                times.append(col)
+                for prop in ("Date role", "Calendar", "Time zone", "Expected cadence", "Exposure"):
+                    self.propose(TIME, prop, scope)
+            place = re.search(r"\b(city|state|region|country|latitude|longitude|lat|lon|postal code)\b",
+                              col.lower().replace("_", " "))
+            self.propose(SPACE, "Geography", scope, place[0] if place else None)
+            if self.get("Geography", col).value:
+                for prop in ("Place context", "CRS", "Boundary source and match"):
+                    self.propose(SPACE, prop, scope)
+        self.relationships(categories, times, entities)
+
+    def relationships(self, categories: list[str], times: list[str], entities: list[str]) -> None:
+        for col in categories + entities:
+            parents = []
+            for group in categories:
+                if col == group:
+                    continue
+                memberships = self.data.groupby(col)[group].nunique(dropna=False)
+                overlaps = int((memberships > 1).sum())
+                self.record(JOINT, "Membership", (col, group), f"{overlaps} overlapping keys")
+                if (not overlaps and not self.data[group].isna().any()
+                        and 1 < self.data[group].nunique() < len(memberships)):
+                    parents.append(group)
+            if col in categories:
+                self.record(CATEGORIES, "Parent candidates", (col,), ", ".join(parents) or "None")
+                if parents:
+                    self.propose(CATEGORIES, "Parent", (col,), choices=tuple(parents))
+        for time in times:
+            for series in [None, *categories, *entities]:
+                scope = (time, series) if series else (time,)
+                if series:
+                    periods = self.data.groupby(series)[time].nunique()
+                    total = self.data[time].nunique()
+                    self.record(TIME, "Coverage", scope,
+                                f"{(periods < total).sum()} of {len(periods)} groups lack observed dates")
+                self.propose(TIME, "Absence", scope, choices=("zero_activity", "null"))
+                self.propose(TIME, "Process", scope, choices=("event", "flow", "snapshot", "rate"))
+
+
+def profile(review: Review) -> None:
+    frame = review.data.copy()
+    for col, series in review.data.items():
+        scope: Scope = (col,)
+        observed = series.dropna()
+        review.record(OBS, "Distinct", scope, observed.nunique())
+        review.record(OBS, "Repeated rows beyond first", scope, len(observed) - observed.nunique())
+        review.record(SHAPE, "Empty", scope, series.isna().sum())
+        review.record(VALUES, "Valid value count", scope, len(observed))
+        if observed.empty:
+            continue
+        numeric = pd.to_numeric(observed, errors="coerce")
+        if numeric.notna().all():
+            frame[col] = numeric.reindex(frame.index)
+            for name, value in [
+                ("Minimum", numeric.min()), ("Maximum", numeric.max()),
+                ("Zeros", (numeric == 0).sum()), ("Negatives", (numeric < 0).sum()),
+                ("Quartiles", numeric.quantile([.25, .5, .75]).tolist()),
+            ]:
+                review.record(SHAPE, name, scope, value)
+        elif observed.str.contains(r"[-/]").all():
+            dates = pd.to_datetime(observed, format="mixed", errors="coerce", utc=True)
+            if dates.notna().all():
+                precision = "day"
+                if observed.str.contains(r"\d+:\d+").any():
+                    precision = "second" if observed.str.contains(r":\d+:\d+").any() else "minute"
+                review.record(TIME, "Precision", scope, precision)
+                review.record(TIME, "Span", scope, f"{dates.min()} — {dates.max()}")
+                gaps = dates.drop_duplicates().sort_values().diff().dropna()
+                if len(gaps):
+                    review.record(TIME, "Observed spacing", scope, f"{gaps.min()} to {gaps.max()}")
+    review.record(JOINT, "Alignment", (), "Source row")
+    if len(frame.columns) > 1 and len(frame) > 1:
+        for pair in column_associations(frame).itertuples():
+            scope = (pair.left_column_name, pair.right_column_name)
+            review.record(JOINT, "Association", scope, f"{pair.cramer_v:.3g}", "skrub",
+                          "Cramér’s V on discretised columns, including missingness")
+
+
+
+Model = Callable[[dict], list]
+
+
+def resolve_gaps(review: Review, model: Model) -> None:
+    keys = [key for key, fact in review.facts.items()
+            if fact.editable and fact.value is None]
+    gaps = [{"id": i, "property": name, "scope": scope, "choices": review.facts[name, scope].choices}
+            for i, (name, scope) in enumerate(keys)]
+    fields = {col: {name: fact.value for (name, scope), fact in review.facts.items()
+                    if scope == (col,) and fact.value is not None}
+              for col in review.data}
+    try:
+        answers = model({"description": review.get("Description").value,
+                         "source": review.get("File").value, "rows": len(review.data),
+                         "fields": fields, "gaps": gaps})
+        if not isinstance(answers, list):
+            raise ValueError()
+    except (RequestException, TimeoutError, ValueError, KeyError, IndexError, TypeError):
+        review.notice = "Model unavailable. Local checks are complete. Unanswered properties remain open."
+        return
+    for answer in answers:
+        if not isinstance(answer, dict):
+            continue
+        i, value, reason = answer.get("id"), answer.get("value"), answer.get("reason", "")
+        if (type(i) is not int or not 0 <= i < len(keys) or not isinstance(value, str)
+                or not value.strip() or not isinstance(reason, str)):
+            continue
+        name, scope = keys[i]
+        try:
+            review.amend(name, scope, value, "Model", reason)
+        except ValueError:
+            continue
+    review.refresh()
+
+
+def analyse(filename: str, content: bytes, description: str = "", model: Model | None = None) -> Review:
+    source, table = read_table(filename, content)
+    review = Review(table)
+    review.record(CONTEXT, "File", (), filename, "Source")
+    review.record(CONTEXT, "Sheet or encoding", (), source, "Source")
+    review.record(CONTEXT, "Description", (), description, "Analyst")
+    review.record(OBS, "Rows", (), len(review.data))
+    review.record(CONTEXT, "Missing values", (), "Only empty cells are missing. Other tokens are literal.")
+    profile(review)
+    review.refresh()
+    if model:
+        resolve_gaps(review, model)
+    return review

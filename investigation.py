@@ -22,12 +22,12 @@ class RowCounts:
         return [value or blank for value in values]
 
 
-def read_table(filename: str, content: bytes) -> list[list[str]]:
+def read_table(filename: str, content: bytes) -> tuple[str, list[list[str]]]:
     if filename.lower().endswith(".csv"):
-        return list(csv.reader(StringIO(content.decode("utf-8-sig"), newline="")))
+        return "UTF-8 CSV", list(csv.reader(StringIO(content.decode("utf-8-sig"), newline="")))
     book = load_workbook(BytesIO(content), read_only=True, data_only=True)
     try:
-        return [
+        return book.worksheets[0].title, [
             ["" if cell is None else str(cell) for cell in row]
             for row in book.worksheets[0].values
         ]
@@ -83,7 +83,11 @@ def infer_field(name: str, counts: Counter[str], observed: set[str]) -> Field:
 def investigate(
     filename: str, content: bytes, reviewed: dict[str, Field] | None = None
 ) -> list[RowCounts]:
-    table = read_table(filename, content)
+    _, table = read_table(filename, content)
+    return row_counts(table, reviewed)
+
+
+def row_counts(table: list[list[str]], reviewed: dict[str, Field] | None) -> list[RowCounts]:
     if len(table) < 2 or not table[0]:
         raise ValueError("A header and at least one data row are required.")
     headers, *rows = table

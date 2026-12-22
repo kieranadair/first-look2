@@ -33,7 +33,27 @@ Try [Superstore Orders](data/samples/flat/tableau_superstore__orders.csv).
 The first section counts source rows for each inferred category. Ties keep
 source order. Long lists have a slider. Empty cells form a separate group.
 
-This first slice uses provisional roles. Repeated text labels suggest a
-category, while unique labels, likely identifiers, ordinary measurements and date-like values
-are withheld. Low to high and negative to positive scales retain their natural order. Full metadata
-acquisition and editable review follow in [#11](https://github.com/kieranadair/first-look2/issues/11).
+## Review the interpretation
+
+Add any context before opening the table. Uploading starts analysis. You
+can change the description later and choose **Analyse with new context**.
+Use **Review metadata** to inspect the eight property families and correct
+interpretations. The charts update on submission. Corrections last for this
+upload in this session. Measured facts remain visible as evidence.
+
+Python checks source tokens, counts, distributions, dates, memberships and
+candidate hierarchies. Skrub estimates associations. A measured dependency
+alone cannot establish a business hierarchy. Unknowns stay open.
+For each date and series, absence refers to a missing record. Choose
+`zero_activity` for no activity or `null` for an unobserved value.
+
+### Optional model assistance
+
+Set `OPENAI_API_KEY` in the Streamlit process environment to enable the
+sidebar option. Select it before uploading or apply the new context later.
+The app sends the filename, description, field names, field summaries
+(including inferred orders), scopes and unresolved questions to OpenAI.
+Check that these may be shared. The raw table stays local. Responses
+are proposals. Invalid choices and unsupported category orders are ignored.
+The default model is `gpt-4.1-mini`. Override it with `FIRST_LOOK_MODEL`.
+Without a key, or if the request fails, local analysis still runs.
