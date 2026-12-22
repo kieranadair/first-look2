@@ -1,0 +1,10 @@
+{
+  "project_id": "appgprj_6b2a0248211c81918130a8036feea63d",
+  "checkout_path": "/workspace/sites/first-look-prototype",
+  "commit_sha": "81f66d4d7a39e354e01c74124af4f0913e2588e4",
+  "deployment_id": "appgdep_6b2a0321ea8c8191b14f20d26135130c",
+  "version_id": "appgprj_6b2a0248211c81918130a8036feea63d~appgver_320b89eb48188191a43b116010901942",
+  "status": "succeeded",
+  "audience": "owner-private",
+  "url": "https://first-look-layout-prototype.kieran-adair324288.chatgpt.site"
+}

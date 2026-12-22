@@ -1,0 +1,1127 @@
+{
+  "status": "computed evidence for manual design trials, not automated semantic inference or view selection",
+  "semantic_inputs": "Candidate date, entity and relationship fields are supplied in CASES; their intended business meanings are not inferred by this script.",
+  "datasets": [
+    {
+      "dataset": "tableau_superstore__orders",
+      "relative_input": "data/samples/flat/tableau_superstore__orders.csv",
+      "sha256": "acc334ebe582a905f00282c7bd218334387d4337b24670e37c5dffcffce7465a",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 9994,
+      "field_count": 21,
+      "duplicate_full_rows_beyond_first": 0,
+      "fields": {
+        "Row ID": {
+          "empty_count": 0,
+          "distinct_nonempty": 9994,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9994,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1.0,
+            "maximum": 9994.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Order ID": {
+          "empty_count": 0,
+          "distinct_nonempty": 5009,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Order Date": {
+          "empty_count": 0,
+          "distinct_nonempty": 1236,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Ship Date": {
+          "empty_count": 0,
+          "distinct_nonempty": 1334,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Ship Mode": {
+          "empty_count": 0,
+          "distinct_nonempty": 4,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Customer ID": {
+          "empty_count": 0,
+          "distinct_nonempty": 793,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Customer Name": {
+          "empty_count": 0,
+          "distinct_nonempty": 793,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Segment": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Country/Region": {
+          "empty_count": 0,
+          "distinct_nonempty": 1,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "City": {
+          "empty_count": 0,
+          "distinct_nonempty": 531,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "State": {
+          "empty_count": 0,
+          "distinct_nonempty": 49,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Postal Code": {
+          "empty_count": 11,
+          "distinct_nonempty": 630,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9983,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1040.0,
+            "maximum": 99301.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Region": {
+          "empty_count": 0,
+          "distinct_nonempty": 4,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Product ID": {
+          "empty_count": 0,
+          "distinct_nonempty": 1862,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Category": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Sub-Category": {
+          "empty_count": 0,
+          "distinct_nonempty": 17,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Product Name": {
+          "empty_count": 0,
+          "distinct_nonempty": 1849,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Sales": {
+          "empty_count": 0,
+          "distinct_nonempty": 6144,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9994,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.44399999999999995,
+            "maximum": 22638.48,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Quantity": {
+          "empty_count": 0,
+          "distinct_nonempty": 14,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9994,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1.0,
+            "maximum": 14.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Discount": {
+          "empty_count": 0,
+          "distinct_nonempty": 12,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9994,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 0.8,
+            "negative_count": 0,
+            "zero_count": 4798
+          }
+        },
+        "Profit": {
+          "empty_count": 0,
+          "distinct_nonempty": 7545,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9994,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -6599.978000000001,
+            "maximum": 8399.975999999999,
+            "negative_count": 1871,
+            "zero_count": 65
+          }
+        }
+      },
+      "dates": [
+        {
+          "field": "Order Date",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "ISO",
+              "minimum": "2018-01-03T00:00:00",
+              "maximum": "2021-12-30T00:00:00",
+              "distinct_timestamps": 1236,
+              "distinct_dates": 1236,
+              "non_midnight_count": 0,
+              "most_common_observed_gaps_seconds": [
+                [
+                  86400.0,
+                  1058
+                ],
+                [
+                  172800.0,
+                  137
+                ],
+                [
+                  259200.0,
+                  35
+                ],
+                [
+                  345600.0,
+                  5
+                ]
+              ]
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        },
+        {
+          "field": "Ship Date",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "ISO",
+              "minimum": "2018-01-07T00:00:00",
+              "maximum": "2022-01-05T00:00:00",
+              "distinct_timestamps": 1334,
+              "distinct_dates": 1334,
+              "non_midnight_count": 0,
+              "most_common_observed_gaps_seconds": [
+                [
+                  86400.0,
+                  1220
+                ],
+                [
+                  172800.0,
+                  101
+                ],
+                [
+                  259200.0,
+                  11
+                ],
+                [
+                  345600.0,
+                  1
+                ]
+              ]
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        }
+      ],
+      "relationship_checks": [
+        {
+          "child_or_entity": "Sub-Category",
+          "parent_or_group": "Category",
+          "complete_pair_entities": 17,
+          "entities_with_multiple_groups": 0,
+          "summed_group_distinct_entity_counts": 17,
+          "rows_with_missing_pair": 0,
+          "claim_scope": "observed complete pairs in this input only; not a declared hierarchy or business constraint"
+        },
+        {
+          "child_or_entity": "Order ID",
+          "parent_or_group": "Region",
+          "complete_pair_entities": 5009,
+          "entities_with_multiple_groups": 0,
+          "summed_group_distinct_entity_counts": 5009,
+          "rows_with_missing_pair": 0,
+          "claim_scope": "observed complete pairs in this input only; not a declared hierarchy or business constraint"
+        },
+        {
+          "child_or_entity": "Order ID",
+          "parent_or_group": "Category",
+          "complete_pair_entities": 5009,
+          "entities_with_multiple_groups": 1717,
+          "summed_group_distinct_entity_counts": 7050,
+          "rows_with_missing_pair": 0,
+          "claim_scope": "observed complete pairs in this input only; not a declared hierarchy or business constraint"
+        },
+        {
+          "child_or_entity": "Customer ID",
+          "parent_or_group": "Region",
+          "complete_pair_entities": 793,
+          "entities_with_multiple_groups": 766,
+          "summed_group_distinct_entity_counts": 2501,
+          "rows_with_missing_pair": 0,
+          "claim_scope": "observed complete pairs in this input only; not a declared hierarchy or business constraint"
+        }
+      ],
+      "identity_candidates": {
+        "Row ID": {
+          "unique_and_complete": true
+        },
+        "Order ID": {
+          "unique_and_complete": false
+        },
+        "Customer ID": {
+          "unique_and_complete": false
+        },
+        "Product ID": {
+          "unique_and_complete": false
+        }
+      }
+    },
+    {
+      "dataset": "rwfd_hospital_er",
+      "relative_input": "data/samples/flat/rwfd_hospital_er.csv",
+      "sha256": "e7619167036b2b43feea5bb6970c27a087be9d9ed50a969798fe631b7a9ae5b8",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 9216,
+      "field_count": 11,
+      "duplicate_full_rows_beyond_first": 0,
+      "fields": {
+        "date": {
+          "empty_count": 0,
+          "distinct_nonempty": 9216,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_id": {
+          "empty_count": 0,
+          "distinct_nonempty": 9216,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_gender": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_age": {
+          "empty_count": 0,
+          "distinct_nonempty": 79,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9216,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1.0,
+            "maximum": 79.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "patient_sat_score": {
+          "empty_count": 6699,
+          "distinct_nonempty": 11,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 2517,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 10.0,
+            "negative_count": 0,
+            "zero_count": 222
+          }
+        },
+        "patient_first_inital": {
+          "empty_count": 0,
+          "distinct_nonempty": 26,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_last_name": {
+          "empty_count": 0,
+          "distinct_nonempty": 8400,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_race": {
+          "empty_count": 0,
+          "distinct_nonempty": 7,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_admin_flag": {
+          "empty_count": 0,
+          "distinct_nonempty": 2,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "patient_waittime": {
+          "empty_count": 0,
+          "distinct_nonempty": 51,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9216,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 10.0,
+            "maximum": 60.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "department_referral": {
+          "empty_count": 0,
+          "distinct_nonempty": 8,
+          "literal_None_count": 5400,
+          "numeric_candidate": null
+        }
+      },
+      "dates": [
+        {
+          "field": "date",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "ISO",
+              "minimum": "2019-04-01T01:13:16",
+              "maximum": "2020-10-30T23:44:00",
+              "distinct_timestamps": 9216,
+              "distinct_dates": 579,
+              "non_midnight_count": 9216,
+              "most_common_observed_gaps_seconds": [
+                [
+                  1259.0,
+                  7
+                ],
+                [
+                  1063.0,
+                  7
+                ],
+                [
+                  168.0,
+                  7
+                ],
+                [
+                  1797.0,
+                  6
+                ],
+                [
+                  3357.0,
+                  6
+                ]
+              ]
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        }
+      ],
+      "relationship_checks": [],
+      "identity_candidates": {
+        "patient_id": {
+          "unique_and_complete": true
+        }
+      }
+    },
+    {
+      "dataset": "rwfd_financials",
+      "relative_input": "data/samples/flat/rwfd_financials.csv",
+      "sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 36046,
+      "field_count": 12,
+      "duplicate_full_rows_beyond_first": 2,
+      "fields": {
+        "\ufeffMonth": {
+          "empty_count": 0,
+          "distinct_nonempty": 1743,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Cost Center": {
+          "empty_count": 300,
+          "distinct_nonempty": 23,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Company": {
+          "empty_count": 0,
+          "distinct_nonempty": 5,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Depreciations Amortizations": {
+          "empty_count": 0,
+          "distinct_nonempty": 311,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -22200.0,
+            "maximum": 75132.91,
+            "negative_count": 37,
+            "zero_count": 35377
+          }
+        },
+        "Taxes": {
+          "empty_count": 0,
+          "distinct_nonempty": 74,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -39288.26,
+            "maximum": 64024.7376,
+            "negative_count": 13,
+            "zero_count": 35973
+          }
+        },
+        "Operating Costs / COGS": {
+          "empty_count": 0,
+          "distinct_nonempty": 20287,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -645687.0,
+            "maximum": 1558021.43486,
+            "negative_count": 1802,
+            "zero_count": 15385
+          }
+        },
+        "Operating Expenses": {
+          "empty_count": 0,
+          "distinct_nonempty": 22485,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -996189.03,
+            "maximum": 391027.12,
+            "negative_count": 11224,
+            "zero_count": 7731
+          }
+        },
+        "Sales": {
+          "empty_count": 0,
+          "distinct_nonempty": 18327,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -2369419.78,
+            "maximum": 914895.73604,
+            "negative_count": 627,
+            "zero_count": 17516
+          }
+        },
+        "Current Assets": {
+          "empty_count": 0,
+          "distinct_nonempty": 122,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 1973003.9489056,
+            "negative_count": 0,
+            "zero_count": 35746
+          }
+        },
+        "Current Liabilities": {
+          "empty_count": 0,
+          "distinct_nonempty": 166,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 1340355.94355,
+            "negative_count": 0,
+            "zero_count": 35746
+          }
+        },
+        "Assets": {
+          "empty_count": 0,
+          "distinct_nonempty": 57,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 143232945.1838,
+            "negative_count": 0,
+            "zero_count": 35746
+          }
+        },
+        "Liabilities": {
+          "empty_count": 0,
+          "distinct_nonempty": 56,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 36046,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 8660761.4814,
+            "negative_count": 0,
+            "zero_count": 35746
+          }
+        }
+      },
+      "dates": [
+        {
+          "field": "\ufeffMonth",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "month/day/year 12-hour",
+              "minimum": "2017-07-01T00:00:00",
+              "maximum": "2022-06-30T00:00:00",
+              "distinct_timestamps": 1743,
+              "distinct_dates": 1743,
+              "non_midnight_count": 0,
+              "most_common_observed_gaps_seconds": [
+                [
+                  86400.0,
+                  1665
+                ],
+                [
+                  172800.0,
+                  71
+                ],
+                [
+                  259200.0,
+                  6
+                ]
+              ]
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        }
+      ],
+      "relationship_checks": [],
+      "identity_candidates": {
+        "\ufeffMonth": {
+          "unique_and_complete": false
+        },
+        "Cost Center": {
+          "unique_and_complete": false
+        },
+        "Company": {
+          "unique_and_complete": false
+        }
+      },
+      "proposed_composite_key": {
+        "fields": [
+          "\ufeffMonth",
+          "Cost Center",
+          "Company"
+        ],
+        "distinct_combinations": 36014
+      }
+    },
+    {
+      "dataset": "wow_mortgage_rates__mortgage_rates",
+      "relative_input": "data/samples/flat/wow_mortgage_rates__mortgage_rates.csv",
+      "sha256": "161d1e1f5c0e12decf7c213eec79bb72e0c50f5a5eaecbe34b341b8808069e62",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 523,
+      "field_count": 3,
+      "duplicate_full_rows_beyond_first": 0,
+      "fields": {
+        "Date": {
+          "empty_count": 0,
+          "distinct_nonempty": 523,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "30 yr FRM": {
+          "empty_count": 0,
+          "distinct_nonempty": 216,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 523,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 2.65,
+            "maximum": 7.08,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "15 yr FRM": {
+          "empty_count": 0,
+          "distinct_nonempty": 208,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 523,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 2.1,
+            "maximum": 6.38,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        }
+      },
+      "dates": [
+        {
+          "field": "Date",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "ISO",
+              "minimum": "2013-01-03T00:00:00",
+              "maximum": "2023-01-05T00:00:00",
+              "distinct_timestamps": 523,
+              "distinct_dates": 523,
+              "non_midnight_count": 0,
+              "most_common_observed_gaps_seconds": [
+                [
+                  604800.0,
+                  494
+                ],
+                [
+                  518400.0,
+                  14
+                ],
+                [
+                  691200.0,
+                  14
+                ]
+              ]
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        }
+      ],
+      "relationship_checks": [],
+      "identity_candidates": {}
+    },
+    {
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "relative_input": "data/samples/flat/wow_bike_sharing__free_bike_status.csv",
+      "sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 925,
+      "field_count": 8,
+      "duplicate_full_rows_beyond_first": 0,
+      "fields": {
+        "data.bikes.Index": {
+          "empty_count": 0,
+          "distinct_nonempty": 925,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1.0,
+            "maximum": 925.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "bike_id": {
+          "empty_count": 0,
+          "distinct_nonempty": 925,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "current_range_meters": {
+          "empty_count": 0,
+          "distinct_nonempty": 82,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 56970.7776,
+            "negative_count": 0,
+            "zero_count": 1
+          }
+        },
+        "is_disabled": {
+          "empty_count": 0,
+          "distinct_nonempty": 1,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "negative_count": 0,
+            "zero_count": 925
+          }
+        },
+        "is_reserved": {
+          "empty_count": 0,
+          "distinct_nonempty": 1,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "negative_count": 0,
+            "zero_count": 925
+          }
+        },
+        "lat": {
+          "empty_count": 0,
+          "distinct_nonempty": 925,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 38.774512768,
+            "maximum": 39.123882532,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "lon": {
+          "empty_count": 0,
+          "distinct_nonempty": 923,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": -77.371691108,
+            "maximum": -76.866927981,
+            "negative_count": 925,
+            "zero_count": 0
+          }
+        },
+        "vehicle_type_id": {
+          "empty_count": 0,
+          "distinct_nonempty": 1,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 925,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 2.0,
+            "maximum": 2.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        }
+      },
+      "dates": [],
+      "relationship_checks": [],
+      "identity_candidates": {
+        "bike_id": {
+          "unique_and_complete": true
+        }
+      },
+      "coordinate_range_check": {
+        "all_rows_in_lat_lon_ranges": true,
+        "crs": "not established by numeric ranges"
+      }
+    },
+    {
+      "dataset": "rwfd_supply_chain__orderlist",
+      "relative_input": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+      "sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 9215,
+      "field_count": 14,
+      "duplicate_full_rows_beyond_first": 0,
+      "fields": {
+        "Order ID": {
+          "empty_count": 0,
+          "distinct_nonempty": 9215,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1447125805.7,
+            "maximum": 1447425230.7,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Order Date": {
+          "empty_count": 0,
+          "distinct_nonempty": 1,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Origin Port": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Carrier": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "TPT": {
+          "empty_count": 0,
+          "distinct_nonempty": 5,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 4.0,
+            "negative_count": 0,
+            "zero_count": 411
+          }
+        },
+        "Service Level": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Ship ahead day count": {
+          "empty_count": 0,
+          "distinct_nonempty": 5,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 6.0,
+            "negative_count": 0,
+            "zero_count": 4426
+          }
+        },
+        "Ship Late Day count": {
+          "empty_count": 0,
+          "distinct_nonempty": 4,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 6.0,
+            "negative_count": 0,
+            "zero_count": 9023
+          }
+        },
+        "Customer": {
+          "empty_count": 0,
+          "distinct_nonempty": 46,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Product ID": {
+          "empty_count": 0,
+          "distinct_nonempty": 772,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1613321.0,
+            "maximum": 1702654.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Plant Code": {
+          "empty_count": 0,
+          "distinct_nonempty": 7,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Destination Port": {
+          "empty_count": 0,
+          "distinct_nonempty": 1,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "Unit quantity": {
+          "empty_count": 0,
+          "distinct_nonempty": 2624,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 235.0,
+            "maximum": 561847.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "Weight": {
+          "empty_count": 0,
+          "distinct_nonempty": 5899,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 9215,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 0.0,
+            "maximum": 2338.4051259623893,
+            "negative_count": 0,
+            "zero_count": 2
+          }
+        }
+      },
+      "dates": [
+        {
+          "field": "Order Date",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "ISO",
+              "minimum": "2013-05-26T00:00:00",
+              "maximum": "2013-05-26T00:00:00",
+              "distinct_timestamps": 1,
+              "distinct_dates": 1,
+              "non_midnight_count": 0,
+              "most_common_observed_gaps_seconds": []
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        }
+      ],
+      "relationship_checks": [],
+      "identity_candidates": {
+        "Order ID": {
+          "unique_and_complete": true
+        }
+      }
+    },
+    {
+      "dataset": "rwfd_call_center",
+      "relative_input": "data/samples/flat/rwfd_call_center.csv",
+      "sha256": "5e30829322d73ae98e41e80434182dab08f52f36aea60a42ea6b0ff6ac8f48f3",
+      "check_scope": "all rows; empty string alone is treated as missing; no rows removed",
+      "row_count": 32941,
+      "field_count": 12,
+      "duplicate_full_rows_beyond_first": 0,
+      "fields": {
+        "id": {
+          "empty_count": 0,
+          "distinct_nonempty": 32941,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "customer_name": {
+          "empty_count": 0,
+          "distinct_nonempty": 32941,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "sentiment": {
+          "empty_count": 0,
+          "distinct_nonempty": 5,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "csat_score": {
+          "empty_count": 20670,
+          "distinct_nonempty": 10,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 12271,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 1.0,
+            "maximum": 10.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "call_timestamp": {
+          "empty_count": 0,
+          "distinct_nonempty": 31,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "reason": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "city": {
+          "empty_count": 0,
+          "distinct_nonempty": 461,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "state": {
+          "empty_count": 0,
+          "distinct_nonempty": 51,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "channel": {
+          "empty_count": 0,
+          "distinct_nonempty": 4,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "response_time": {
+          "empty_count": 0,
+          "distinct_nonempty": 3,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        },
+        "call duration in minutes": {
+          "empty_count": 0,
+          "distinct_nonempty": 41,
+          "literal_None_count": 0,
+          "numeric_candidate": {
+            "finite_parse_count": 32941,
+            "all_nonempty_parse_as_finite_numbers": true,
+            "minimum": 5.0,
+            "maximum": 45.0,
+            "negative_count": 0,
+            "zero_count": 0
+          }
+        },
+        "call_center": {
+          "empty_count": 0,
+          "distinct_nonempty": 4,
+          "literal_None_count": 0,
+          "numeric_candidate": null
+        }
+      },
+      "dates": [
+        {
+          "field": "call_timestamp",
+          "valid_full_column_parse_candidates": [
+            {
+              "parse": "month/day/year",
+              "minimum": "2020-10-01T00:00:00",
+              "maximum": "2020-10-31T00:00:00",
+              "distinct_timestamps": 31,
+              "distinct_dates": 31,
+              "non_midnight_count": 0,
+              "most_common_observed_gaps_seconds": [
+                [
+                  86400.0,
+                  30
+                ]
+              ]
+            }
+          ],
+          "expected_cadence_and_absence_meaning": "not established by this computation"
+        }
+      ],
+      "relationship_checks": [],
+      "identity_candidates": {
+        "id": {
+          "unique_and_complete": true
+        }
+      }
+    }
+  ]
+}

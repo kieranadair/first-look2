@@ -1,0 +1,1031 @@
+{
+  "status": "Subagent semantic interpretations for current metadata exercise; not independent ground truth or production model benchmark",
+  "origin": "subagent_interpretation",
+  "datasets_assessed": [
+    "rwfd_financials",
+    "wow_mortgage_rates__mortgage_rates",
+    "wow_bike_sharing__free_bike_status",
+    "rwfd_supply_chain__orderlist"
+  ],
+  "build_policy": "Every eligible chart binding is built/displayed; these determinations supply metadata and prerequisites, not relevance/interestingness filtering.",
+  "evidence_policy": "Existing trial facts plus explicitly recorded full-table checks and local source-column inspection. No external model APIs or publisher definitions beyond cited local provenance.",
+  "determinations": [
+    {
+      "id": "fin-context",
+      "dataset": "rwfd_financials",
+      "knowledge_key": "context",
+      "subject_fields": [
+        "Company",
+        "Cost Center",
+        "Sales",
+        "Assets"
+      ],
+      "proposed_value": {
+        "meaning": "Mixed financial activity and balance observations in one flat table; do not impose one homogeneous accounting grain on all fields"
+      },
+      "scope": {
+        "input_snapshot_sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+        "population": "all 36046 records"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/rwfd_financials.csv",
+          "observation": "Financial labels combine revenues/expenses and assets/liabilities"
+        },
+        {
+          "path": "docs/research/sample-dataset-corpus.md",
+          "observation": "Inspected source README supplies no exact accounting definitions or currency"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Intended accounting definitions",
+        "Currency and nominal/real basis"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "T01",
+        "R01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Calculation and observation-population choices must follow the selected measure family"
+      ]
+    },
+    {
+      "id": "fin-populations",
+      "dataset": "rwfd_financials",
+      "knowledge_key": "grain",
+      "subject_fields": [
+        "\ufeffMonth",
+        "Company",
+        "Cost Center",
+        "Sales",
+        "Assets",
+        "Liabilities",
+        "Current Assets",
+        "Current Liabilities"
+      ],
+      "proposed_value": {
+        "balance_population_candidate": "300 records with empty Cost Center are company-date balance observations",
+        "activity_population_candidate": "35746 records with named Cost Center contain flow activity; intended source-row meaning remains to establish",
+        "balance_key_candidate": [
+          "Company",
+          "\ufeffMonth"
+        ],
+        "zero_semantics": "Observed numeric zeros remain literal zeros. Structural non-applicability is a hypothesis for measure/row-type interpretation, not an instruction to replace zeros with null or delete records."
+      },
+      "scope": {
+        "input_snapshot_sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+        "population": "two explicitly described source-row populations"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/rwfd_financials.csv",
+          "observation": "All blank-Cost-Center rows carry nonzero balances and zero flows; all named-Cost-Center rows have zero balances"
+        }
+      ],
+      "supporting_checks_run": [
+        {
+          "method": "full-table CSV partition by empty Cost Center; nonzero tests on four balance and five flow fields; no rows removed",
+          "results": {
+            "blank_cost_center_rows": 300,
+            "named_cost_center_rows": 35746,
+            "blank_with_any_nonzero_balance": 300,
+            "named_with_any_nonzero_balance": 0,
+            "blank_with_any_nonzero_flow": 0,
+            "named_with_any_nonzero_flow": 34159,
+            "blank_distinct_company_date_keys": 300,
+            "named_distinct_company_date_keys": 7330
+          },
+          "reproduction": {
+            "input": "data/samples/flat/rwfd_financials.csv",
+            "row_selection": "all rows; empty string alone is missing",
+            "blank_partition": "Cost Center == ''",
+            "named_partition": "Cost Center != ''",
+            "balance_fields": [
+              "Current Assets",
+              "Current Liabilities",
+              "Assets",
+              "Liabilities"
+            ],
+            "flow_fields": [
+              "Sales",
+              "Operating Costs / COGS",
+              "Operating Expenses",
+              "Taxes",
+              "Depreciations Amortizations"
+            ],
+            "nonzero_test": "any(float(value) != 0 for each field in the selected family)",
+            "distinct_key": [
+              "Company",
+              "\ufeffMonth"
+            ],
+            "mutations_performed": []
+          }
+        }
+      ],
+      "remaining_unknowns": [
+        "Zero balance semantics in activity records",
+        "Exact intended source activity grain"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "D05",
+        "T04",
+        "R01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Define the intended balance-observation population before interpreting distributions; do not silently turn activity-row zeros into missing values or delete them",
+        "Population semantics are calculation inputs, not automatic UI filters"
+      ]
+    },
+    {
+      "id": "fin-flow-operations",
+      "dataset": "rwfd_financials",
+      "knowledge_key": "operations",
+      "subject_fields": [
+        "Sales",
+        "Operating Costs / COGS",
+        "Operating Expenses",
+        "Taxes",
+        "Depreciations Amortizations"
+      ],
+      "proposed_value": {
+        "measurement_kind": "monetary flows or accounting postings",
+        "candidate_operations": [
+          "signed totals across compatible nonoverlapping activity records",
+          "distributions at explicitly selected activity grain"
+        ],
+        "not_inferred": [
+          "net profit formula",
+          "sign-correction convention",
+          "automatic deduplication"
+        ]
+      },
+      "scope": {
+        "input_snapshot_sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+        "population": "activity-population candidate at compatible accounting basis"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/rwfd_financials.csv",
+          "observation": "Names denote sales/cost/expense/tax activity"
+        },
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Every flow field has recorded zero and negative values; proposed Company/date/Cost Center key is not unique"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Compatible currency/basis",
+        "Whether postings are repeated totals or distinct activity",
+        "Accounting sign conventions"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "T01",
+        "X02"
+      ],
+      "control_consequences": [
+        "Allow signed value comparisons when operation prerequisites hold",
+        "Do not size treemap area directly from negative values",
+        "No inferred SUM of overlapping totals"
+      ]
+    },
+    {
+      "id": "fin-balance-operations",
+      "dataset": "rwfd_financials",
+      "knowledge_key": "operations",
+      "subject_fields": [
+        "Assets",
+        "Liabilities",
+        "Current Assets",
+        "Current Liabilities",
+        "Company",
+        "\ufeffMonth"
+      ],
+      "proposed_value": {
+        "measurement_kind": "candidate company-level balance snapshots",
+        "candidate_operations": [
+          "as-of value per company with explicit selection policy",
+          "sum across compatible disjoint companies at comparable as-of date",
+          "distribution of company-date balances"
+        ],
+        "disallowed_interpretation": "summing successive closing balances as period-total asset activity"
+      },
+      "scope": {
+        "input_snapshot_sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+        "population": "balance-population candidate; 300 unique Company/date records"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/rwfd_financials.csv",
+          "observation": "Balance labels and observed distinct company-date records support snapshot interpretation"
+        }
+      ],
+      "supporting_checks_run": [
+        {
+          "method": "full-table CSV partition by empty Cost Center; nonzero tests on four balance and five flow fields; no rows removed",
+          "results": {
+            "blank_cost_center_rows": 300,
+            "named_cost_center_rows": 35746,
+            "blank_with_any_nonzero_balance": 300,
+            "named_with_any_nonzero_balance": 0,
+            "blank_with_any_nonzero_flow": 0,
+            "named_with_any_nonzero_flow": 34159,
+            "blank_distinct_company_date_keys": 300,
+            "named_distinct_company_date_keys": 7330
+          },
+          "reproduction": {
+            "input": "data/samples/flat/rwfd_financials.csv",
+            "row_selection": "all rows; empty string alone is missing",
+            "blank_partition": "Cost Center == ''",
+            "named_partition": "Cost Center != ''",
+            "balance_fields": [
+              "Current Assets",
+              "Current Liabilities",
+              "Assets",
+              "Liabilities"
+            ],
+            "flow_fields": [
+              "Sales",
+              "Operating Costs / COGS",
+              "Operating Expenses",
+              "Taxes",
+              "Depreciations Amortizations"
+            ],
+            "nonzero_test": "any(float(value) != 0 for each field in the selected family)",
+            "distinct_key": [
+              "Company",
+              "\ufeffMonth"
+            ],
+            "mutations_performed": []
+          }
+        }
+      ],
+      "remaining_unknowns": [
+        "Whether recorded amounts are closing balances",
+        "Cross-company consolidation and currency compatibility",
+        "As-of selection and missing-date policy"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "T01",
+        "T15",
+        "M01"
+      ],
+      "control_consequences": [
+        "Temporal-grain control needs snapshot-selection semantics, not ordinary temporal SUM",
+        "Do not automatically select maximum balance as closing value"
+      ]
+    },
+    {
+      "id": "fin-date-role",
+      "dataset": "rwfd_financials",
+      "knowledge_key": "time_role",
+      "subject_fields": [
+        "\ufeffMonth"
+      ],
+      "proposed_value": {
+        "role": "date associated with financial observation; field name does not establish month-level recording",
+        "observed_resolution": "calendar date",
+        "allowable_granularities": "derive only after flow versus balance scope and date meaning are established"
+      },
+      "scope": {
+        "input_snapshot_sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+        "population": "all records, with per-measure row populations retained"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "1743 distinct dates from 2017-07-01 to 2022-06-30; most common gap one day"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Posting/as-of/period-end date role",
+        "Expected activity coverage",
+        "Calendar/fiscal policy"
+      ],
+      "affected_investigation_ids": [
+        "T01",
+        "T02",
+        "T04",
+        "T10",
+        "T12"
+      ],
+      "control_consequences": [
+        "No hour-of-day analysis from midnight serialisation",
+        "Do not zero-fill missing financial observation dates by default"
+      ]
+    },
+    {
+      "id": "mortgage-grain",
+      "dataset": "wow_mortgage_rates__mortgage_rates",
+      "knowledge_key": "grain",
+      "subject_fields": [
+        "Date",
+        "30 yr FRM",
+        "15 yr FRM"
+      ],
+      "proposed_value": {
+        "row_meaning": "one dated pair of reported mortgage-rate observations",
+        "source_structure": "periodic series observation",
+        "series_identity": "mortgage term/type represented by each rate field"
+      },
+      "scope": {
+        "input_snapshot_sha256": "161d1e1f5c0e12decf7c213eec79bb72e0c50f5a5eaecbe34b341b8808069e62",
+        "population": "523 dated rows"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/wow_mortgage_rates__mortgage_rates.csv",
+          "observation": "Rows contain Date and two term-labelled FRM values"
+        },
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "523 unique dates and no full-row duplicates"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Publisher reporting/averaging definition"
+      ],
+      "affected_investigation_ids": [
+        "D01",
+        "D07",
+        "R01",
+        "T01",
+        "T15"
+      ],
+      "control_consequences": [
+        "Separate series identity from entity counts; numeric rate fields are measurements, not additive totals"
+      ]
+    },
+    {
+      "id": "mortgage-units",
+      "dataset": "wow_mortgage_rates__mortgage_rates",
+      "knowledge_key": "units",
+      "subject_fields": [
+        "30 yr FRM",
+        "15 yr FRM"
+      ],
+      "proposed_value": {
+        "quantity_kind": "interest rate",
+        "unit_proposal": "percent per source mortgage-rate convention; proposed from names and 2.1\u20137.08 magnitude, not a verified source definition",
+        "comparison_unit_proposal": "percentage points when subtracting the two series"
+      },
+      "scope": {
+        "input_snapshot_sha256": "161d1e1f5c0e12decf7c213eec79bb72e0c50f5a5eaecbe34b341b8808069e62",
+        "population": "each rate series on its source reporting basis"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Both rate columns are finite, positive and numerically comparable"
+        },
+        {
+          "path": "data/samples/flat/wow_mortgage_rates__mortgage_rates.csv",
+          "observation": "Fields explicitly distinguish 30-year and 15-year FRM"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Verified percent versus fraction scale",
+        "Rate quotation and averaging basis"
+      ],
+      "affected_investigation_ids": [
+        "D08",
+        "D09",
+        "R01",
+        "T06",
+        "T07"
+      ],
+      "control_consequences": [
+        "Keep percentage-point differences distinct from relative percentage change",
+        "Do not relabel to a verified unit solely from plausible range"
+      ]
+    },
+    {
+      "id": "mortgage-operations",
+      "dataset": "wow_mortgage_rates__mortgage_rates",
+      "knowledge_key": "operations",
+      "subject_fields": [
+        "Date",
+        "30 yr FRM",
+        "15 yr FRM"
+      ],
+      "proposed_value": {
+        "candidate_operations": [
+          "recorded rate at observation date",
+          "distribution of reported rates",
+          "mean/median of observed rates with observation weighting stated",
+          "30-year minus 15-year rate at shared date"
+        ],
+        "not_ordinary_operations": [
+          "SUM of rate observations as a period total"
+        ],
+        "indexing": "eligible only as an explicitly relative rate-level comparison, not an inflation adjustment or percentage-point spread"
+      },
+      "scope": {
+        "input_snapshot_sha256": "161d1e1f5c0e12decf7c213eec79bb72e0c50f5a5eaecbe34b341b8808069e62",
+        "population": "same reporting dates and compatible rate definitions"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/wow_mortgage_rates__mortgage_rates.csv",
+          "observation": "Two same-row rates share Date"
+        },
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "All 523 rows have finite values for both rates"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Units and reporting definitions",
+        "Time weighting if an annual rate summary is intended"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "D08",
+        "D09",
+        "R01",
+        "T01",
+        "T07",
+        "T08"
+      ],
+      "control_consequences": [
+        "No SUM option for ordinary rate totals",
+        "Expose baseline/change interpretation only for relevant temporal investigation"
+      ]
+    },
+    {
+      "id": "mortgage-time",
+      "dataset": "wow_mortgage_rates__mortgage_rates",
+      "knowledge_key": "coverage",
+      "subject_fields": [
+        "Date"
+      ],
+      "proposed_value": {
+        "process_proposal": "approximately weekly publication, not continuous daily measurements",
+        "absence_meaning": "no rate observation recorded on intervening days; not a zero interest rate",
+        "finest_observed_analysis": "reported observations on actual dates; coarser summaries need declared meaning"
+      },
+      "scope": {
+        "input_snapshot_sha256": "161d1e1f5c0e12decf7c213eec79bb72e0c50f5a5eaecbe34b341b8808069e62",
+        "population": "523 recorded dates over 2013-01-03 to 2023-01-05"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "494 gaps are seven days, with 14 six-day and 14 eight-day gaps"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Cause of shifted publication dates",
+        "Expected publication calendar and completeness"
+      ],
+      "affected_investigation_ids": [
+        "T01",
+        "T02",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "control_consequences": [
+        "Do not create daily zero rates",
+        "Weekday recurrence could describe publication timing rather than economic seasonality; no daily-cycle claim from publication dates"
+      ]
+    },
+    {
+      "id": "bike-grain",
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "knowledge_key": "grain",
+      "subject_fields": [
+        "bike_id",
+        "data.bikes.Index"
+      ],
+      "proposed_value": {
+        "row_meaning": "one listed bike in a free-bike status snapshot",
+        "primary_entity_candidate": "bike_id",
+        "index_role": "row enumeration, not quantitative bike attribute",
+        "source_structure": "snapshot"
+      },
+      "scope": {
+        "input_snapshot_sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+        "population": "925 source rows"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "bike_id unique and complete; data.bikes.Index spans 1 to 925"
+        },
+        {
+          "path": "docs/research/sample-dataset-corpus.md",
+          "observation": "Corpus describes this as a free-bike status flat snapshot, not trip history"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Snapshot capture time and fleet coverage"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "G02",
+        "M01"
+      ],
+      "control_consequences": [
+        "Brush/link using bike identity",
+        "Do not sum or correlate the row index as a meaningful measurement"
+      ]
+    },
+    {
+      "id": "bike-range",
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "knowledge_key": "units",
+      "subject_fields": [
+        "current_range_meters"
+      ],
+      "proposed_value": {
+        "quantity_kind": "estimated remaining travel range",
+        "unit_proposal": "metres, supported by the field suffix",
+        "candidate_operations": [
+          "per-bike distribution",
+          "group mean/median and quantiles",
+          "bike-level profile attribute"
+        ],
+        "total_interpretation": "sum would be aggregate estimated fleet range, not distance already travelled; no automatic travel-activity total"
+      },
+      "scope": {
+        "input_snapshot_sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+        "population": "listed bikes in this snapshot"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/wow_bike_sharing__free_bike_status.csv",
+          "observation": "Field is named current_range_meters"
+        },
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Range is nonnegative, 0 to 56970.7776, with one recorded zero"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Operational definition of estimated range",
+        "Whether zero represents exhausted range or a source sentinel"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "D02",
+        "D05",
+        "M01"
+      ],
+      "control_consequences": [
+        "Label estimated range; do not infer trips, usage or distance travelled"
+      ]
+    },
+    {
+      "id": "bike-geography",
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "knowledge_key": "geography",
+      "subject_fields": [
+        "lat",
+        "lon"
+      ],
+      "proposed_value": {
+        "coordinate_role": "candidate bike location as latitude/longitude",
+        "namespace_proposal": "geographic coordinates in degrees",
+        "CRS": "not established by numeric range check"
+      },
+      "scope": {
+        "input_snapshot_sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+        "population": "each listed bike"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "All coordinates pass latitude/longitude range checks; values cover approximately 38.77\u201339.12 and -77.37\u2013-76.87"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Source CRS and location meaning"
+      ],
+      "affected_investigation_ids": [
+        "G02"
+      ],
+      "control_consequences": [
+        "Point map is a candidate once coordinate semantics are accepted",
+        "No boundary enrichment needed for supplied reliable points",
+        "No geographic drill hierarchy inferred from coordinates alone"
+      ]
+    },
+    {
+      "id": "bike-flags",
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "knowledge_key": "roles",
+      "subject_fields": [
+        "is_disabled",
+        "is_reserved",
+        "vehicle_type_id"
+      ],
+      "proposed_value": {
+        "roles": "state/category fields, not magnitudes",
+        "flag_interpretation": "0 is proposed false/not disabled/not reserved under ordinary naming convention",
+        "vehicle_type_id": "nominal code; do not treat 2 as a quantity",
+        "observed_variation": "all records have identical values in these three fields"
+      },
+      "scope": {
+        "input_snapshot_sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+        "population": "listed bikes in this snapshot"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "is_disabled and is_reserved are constant zero; vehicle_type_id is constant 2"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Exact source flag semantics",
+        "Meaning of vehicle type code without joining auxiliary table"
+      ],
+      "affected_investigation_ids": [
+        "C01",
+        "C02",
+        "X01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Record lack of within-snapshot variation; do not invent two-state comparisons",
+        "Do not join vehicle-type sheet silently"
+      ]
+    },
+    {
+      "id": "bike-time-support",
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "knowledge_key": "time_role",
+      "subject_fields": [],
+      "proposed_value": {
+        "temporal_evolution_supported": false,
+        "reason": "this flat table has no observation-time field or repeated snapshots"
+      },
+      "scope": {
+        "input_snapshot_sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+        "population": "supplied eight-column flat input"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "No date field supplied"
+        },
+        {
+          "path": "docs/research/sample-dataset-corpus.md",
+          "observation": "Separate sheets are preserved, not joined"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Capture time may exist externally but is not part of the current table"
+      ],
+      "affected_investigation_ids": [
+        "T01",
+        "T04",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "control_consequences": [
+        "No time-span, temporal-grain or change controls based on this snapshot"
+      ]
+    },
+    {
+      "id": "supply-grain",
+      "dataset": "rwfd_supply_chain__orderlist",
+      "knowledge_key": "grain",
+      "subject_fields": [
+        "Order ID",
+        "Product ID",
+        "Customer"
+      ],
+      "proposed_value": {
+        "row_meaning": "one order-list record with product, customer and logistics attributes",
+        "entity_key_candidate": "Order ID within this input",
+        "identifier_roles": [
+          "Order ID",
+          "Product ID",
+          "Customer"
+        ],
+        "scope_warning": "Order ID uniqueness supports identity in this snapshot; intended order versus shipment/line scope remains inferred"
+      },
+      "scope": {
+        "input_snapshot_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+        "population": "9215 source rows"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Order ID is unique and complete despite decimal numeric-looking representation"
+        },
+        {
+          "path": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+          "observation": "Each source row associates order, product, customer, plant, carrier and ports"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Whether order-list record means complete order or selected logistics line"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "C04",
+        "D01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Retain identifier representation; do not convert decimal-looking order IDs into measurements"
+      ]
+    },
+    {
+      "id": "supply-quantity",
+      "dataset": "rwfd_supply_chain__orderlist",
+      "knowledge_key": "units",
+      "subject_fields": [
+        "Unit quantity",
+        "Product ID"
+      ],
+      "proposed_value": {
+        "quantity_kind": "count of product units in each record",
+        "unit_proposal": "item units, potentially heterogeneous across products",
+        "candidate_operations": [
+          "sum units with heterogeneous-unit meaning labelled",
+          "units per order-list entity",
+          "per-product distributions and comparisons"
+        ],
+        "not_implied": "homogeneous physical volume or sales amount"
+      },
+      "scope": {
+        "input_snapshot_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+        "population": "records, with Product ID context where comparison requires it"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+          "observation": "Field names associate Unit quantity with Product ID"
+        },
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "All quantities finite and positive, 235 to 561847"
+        }
+      ],
+      "supporting_checks_run": [
+        {
+          "method": "full-table CSV float-integrality check",
+          "results": {
+            "all_unit_quantities_integral": true
+          }
+        }
+      ],
+      "remaining_unknowns": [
+        "Packaging or product-unit conventions"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "D01",
+        "R01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Allow counts/totals with correct unit meaning; do not describe one printer and one pen as equal physical volume"
+      ]
+    },
+    {
+      "id": "supply-weight",
+      "dataset": "rwfd_supply_chain__orderlist",
+      "knowledge_key": "units",
+      "subject_fields": [
+        "Weight",
+        "Unit quantity",
+        "Product ID"
+      ],
+      "proposed_value": {
+        "quantity_kind": "record-level weight amount",
+        "unit": "unknown; do not invent kilograms or pounds",
+        "candidate_derived_measure": "weight per item unit only under compatible weight and unit-quantity definitions"
+      },
+      "scope": {
+        "input_snapshot_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+        "population": "each logistics record; cross-product aggregation needs compatible physical units"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Weight is nonnegative with two recorded zeros; numeric range alone does not identify its unit"
+        },
+        {
+          "path": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+          "observation": "Weight occurs beside product and unit quantity"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Physical weight unit",
+        "Gross/net or other weight definition",
+        "Meaning of recorded zero"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "R01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Show source unit as unspecified until established",
+        "No inferred weight-per-unit formula claim without compatible component meanings"
+      ]
+    },
+    {
+      "id": "supply-days",
+      "dataset": "rwfd_supply_chain__orderlist",
+      "knowledge_key": "roles",
+      "subject_fields": [
+        "Ship ahead day count",
+        "Ship Late Day count",
+        "TPT"
+      ],
+      "proposed_value": {
+        "day_count_roles": "discrete nonnegative duration/deviation magnitudes in days, from explicit labels",
+        "TPT_role": "numeric/ordinal logistics code or duration candidate; abbreviation alone does not establish unit or operation",
+        "candidate_operations": [
+          "day-count distributions",
+          "group means/medians",
+          "explicit ahead/late record counts if definitions justify"
+        ]
+      },
+      "scope": {
+        "input_snapshot_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+        "population": "source records"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Ahead/late fields are nonnegative small counts; TPT ranges 0 to 4"
+        },
+        {
+          "path": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+          "observation": "Day-count labels are explicit but TPT is not expanded"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Ahead/late reference schedule",
+        "TPT definition and unit",
+        "Whether zero means on-time for each field"
+      ],
+      "affected_investigation_ids": [
+        "C02",
+        "D01",
+        "D05",
+        "R01",
+        "X02"
+      ],
+      "control_consequences": [
+        "Do not expose SUM for an unexplained TPT code",
+        "Do not infer delivery elapsed time from TPT alone"
+      ]
+    },
+    {
+      "id": "supply-time",
+      "dataset": "rwfd_supply_chain__orderlist",
+      "knowledge_key": "time_role",
+      "subject_fields": [
+        "Order Date"
+      ],
+      "proposed_value": {
+        "role": "order-date candidate",
+        "temporal_variation_supported": false,
+        "cycle_supported": false,
+        "reason": "all 9215 rows share the same recorded date"
+      },
+      "scope": {
+        "input_snapshot_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+        "population": "supplied OrderList table"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Exactly one distinct date: 2013-05-26"
+        }
+      ],
+      "supporting_checks_run": [],
+      "remaining_unknowns": [
+        "Whether table is a deliberately single-day extract"
+      ],
+      "affected_investigation_ids": [
+        "T01",
+        "T04",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "control_consequences": [
+        "No trend or repeated-cycle flags from date-column existence alone",
+        "Other sections remain populated when eligible"
+      ]
+    },
+    {
+      "id": "supply-logistics-groups",
+      "dataset": "rwfd_supply_chain__orderlist",
+      "knowledge_key": "hierarchy",
+      "subject_fields": [
+        "Product ID",
+        "Plant Code",
+        "Origin Port",
+        "Destination Port",
+        "Carrier",
+        "Service Level"
+      ],
+      "proposed_value": {
+        "roles": "nominal logistics dimensions; port and plant codes are not automatically geocodable identities",
+        "hierarchy_interpretation": "do not assume Product ID belongs to one Plant Code",
+        "service_order": "no natural service-level order established from abbreviated codes"
+      },
+      "scope": {
+        "input_snapshot_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+        "population": "supplied records without auxiliary-sheet joins"
+      },
+      "origin": "subagent_interpretation",
+      "evidence": [
+        {
+          "path": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+          "observation": "Values use codes such as PORT09, PLANT16, V44_3 and CRF"
+        },
+        {
+          "path": "docs/research/metadata-acquisition-trials.json",
+          "observation": "Destination Port is constant; Origin Port, Carrier and Service Level each have three observed values"
+        }
+      ],
+      "supporting_checks_run": [
+        {
+          "method": "full-table Product ID to Plant Code membership check",
+          "results": {
+            "products_spanning_multiple_plants": 8
+          }
+        }
+      ],
+      "remaining_unknowns": [
+        "Port namespace and locations",
+        "Service-code semantics",
+        "Intended logistics drill paths"
+      ],
+      "affected_investigation_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "G02",
+        "X01",
+        "M01"
+      ],
+      "control_consequences": [
+        "Crossed category comparisons remain candidates",
+        "No invented geography or product-to-plant drill path"
+      ]
+    }
+  ]
+}

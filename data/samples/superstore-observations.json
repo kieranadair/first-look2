@@ -1,0 +1,39 @@
+{
+  "rows": 9994,
+  "distinct_orders": 5009,
+  "distinct_customers": 793,
+  "distinct_products": 1862,
+  "unique_row_ids": true,
+  "negative_profit_rows": 1871,
+  "discount_range": [
+    0.0,
+    0.8
+  ],
+  "missing_postal_codes": 11,
+  "date_coverage": {
+    "Order Date": [
+      "2018-01-03 00:00:00",
+      "2021-12-30 00:00:00"
+    ],
+    "Ship Date": [
+      "2018-01-07 00:00:00",
+      "2022-01-05 00:00:00"
+    ]
+  },
+  "order_category_overlap": {
+    "global_distinct": 5009,
+    "sum_of_group_distinct": 7050,
+    "entities_in_multiple_groups": 1717
+  },
+  "customer_category_overlap": {
+    "global_distinct": 793,
+    "sum_of_group_distinct": 2182,
+    "entities_in_multiple_groups": 772
+  },
+  "order_region_overlap": {
+    "global_distinct": 5009,
+    "sum_of_group_distinct": 5009,
+    "entities_in_multiple_groups": 0
+  },
+  "subcategory_maps_to_one_category": true
+}

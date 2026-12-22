@@ -1,0 +1,30 @@
+{
+  "rwfd_human_resources": {
+    "rows": 37408,
+    "distinct_nonmissing_id": 22214,
+    "duplicate_full_rows": 15190,
+    "missing_id": 15194,
+    "rows_all_empty": 15141
+  },
+  "rwfd_financials": {
+    "rows": 36046,
+    "distinct_month_cost_center_company": 36014,
+    "duplicate_full_rows": 2
+  },
+  "rwfd_social_media": {
+    "supported_rows": 1179,
+    "matches_candidate_engagements_over_impressions": 1168,
+    "mismatches_candidate_formula": 11,
+    "excluded_rows": 2,
+    "interpretation": "Observed consistency test of a candidate formula, not a verified definition or a repair."
+  },
+  "wow_stocks": {
+    "sales_equals_close_every_row": true,
+    "rows": 152
+  },
+  "rwfd_hospital_er": {
+    "literal_None_department_referral": 5400,
+    "empty_department_referral": 0,
+    "note": "Pandas default NA token handling would conflate literal None with empty cells."
+  }
+}

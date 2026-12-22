@@ -1,0 +1,1327 @@
+{
+  "status": "working property organisation and operation derivation design, not an implemented generator",
+  "authoritative_explanation": "../dataset-capabilities.md",
+  "property_families": [
+    {
+      "id": "observations_entities",
+      "existing_knowledge_keys": [
+        "grain",
+        "population"
+      ],
+      "meaning": "Row meaning, entity identities, repetition and population"
+    },
+    {
+      "id": "values_operations",
+      "existing_knowledge_keys": [
+        "roles",
+        "units",
+        "operations",
+        "components",
+        "enrichment_prices"
+      ],
+      "meaning": "Measurements, valid scoped aggregation, units and supplied components"
+    },
+    {
+      "id": "categories_hierarchies",
+      "existing_knowledge_keys": [
+        "groups",
+        "hierarchy",
+        "overlap"
+      ],
+      "meaning": "Categorical memberships, order, cardinality and drill structure"
+    },
+    {
+      "id": "time",
+      "existing_knowledge_keys": [
+        "time_role",
+        "calendar",
+        "coverage",
+        "series",
+        "enrichment_calendar"
+      ],
+      "meaning": "Time roles, supported resolution/grain, observation process and calendar"
+    },
+    {
+      "id": "space",
+      "existing_knowledge_keys": [
+        "geography",
+        "enrichment_geo"
+      ],
+      "meaning": "Geographic meaning, identities, geometry and matching"
+    },
+    {
+      "id": "value_shape",
+      "existing_knowledge_keys": [
+        "profile"
+      ],
+      "meaning": "Ranges, signs, variation, quantiles and density at relevant scope"
+    },
+    {
+      "id": "joint_structure",
+      "existing_knowledge_keys": [
+        "pairing",
+        "relationships",
+        "profiles",
+        "distribution_comparison"
+      ],
+      "meaning": "Compatible observations/distributions, relationships and coherent profiles"
+    },
+    {
+      "id": "context_evidence",
+      "existing_knowledge_keys": [
+        "context",
+        "parse",
+        "provenance"
+      ],
+      "meaning": "Meaning, parse interpretation, evidence scope and amendment lineage"
+    }
+  ],
+  "operation_templates": [
+    {
+      "id": "row_count",
+      "inputs": "declared source observation population",
+      "expression": "COUNT_ROWS(population)",
+      "output": "count of observations"
+    },
+    {
+      "id": "valid_count",
+      "inputs": "field and declared population",
+      "expression": "COUNT_NONEMPTY_VALID(field, population)",
+      "output": "count of retained observations of the field"
+    },
+    {
+      "id": "entity_count",
+      "inputs": "entity identity and declared population",
+      "expression": "COUNT_DISTINCT(entity_key, population)",
+      "output": "count of named entities"
+    },
+    {
+      "id": "total",
+      "inputs": "field with supported additivity in group/time scope",
+      "expression": "SUM(field, population, grouping)",
+      "output": "total in the field unit"
+    },
+    {
+      "id": "observation_average",
+      "inputs": "valid total and count of the same measured observations",
+      "expression": "total / valid_count",
+      "output": "mean recorded value"
+    },
+    {
+      "id": "per_entity_average",
+      "inputs": "valid total and compatible named entity count",
+      "expression": "total / entity_count",
+      "output": "amount or units per entity"
+    },
+    {
+      "id": "count_ratio",
+      "inputs": "compatible counts with meaningful entity/observation relationship",
+      "expression": "count_a / count_b",
+      "output": "count per entity, or proportion for subset membership"
+    },
+    {
+      "id": "component_ratio",
+      "inputs": "compatible aggregate components with meaningful division relationship",
+      "expression": "component_numerator / component_denominator",
+      "output": "rate or ratio with explicit component meaning"
+    },
+    {
+      "id": "contribution",
+      "inputs": "valid group contribution and stated whole",
+      "expression": "100 * group_contribution / whole_total",
+      "output": "percentage of stated whole"
+    },
+    {
+      "id": "temporal_transform",
+      "inputs": "valid series and explicit investigation window/baseline/denominator policy",
+      "expression": "prepared_transform(series, policy)",
+      "output": "series with derived unit, grain and lineage"
+    }
+  ],
+  "generation_order": [
+    "source values and observation/entity counts",
+    "valid grouped aggregates",
+    "compatible meaningful ratios",
+    "investigation-specific transformations"
+  ],
+  "scope_rule": "Properties and operations remain scoped by population, grouping, entity, series and time; these families are not global booleans.",
+  "metric_catalogue_required": false,
+  "coverage_policy": "Every qualifying assignment remains accessible; hierarchy and useful defaults can reduce upfront rendering without removing passing coverage.",
+  "investigation_dependencies": [
+    {
+      "investigation_id": "C01",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "C02",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "C03",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "hierarchy",
+        "operations",
+        "overlap",
+        "parse",
+        "profile",
+        "provenance",
+        "roles"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "C04",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "C05",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "C06",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D01",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D02",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D03",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D04",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D05",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D06",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D07",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D08",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "distribution_comparison",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D09",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "distribution_comparison",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "D10",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "distribution_comparison",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "G01",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "space",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "geography",
+        "grain",
+        "groups",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": [
+        {
+          "when": "External geocoding/boundaries or additional identity matching is required",
+          "families": [
+            "space"
+          ],
+          "knowledge_keys": [
+            "enrichment_geo"
+          ]
+        }
+      ]
+    },
+    {
+      "investigation_id": "G02",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "space",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "geography",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": [
+        {
+          "when": "External geocoding/boundaries or additional identity matching is required",
+          "families": [
+            "space"
+          ],
+          "knowledge_keys": [
+            "enrichment_geo"
+          ]
+        }
+      ]
+    },
+    {
+      "investigation_id": "T01",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "families": [
+            "time"
+          ],
+          "knowledge_keys": [
+            "enrichment_calendar"
+          ]
+        }
+      ]
+    },
+    {
+      "investigation_id": "T02",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T03",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T04",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T05",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T06",
+      "required_property_families": [
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "pairing",
+        "parse",
+        "provenance",
+        "relationships",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T07",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T08",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T09",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "profile",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T10",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "families": [
+            "time"
+          ],
+          "knowledge_keys": [
+            "enrichment_calendar"
+          ]
+        }
+      ]
+    },
+    {
+      "investigation_id": "T11",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "families": [
+            "time"
+          ],
+          "knowledge_keys": [
+            "enrichment_calendar"
+          ]
+        }
+      ]
+    },
+    {
+      "investigation_id": "T12",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "profile",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "families": [
+            "time"
+          ],
+          "knowledge_keys": [
+            "enrichment_calendar"
+          ]
+        }
+      ]
+    },
+    {
+      "investigation_id": "T13",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T14",
+      "required_property_families": [
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "pairing",
+        "parse",
+        "provenance",
+        "relationships",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T15",
+      "required_property_families": [
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "pairing",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "T16",
+      "required_property_families": [
+        "context_evidence",
+        "observations_entities",
+        "time",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "calendar",
+        "components",
+        "context",
+        "coverage",
+        "enrichment_prices",
+        "grain",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "R01",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "R02",
+      "required_property_families": [
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "R03",
+      "required_property_families": [
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "R04",
+      "required_property_families": [
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "grain",
+        "pairing",
+        "parse",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "R05",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "R06",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "profile",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "X01",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "hierarchy",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "X02",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "components",
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "X03",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "population",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "M01",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "value_shape",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "profile",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "M02",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "M03",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "M04",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    },
+    {
+      "investigation_id": "M05",
+      "required_property_families": [
+        "categories_hierarchies",
+        "context_evidence",
+        "joint_structure",
+        "observations_entities",
+        "values_operations"
+      ],
+      "required_knowledge_keys": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_property_families": []
+    }
+  ]
+}

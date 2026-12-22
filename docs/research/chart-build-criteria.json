@@ -1,0 +1,2398 @@
+{
+  "status": "criteria specification, not implemented evaluator; candidate designs remain candidates",
+  "inclusion_policy": "Build and display every passing binding; no top-K or statistical-interest gate",
+  "result_states": [
+    "true",
+    "false",
+    "unresolved"
+  ],
+  "build_rule": "true iff all activated required criteria are true; optional features activate only their own prerequisites",
+  "common_required_flags": [
+    {
+      "flag_id": "roles_assigned",
+      "criterion": "Assigned fields have appropriate established semantic roles for this investigation"
+    },
+    {
+      "flag_id": "population_and_grain_defined",
+      "criterion": "Input and output populations, observation grain and identities are explicit"
+    },
+    {
+      "flag_id": "calculation_supported",
+      "criterion": "All required calculation stages preserve meaning, units and scoped aggregation rules"
+    },
+    {
+      "flag_id": "support_satisfies_policy",
+      "criterion": "Actual binding-level support satisfies the explicit representation policy"
+    },
+    {
+      "flag_id": "required_policy_defined",
+      "criterion": "Required calculation, reference and interaction conventions are defined"
+    }
+  ],
+  "rows": [
+    {
+      "investigation_id": "C01",
+      "section": 1,
+      "name": "Ordered horizontal bars: ranking and part-to-whole",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "C01.1",
+          "criterion": "Grouping and contribution calculation are meaningful at the selected grain"
+        },
+        {
+          "flag_id": "C01.2",
+          "criterion": "For part-to-whole, groups partition a stated meaningful whole and percentage denominator is valid"
+        },
+        {
+          "flag_id": "C01.3",
+          "criterion": "Signed contributions satisfy an explicitly supported presentation policy"
+        },
+        {
+          "flag_id": "C01.4",
+          "criterion": "Nominal ranking or natural ordinal order is defined; peer references use plotted item values"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "User-confirmed: part-to-whole uses percentages of the stated meaningful whole; sums/counts/averages comparisons use actual calculation values (C02). Preserve natural order where appropriate; define missing categories and whole/filter scope; no universal 10/20 cutoff. User clarification: categorical drill-down retains original parent bars and adds child bars using the same whole-total denominator; do not rebase children to parent. Filtering is offered only where removal helps clarity/inspection, not to replace crossed-category comparisons.",
+      "source_ids": [
+        "F0",
+        "T1",
+        "D1",
+        "V1"
+      ]
+    },
+    {
+      "investigation_id": "C02",
+      "section": 1,
+      "name": "Aligned bars: sums, counts and averages",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "C02.1",
+          "criterion": "Every selected total, count or average is valid for the same group definition"
+        },
+        {
+          "flag_id": "C02.2",
+          "criterion": "Each ratio or average has explicit components/weights and compatible population"
+        },
+        {
+          "flag_id": "C02.3",
+          "criterion": "Actual result values and independent units/scales are labelled"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "User-confirmed: display actual values of each appropriate sum/count/average calculation, not shares. Align rows; independent measure scales and labels; broad meaningful nonredundant coverage.",
+      "source_ids": [
+        "F0",
+        "S1",
+        "D1",
+        "L1"
+      ]
+    },
+    {
+      "investigation_id": "C03",
+      "section": 1,
+      "name": "Treemap: large item sets and hierarchy",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "C03.1",
+          "criterion": "Leaf sizes are nonnegative, additive and do not double-count the represented whole"
+        },
+        {
+          "flag_id": "C03.2",
+          "criterion": "Hierarchy, if used, has meaningful contextual parent-child identities"
+        },
+        {
+          "flag_id": "C03.3",
+          "criterion": "Item-set size and layout suit a treemap according to explicit presentation policy"
+        },
+        {
+          "flag_id": "C03.4",
+          "criterion": "Colour calculation has independent valid meaning and scale"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "hierarchy",
+        "operations",
+        "overlap",
+        "parse",
+        "profile",
+        "provenance",
+        "roles"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Area/colour legends; level and layout threshold; zero/negative-size alternative; drill.",
+      "source_ids": [
+        "F0",
+        "P1",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "C04",
+      "section": 1,
+      "name": "Pareto/decile concentration",
+      "template_status": "candidate",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "C04.1",
+          "criterion": "One contribution value can be constructed for each ranked entity"
+        },
+        {
+          "flag_id": "C04.2",
+          "criterion": "Whole, entity fractions, tie handling and cumulative or disjoint band interpretation are explicit"
+        },
+        {
+          "flag_id": "C04.3",
+          "criterion": "Zero/signed contributions satisfy the chosen concentration policy"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Tie/decile construction, negative handling and Pareto/Lorenz choice unresolved; do not label all signed cumulative curves ordinary composition.",
+      "source_ids": [
+        "F0",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "C05",
+      "section": 1,
+      "name": "Slope comparison between periods",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "C05.1",
+          "criterion": "Two comparable endpoint periods and item identities are established"
+        },
+        {
+          "flag_id": "C05.2",
+          "criterion": "Endpoint calculations and any percentage wholes are defined consistently"
+        },
+        {
+          "flag_id": "C05.3",
+          "criterion": "Partial periods, entrants, exits and missing-versus-zero behaviour are handled explicitly"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Endpoint selection; missing vs zero; absolute vs share; common category order; drill.",
+      "source_ids": [
+        "F0",
+        "D1",
+        "L1"
+      ]
+    },
+    {
+      "investigation_id": "C06",
+      "section": 1,
+      "name": "Trajectory behind categorical endpoint change",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "C06.1",
+          "criterion": "Endpoint comparison identity and calculation remain consistent through intermediate periods"
+        },
+        {
+          "flag_id": "C06.2",
+          "criterion": "Intermediate time grain and observations support meaningful trajectories"
+        },
+        {
+          "flag_id": "C06.3",
+          "criterion": "Shares retain the explicit whole policy and gaps are not fabricated"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Period grain, whole/filter scope and series selection; preserve link to endpoint comparison.",
+      "source_ids": [
+        "F0",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "D01",
+      "section": 2,
+      "name": "Detailed quantile plot",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D01.1",
+          "criterion": "Values are meaningful observations or explicitly defined entity aggregates"
+        },
+        {
+          "flag_id": "D01.2",
+          "criterion": "Observation population, retained values and measurement ordering are defined"
+        },
+        {
+          "flag_id": "D01.3",
+          "criterion": "Rank positions and quartile calculation policy are defined; extremes are retained"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Detailed first view; ties, quantile estimator, plotting positions and dense-data adaptation; do not silently sample tails.",
+      "source_ids": [
+        "F0",
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "investigation_id": "D02",
+      "section": 2,
+      "name": "Histogram",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D02.1",
+          "criterion": "Measurement resolution and valid observations support an interval summary"
+        },
+        {
+          "flag_id": "D02.2",
+          "criterion": "Equal-width bins, boundary closure and count/percentage denominator are defined"
+        },
+        {
+          "flag_id": "D02.3",
+          "criterion": "Underlying observations remain accessible and bin changes preserve population"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Bin width/closure/nice edges and percent denominator; interactive bin changes; no universal bin threshold.",
+      "source_ids": [
+        "F0",
+        "V1"
+      ]
+    },
+    {
+      "investigation_id": "D03",
+      "section": 2,
+      "name": "Frequency polygon and grouped shape comparison",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D03.1",
+          "criterion": "Measures and units are comparable across selected distributions"
+        },
+        {
+          "flag_id": "D03.2",
+          "criterion": "Common bins and measurement scales are defined"
+        },
+        {
+          "flag_id": "D03.3",
+          "criterion": "Relative shape comparisons use within-group percentage frequencies"
+        },
+        {
+          "flag_id": "D03.4",
+          "criterion": "Number/density of groups has a supported overlay or panel presentation"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Bin/reference guides; common scales; overlay vs facets according to group count/density.",
+      "source_ids": [
+        "F0",
+        "V1"
+      ]
+    },
+    {
+      "investigation_id": "D04",
+      "section": 2,
+      "name": "Strip plot with optional box overlay",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D04.1",
+          "criterion": "Individual meaningful values remain available"
+        },
+        {
+          "flag_id": "D04.2",
+          "criterion": "Overlap treatment preserves measured values"
+        },
+        {
+          "flag_id": "D04.3",
+          "criterion": "Optional summary or exclusion uses an explicit whisker/outlier policy and reversible scope"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Jitter/stacking, box convention, reversible exclusion scope and support display.",
+      "source_ids": [
+        "F0",
+        "V1"
+      ]
+    },
+    {
+      "investigation_id": "D05",
+      "section": 2,
+      "name": "Grouped box plots",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D05.1",
+          "criterion": "Category populations share a meaningful compatible measurement"
+        },
+        {
+          "flag_id": "D05.2",
+          "criterion": "Each group has support required by the chosen box-summary policy"
+        },
+        {
+          "flag_id": "D05.3",
+          "criterion": "Quartile, whisker and outlier conventions are consistent and details remain accessible"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Min/max vs 1.5-IQR convention; consistent group order; detailed-view route.",
+      "source_ids": [
+        "F0",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "D06",
+      "section": 2,
+      "name": "Grouped distributions across time",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D06.1",
+          "criterion": "Multiple underlying observations exist within the relevant group-periods"
+        },
+        {
+          "flag_id": "D06.2",
+          "criterion": "Group identities, measurement units and period definitions are compatible"
+        },
+        {
+          "flag_id": "D06.3",
+          "criterion": "Changing populations and small-group support are represented explicitly"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Time grain; subgroup count/layout; consistent identities and scales.",
+      "source_ids": [
+        "F0",
+        "D1",
+        "L1"
+      ]
+    },
+    {
+      "investigation_id": "D07",
+      "section": 2,
+      "name": "Multiple detailed quantile panels",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D07.1",
+          "criterion": "Distributions measure compatible quantities and have defined populations"
+        },
+        {
+          "flag_id": "D07.2",
+          "criterion": "All individual values and their support are retained"
+        },
+        {
+          "flag_id": "D07.3",
+          "criterion": "Unequal sizes use common proportional rank positioning and shared measurement scales"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Shared quantitative scales; detailed observations; not a quantile-interpolation definition.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "D08",
+      "section": 2,
+      "name": "Q-Q comparison",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D08.1",
+          "criterion": "Two distributions have compatible units and meaningful equality comparison"
+        },
+        {
+          "flag_id": "D08.2",
+          "criterion": "Shared percentile positions and a quantile estimator are defined"
+        },
+        {
+          "flag_id": "D08.3",
+          "criterion": "Tail support and endpoint treatment satisfy explicit policy"
+        },
+        {
+          "flag_id": "D08.4",
+          "criterion": "Numeric domains and physical scales permit the equality-line interpretation"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "distribution_comparison",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Equal numeric domains and physical scales; equality line; estimator, percentile grid and endpoint conventions.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "D09",
+      "section": 2,
+      "name": "Percentile-difference/deviation comparison",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D09.1",
+          "criterion": "Shared quantile values have units for which subtraction is meaningful"
+        },
+        {
+          "flag_id": "D09.2",
+          "criterion": "Subtraction direction and compared populations are explicit"
+        },
+        {
+          "flag_id": "D09.3",
+          "criterion": "Shared estimator/grid and tail treatment are defined with a zero reference"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "distribution_comparison",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Zero reference; subtraction order; estimator/tails; optional sign colour.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "D10",
+      "section": 2,
+      "name": "Companion strips of matching quantiles",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "D10.1",
+          "criterion": "Compatible distribution quantiles can be evaluated at common percentiles"
+        },
+        {
+          "flag_id": "D10.2",
+          "criterion": "Shared measurement axis and percentile labels are defined"
+        },
+        {
+          "flag_id": "D10.3",
+          "criterion": "Connectors express quantile correspondence rather than falsely paired individuals"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "distribution_comparison",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Shared measurement axis; percentile labels and correspondence connectors.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "G01",
+      "section": 3,
+      "name": "Filled geographic map",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "G01.1",
+          "criterion": "Spatial meaning and contextual geographic identities are established"
+        },
+        {
+          "flag_id": "G01.2",
+          "criterion": "Reliable supplied or matched boundaries exist at the selected level"
+        },
+        {
+          "flag_id": "G01.3",
+          "criterion": "Aggregation and absolute-versus-rate interpretation are meaningful"
+        },
+        {
+          "flag_id": "G01.4",
+          "criterion": "Unmatched locations and geographic coverage are accounted for"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "geography",
+        "grain",
+        "groups",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [
+        {
+          "when": "External geocoding/boundaries or additional identity matching is required",
+          "keys": [
+            "enrichment_geo"
+          ],
+          "note": "Already supplied reliable coordinates/geometry and identity can satisfy geography directly; enrichment is not mandatory."
+        }
+      ],
+      "source_policy": "Absolute vs normalised thematic quantity; matching policy and unresolved locations; projection/colour.",
+      "source_ids": [
+        "F0",
+        "S1",
+        "V2"
+      ]
+    },
+    {
+      "investigation_id": "G02",
+      "section": 3,
+      "name": "Sized/coloured point or circle map",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "G02.1",
+          "criterion": "Spatial meaning and reliable actual or explicitly representative point locations are established"
+        },
+        {
+          "flag_id": "G02.2",
+          "criterion": "Coordinate reference/projection and matching are supported"
+        },
+        {
+          "flag_id": "G02.3",
+          "criterion": "Size calculation, if used, is nonnegative with area scaling"
+        },
+        {
+          "flag_id": "G02.4",
+          "criterion": "Coincident points, overlap and unmatched observations have an explicit presentation policy"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "geography",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [
+        {
+          "when": "External geocoding/boundaries or additional identity matching is required",
+          "keys": [
+            "enrichment_geo"
+          ],
+          "note": "Already supplied reliable coordinates/geometry and identity can satisfy geography directly; enrichment is not mandatory."
+        }
+      ],
+      "source_policy": "Area scaling, projection, overlap and unmatched records; avoid treating centroids as observed locations.",
+      "source_ids": [
+        "F0",
+        "P1",
+        "V2"
+      ]
+    },
+    {
+      "investigation_id": "T01",
+      "section": 4,
+      "name": "Chronological trend line",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T01.1",
+          "criterion": "Date role, series identity and temporal aggregation are meaningful"
+        },
+        {
+          "flag_id": "T01.2",
+          "criterion": "Observed temporal variation and coverage support the proposed trend investigation"
+        },
+        {
+          "flag_id": "T01.3",
+          "criterion": "Point connection matches the observation process; gaps and partial periods have explicit treatment"
+        },
+        {
+          "flag_id": "T01.4",
+          "criterion": "Display grain is supported by the observations and calculation"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "keys": [
+            "enrichment_calendar"
+          ],
+          "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
+        }
+      ],
+      "source_policy": "Granularity; line vs dots; complete periods; aspect ratio; reference boundaries.",
+      "source_ids": [
+        "F0",
+        "L1",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T02",
+      "section": 4,
+      "name": "Moving average overlay",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T02.1",
+          "criterion": "A valid underlying chronological series exists"
+        },
+        {
+          "flag_id": "T02.2",
+          "criterion": "Window means time duration or observation count explicitly"
+        },
+        {
+          "flag_id": "T02.3",
+          "criterion": "Cadence, gaps, minimum support, edge and centred/trailing conventions are defined"
+        },
+        {
+          "flag_id": "T02.4",
+          "criterion": "Source series remains available alongside the overlay"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Centred/trailing and edge behavior; window semantics; missing treatment; source line retained.",
+      "source_ids": [
+        "F0",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T03",
+      "section": 4,
+      "name": "Temporal variability with low/mean/high references",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T03.1",
+          "criterion": "Series values are comparable over the stated reference span"
+        },
+        {
+          "flag_id": "T03.2",
+          "criterion": "References are computed from the plotted series at its selected aggregation"
+        },
+        {
+          "flag_id": "T03.3",
+          "criterion": "Reference span and interaction behaviour are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Reference span/filter behavior; absolute vs transformed units; reference values describe plotted data.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "T04",
+      "section": 4,
+      "name": "Changing distributions with connected medians",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T04.1",
+          "criterion": "Within-period underlying distributions exist rather than only period totals"
+        },
+        {
+          "flag_id": "T04.2",
+          "criterion": "Measurement meaning and population changes are accounted for"
+        },
+        {
+          "flag_id": "T04.3",
+          "criterion": "Box conventions and chosen summary connectors are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Whisker convention, summary connectors, period support and population comparability.",
+      "source_ids": [
+        "F0",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "T05",
+      "section": 4,
+      "name": "Percentage temporal views",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T05.1",
+          "criterion": "The exact temporal percentage question and whole are defined"
+        },
+        {
+          "flag_id": "T05.2",
+          "criterion": "Numerator and denominator populations and time/group scope are compatible"
+        },
+        {
+          "flag_id": "T05.3",
+          "criterion": "Zero/signed totals and interaction reference rules have defined treatment"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Denominator choice remains unresolved in original notes; mixed signs and zero totals need explicit handling.",
+      "source_ids": [
+        "F0",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "T06",
+      "section": 4,
+      "name": "Temporal covariation of multiple measures",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T06.1",
+          "criterion": "Series refer to comparable temporal populations and have adequate common coverage"
+        },
+        {
+          "flag_id": "T06.2",
+          "criterion": "Common grain and time alignment are valid"
+        },
+        {
+          "flag_id": "T06.3",
+          "criterion": "Shared/independent scales or normalisation preserve the intended comparison"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "pairing",
+        "parse",
+        "provenance",
+        "relationships",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Shared vs independent scales; normalization; gaps; do not infer causation from co-movement.",
+      "source_ids": [
+        "F0",
+        "L1"
+      ]
+    },
+    {
+      "investigation_id": "T07",
+      "section": 4,
+      "name": "Indexed change from baseline 100",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T07.1",
+          "criterion": "Relative ratios are meaningful for the quantity"
+        },
+        {
+          "flag_id": "T07.2",
+          "criterion": "Baseline date/value is defined for every series and is valid for division"
+        },
+        {
+          "flag_id": "T07.3",
+          "criterion": "Near-zero/negative baseline interpretation satisfies explicit policy"
+        },
+        {
+          "flag_id": "T07.4",
+          "criterion": "Index levels are distinguished from growth, inflation and exchange-rate adjustment"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Common or per-series base; baseline date availability; distinguish from inflation/FX or growth rate.",
+      "source_ids": [
+        "F0",
+        "V2"
+      ]
+    },
+    {
+      "investigation_id": "T08",
+      "section": 4,
+      "name": "Period-to-period rate of change (candidate distinct view)",
+      "template_status": "candidate",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T08.1",
+          "criterion": "Relative change between comparable successive periods is meaningful"
+        },
+        {
+          "flag_id": "T08.2",
+          "criterion": "Previous calendar period and denominator are valid"
+        },
+        {
+          "flag_id": "T08.3",
+          "criterion": "Missing/partial periods and zero/negative bases have explicit treatment"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Not interchangeable with indexing; zero/negative base and missing-period policy unresolved.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "T09",
+      "section": 4,
+      "name": "Horizon charts",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T09.1",
+          "criterion": "Meaningful aligned series have enough density/number to justify compression"
+        },
+        {
+          "flag_id": "T09.2",
+          "criterion": "Baseline/deviation and signed magnitude interpretation are valid"
+        },
+        {
+          "flag_id": "T09.3",
+          "criterion": "Bands, scales, legends and overflow/clipping policies are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "profile",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Common vs independent ranges; legends; clipping/overflow; band count and display density are policy, not field metadata.",
+      "source_ids": [
+        "F0",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T10",
+      "section": 4,
+      "name": "Average recurring-cycle summary",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T10.1",
+          "criterion": "Repeated recurring positions exist in a meaningful calendar"
+        },
+        {
+          "flag_id": "T10.2",
+          "criterion": "Base period calculation is valid before recurring-position summary"
+        },
+        {
+          "flag_id": "T10.3",
+          "criterion": "Exposure, missingness and observation-versus-period weighting are defined"
+        },
+        {
+          "flag_id": "T10.4",
+          "criterion": "Natural cycle order and summary statistic are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "keys": [
+            "enrichment_calendar"
+          ],
+          "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
+        }
+      ],
+      "source_policy": "Equal-day vs observation weighting; complete cycles; business/weekend definitions.",
+      "source_ids": [
+        "F0",
+        "L1",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T11",
+      "section": 4,
+      "name": "Cycle plot retaining within-cycle progression",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T11.1",
+          "criterion": "Average-cycle prerequisites hold"
+        },
+        {
+          "flag_id": "T11.2",
+          "criterion": "Successive occurrences within each recurring group have meaningful chronology"
+        },
+        {
+          "flag_id": "T11.3",
+          "criterion": "Within-group progression and reference mean share an explicit scale/arrangement"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "keys": [
+            "enrichment_calendar"
+          ],
+          "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
+        }
+      ],
+      "source_policy": "Cycle arrangement, shared scale, starting position and support; not just weekday-average line.",
+      "source_ids": [
+        "F0",
+        "L1",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T12",
+      "section": 4,
+      "name": "Dense temporal heatmap",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T12.1",
+          "criterion": "Both temporal coordinates exist at genuinely supported resolution"
+        },
+        {
+          "flag_id": "T12.2",
+          "criterion": "Cell calculation and calendar mapping are meaningful"
+        },
+        {
+          "flag_id": "T12.3",
+          "criterion": "Coverage/density support the chosen matrix"
+        },
+        {
+          "flag_id": "T12.4",
+          "criterion": "Unobserved, zero and nonexistent calendar cells have distinct treatment"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "parse",
+        "profile",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [
+        {
+          "when": "Holiday/business-day enrichment or jurisdiction-specific weekend grouping/shading is used",
+          "keys": [
+            "enrichment_calendar"
+          ],
+          "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
+        }
+      ],
+      "source_policy": "Coordinate choice based on process; timezone/DST, unequal month lengths, cell size, colour scale.",
+      "source_ids": [
+        "F0",
+        "L1",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T13",
+      "section": 4,
+      "name": "Irregular observations as unconnected dots",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T13.1",
+          "criterion": "Values are observations at known times"
+        },
+        {
+          "flag_id": "T13.2",
+          "criterion": "Observation process does not justify interpolation between readings"
+        },
+        {
+          "flag_id": "T13.3",
+          "criterion": "Actual timestamps and values are retained without invented intermediate observations"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Connection policy reflects process; missing/zero/interpolation explicitly separated.",
+      "source_ids": [
+        "F0",
+        "V3"
+      ]
+    },
+    {
+      "investigation_id": "T14",
+      "section": 4,
+      "name": "Lead/lag aligned comparison",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T14.1",
+          "criterion": "Series have comparable temporal meaning and enough overlapping support"
+        },
+        {
+          "flag_id": "T14.2",
+          "criterion": "Offset unit and sign are meaningful and original times are retained"
+        },
+        {
+          "flag_id": "T14.3",
+          "criterion": "Shift, missingness and comparison range have explicit policy"
+        },
+        {
+          "flag_id": "T14.4",
+          "criterion": "Delayed association is the intended exploratory purpose without causal assertion"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "pairing",
+        "parse",
+        "provenance",
+        "relationships",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Calendar vs row shift, search range/estimator and overlap; exploratory association, not causation.",
+      "source_ids": [
+        "F0",
+        "L1"
+      ]
+    },
+    {
+      "investigation_id": "T15",
+      "section": 4,
+      "name": "Stacked aligned multi-measure time views",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T15.1",
+          "criterion": "Each measure forms a valid time series on the aligned temporal domain"
+        },
+        {
+          "flag_id": "T15.2",
+          "criterion": "Different units/magnitudes justify independent value scales"
+        },
+        {
+          "flag_id": "T15.3",
+          "criterion": "Panel labels make pattern comparison distinct from absolute magnitude comparison"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "context",
+        "coverage",
+        "grain",
+        "operations",
+        "pairing",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Independent Y domains labelled; patterns comparable, absolute distances across panels not necessarily so.",
+      "source_ids": [
+        "F0",
+        "V1"
+      ]
+    },
+    {
+      "investigation_id": "T16",
+      "section": 4,
+      "name": "Inflation-adjusted comparisons",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "T16.1",
+          "criterion": "Monetary quantity and nominal/already-real basis are established"
+        },
+        {
+          "flag_id": "T16.2",
+          "criterion": "An appropriate price index, monetary geography and reference period are established"
+        },
+        {
+          "flag_id": "T16.3",
+          "criterion": "Index coverage and frequency mapping support the adjustment"
+        },
+        {
+          "flag_id": "T16.4",
+          "criterion": "Nominal values and adjustment provenance are retained"
+        }
+      ],
+      "metadata_dependencies": [
+        "calendar",
+        "components",
+        "context",
+        "coverage",
+        "enrichment_prices",
+        "grain",
+        "parse",
+        "provenance",
+        "roles",
+        "series",
+        "time_role",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Index relevance, frequency mapping, missing index values and revisions; separate from FX conversion/rebasing.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "R01",
+      "section": 5,
+      "name": "Granular scatterplot",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "R01.1",
+          "criterion": "Two meaningful quantitative values align at a coherent point grain"
+        },
+        {
+          "flag_id": "R01.2",
+          "criterion": "Pairwise population/completeness are measured"
+        },
+        {
+          "flag_id": "R01.3",
+          "criterion": "Scales, identities and density treatment preserve point meaning"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Axis extent/aspect, identity labels, common vs independent unit scales, density treatment.",
+      "source_ids": [
+        "F0",
+        "T1",
+        "V2",
+        "A1"
+      ]
+    },
+    {
+      "investigation_id": "R02",
+      "section": 5,
+      "name": "Linear fit and influential-observation comparison",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "R02.1",
+          "criterion": "A valid scatter population has variation/support for a meaningful linear fit"
+        },
+        {
+          "flag_id": "R02.2",
+          "criterion": "Fit population and method are explicit"
+        },
+        {
+          "flag_id": "R02.3",
+          "criterion": "Influence comparison, if used, has an explicit reversible exclusion scope"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Fit method, exclusion scope and diagnostics; no automatic causal interpretation or significance gate.",
+      "source_ids": [
+        "F0",
+        "A1"
+      ]
+    },
+    {
+      "investigation_id": "R03",
+      "section": 5,
+      "name": "Nonlinear smooth",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "R03.1",
+          "criterion": "A valid paired population has sufficient local support for the chosen smoother"
+        },
+        {
+          "flag_id": "R03.2",
+          "criterion": "Smoother method and parameters are explicit"
+        },
+        {
+          "flag_id": "R03.3",
+          "criterion": "Underlying points and fitting population are retained"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Algorithm/bandwidth/robustness settings; do not choose highest-scoring curve mechanically.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "R04",
+      "section": 5,
+      "name": "Transformed relationship views",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "R04.1",
+          "criterion": "Base relationship is meaningful"
+        },
+        {
+          "flag_id": "R04.2",
+          "criterion": "Transform domain is valid for included observations"
+        },
+        {
+          "flag_id": "R04.3",
+          "criterion": "Transformed quantity/axis meaning and zero/negative treatment are explicit"
+        },
+        {
+          "flag_id": "R04.4",
+          "criterion": "Source values remain available and rows are not silently dropped"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "grain",
+        "pairing",
+        "parse",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Log/sqrt/reciprocal/etc choice; zeros/negatives; axis labels; no silent row removal.",
+      "source_ids": [
+        "F0",
+        "A1",
+        "V2"
+      ]
+    },
+    {
+      "investigation_id": "R05",
+      "section": 5,
+      "name": "Overplotting adaptations and grouped small multiples",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "R05.1",
+          "criterion": "Base quantitative relationship is valid"
+        },
+        {
+          "flag_id": "R05.2",
+          "criterion": "Density or meaningful groups justify the adaptation"
+        },
+        {
+          "flag_id": "R05.3",
+          "criterion": "Group support and common-versus-independent scales have explicit policy"
+        },
+        {
+          "flag_id": "R05.4",
+          "criterion": "Any change of point grain is an explicit new calculation rather than a styling action"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "pairing",
+        "parse",
+        "population",
+        "profile",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Transparency/size before changing grain; facet thresholds and scales are policy; preserve population.",
+      "source_ids": [
+        "F0",
+        "A1",
+        "P1"
+      ]
+    },
+    {
+      "investigation_id": "R06",
+      "section": 5,
+      "name": "Table lens",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "R06.1",
+          "criterion": "One coherent row per selected entity/item can be constructed"
+        },
+        {
+          "flag_id": "R06.2",
+          "criterion": "Quantitative profile columns have meaningful derivations"
+        },
+        {
+          "flag_id": "R06.3",
+          "criterion": "All columns retain item alignment under sorting"
+        },
+        {
+          "flag_id": "R06.4",
+          "criterion": "Independent column scales are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "profile",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Independent column scales; sort column/direction; dense layout and selection.",
+      "source_ids": [
+        "F0",
+        "V1",
+        "A3"
+      ]
+    },
+    {
+      "investigation_id": "X01",
+      "section": 6,
+      "name": "Small-multiple categorical combination bars",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "X01.1",
+          "criterion": "Crossed dimensions and calculation have meaningful joint interpretation"
+        },
+        {
+          "flag_id": "X01.2",
+          "criterion": "Joint support distinguishes observed, absent and structurally impossible combinations"
+        },
+        {
+          "flag_id": "X01.3",
+          "criterion": "Groups are not merely a redundant hierarchy cross-product"
+        },
+        {
+          "flag_id": "X01.4",
+          "criterion": "Category order, axes and panel organisation preserve comparison"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "hierarchy",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Dimension orientation; shared axes; sparse panels; avoid redundant hierarchy cross-products. Crossed dimensions such as Category \u00d7 Region provide comparison context; do not substitute a Region filter on the single-category contribution view. User refinement: an additional contextual dimension can be an optional filter or separate panels according to cardinality/readability, e.g. Country for Category \u00d7 Segment. No universal cutoff or selector method chosen.",
+      "source_ids": [
+        "F0",
+        "P1",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "X02",
+      "section": 6,
+      "name": "Aligned multiple measures across category combinations",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "X02.1",
+          "criterion": "All calculations are valid for the same crossed groups"
+        },
+        {
+          "flag_id": "X02.2",
+          "criterion": "Different support due to missingness is retained per calculation"
+        },
+        {
+          "flag_id": "X02.3",
+          "criterion": "Aligned category order and measure-scale differences are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "components",
+        "context",
+        "grain",
+        "groups",
+        "operations",
+        "overlap",
+        "parse",
+        "population",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Consistent category ordering and explicit scale differences. User refinement: an additional contextual dimension can be an optional filter or separate panels according to cardinality/readability, e.g. Country for Category \u00d7 Segment. No universal cutoff or selector method chosen.",
+      "source_ids": [
+        "F0",
+        "L1",
+        "D1"
+      ]
+    },
+    {
+      "investigation_id": "X03",
+      "section": 6,
+      "name": "Faceted quantitative relationships by categorical combinations",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "X03.1",
+          "criterion": "Meaningful paired quantities exist within crossed categorical groups"
+        },
+        {
+          "flag_id": "X03.2",
+          "criterion": "Pairwise support is measured per facet"
+        },
+        {
+          "flag_id": "X03.3",
+          "criterion": "Group identities, scale comparison and sparse-facet policy are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "population",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Common comparison scales, group order and fit support; facet density thresholds separate from semantic eligibility. User refinement: an additional contextual dimension can be an optional filter or separate panels according to cardinality/readability, e.g. Country for Category \u00d7 Segment. No universal cutoff or selector method chosen.",
+      "source_ids": [
+        "F0",
+        "V1",
+        "A1"
+      ]
+    },
+    {
+      "investigation_id": "M01",
+      "section": 7,
+      "name": "Parallel coordinates: whole profiles",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "M01.1",
+          "criterion": "One coherent entity profile per line is constructed"
+        },
+        {
+          "flag_id": "M01.2",
+          "criterion": "Scalar attributes and derived metrics match the declared entity grain"
+        },
+        {
+          "flag_id": "M01.3",
+          "criterion": "Axis meanings, domains, categorical order and density policy are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "pairing",
+        "parse",
+        "profile",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Axis ordering/scales, categorical spacing, density; do not equate visual distance with a valid clustering metric.",
+      "source_ids": [
+        "F0",
+        "V1"
+      ]
+    },
+    {
+      "investigation_id": "M02",
+      "section": 7,
+      "name": "Profile brushing with context",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "M02.1",
+          "criterion": "Coherent profiles have stable entity identities"
+        },
+        {
+          "flag_id": "M02.2",
+          "criterion": "Selection predicates are meaningful on their axes"
+        },
+        {
+          "flag_id": "M02.3",
+          "criterion": "Selected and unselected profiles remain present with context preserved"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Selection vs reference population, cross-view linking, context opacity.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "M03",
+      "section": 7,
+      "name": "Profile filtering",
+      "template_status": "catalogued_with_open_details",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "M03.1",
+          "criterion": "Coherent profiles and predicates share the intended grain"
+        },
+        {
+          "flag_id": "M03.2",
+          "criterion": "Removing profiles serves clarity/inspection"
+        },
+        {
+          "flag_id": "M03.3",
+          "criterion": "Domain/reference consequences and reset behaviour are explicit"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Distinct from brushing; domain/reference recalculation and reset state.",
+      "source_ids": [
+        "F0",
+        "L1"
+      ]
+    },
+    {
+      "investigation_id": "M04",
+      "section": 7,
+      "name": "Profile pattern search (candidate)",
+      "template_status": "candidate",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "M04.1",
+          "criterion": "Profile population and requested multivariable pattern are meaningful"
+        },
+        {
+          "flag_id": "M04.2",
+          "criterion": "Exact or similarity search semantics and tolerance are defined"
+        },
+        {
+          "flag_id": "M04.3",
+          "criterion": "Matches preserve identities and remain inspectable in context"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Exact vs similarity semantics and tolerance remain open; not universally numeric distance.",
+      "source_ids": [
+        "F0"
+      ]
+    },
+    {
+      "investigation_id": "M05",
+      "section": 7,
+      "name": "Clustering/similarity grouping (candidate)",
+      "template_status": "candidate",
+      "evaluation_scope": "one assigned investigation binding",
+      "common_required_flags": [
+        "roles_assigned",
+        "population_and_grain_defined",
+        "calculation_supported",
+        "support_satisfies_policy",
+        "required_policy_defined"
+      ],
+      "required_flags": [
+        {
+          "flag_id": "M05.1",
+          "criterion": "Entity profiles and selected features are meaningful for grouping"
+        },
+        {
+          "flag_id": "M05.2",
+          "criterion": "Feature encoding, scaling, redundancy and missingness treatment support the chosen similarity"
+        },
+        {
+          "flag_id": "M05.3",
+          "criterion": "Grouping method and parameters are defined"
+        },
+        {
+          "flag_id": "M05.4",
+          "criterion": "Support and stability/validation policy are defined without treating clusters as proven real-world types"
+        }
+      ],
+      "metadata_dependencies": [
+        "context",
+        "grain",
+        "groups",
+        "parse",
+        "population",
+        "profiles",
+        "provenance",
+        "relationships",
+        "roles",
+        "units"
+      ],
+      "conditional_dependencies": [],
+      "source_policy": "Algorithm, feature selection/scaling, categorical treatment, parameters and validation not selected; k-means not general for raw mixed fields.",
+      "source_ids": [
+        "F0",
+        "R0"
+      ]
+    }
+  ],
+  "provenance": "User-directed inclusion policy; investigation-specific criteria derived from existing chart-requirements-matrix.json and supplied Few framework"
+}

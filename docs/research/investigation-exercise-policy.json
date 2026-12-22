@@ -1,0 +1,48 @@
+{
+  "status": "explicit exercise defaults, not user-approved production policies",
+  "bar_max_items": 20,
+  "treemap_min_items": 21,
+  "quantile_estimator": "linear interpolation at (n-1)*p",
+  "quantile_grid": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "whiskers": "observed min/max; no outlier exclusion",
+  "bins": "equal width, sqrt(n) rounded up and capped at 30; one bin for constant values",
+  "strip_overlap": "stack marks perpendicular to measurement axis",
+  "comparison_frequency": "within-group percentage on common bin edges",
+  "shared_scatter_axes": "common numeric domains for compared facets; separate units labelled",
+  "temporal_grains": [
+    "day",
+    "month",
+    "year"
+  ],
+  "moving_average": "trailing 3 recorded period values, full window only; no missing period fabrication",
+  "coverage": "observed periods only; preserve gaps and label unknown exposure",
+  "unresolved_methods": [
+    "concentration signed/tie policy",
+    "nonlinear smoother",
+    "horizon bands/overflow",
+    "lead-lag estimator/offset",
+    "profile pattern matcher",
+    "clustering representation/method",
+    "inflation index selection"
+  ],
+  "bin_closure": "left closed/right open except final right edge included",
+  "constant_bin": "single bin centred on recorded value, display-only width one source unit; no fabricated observations",
+  "difference_direction": "first group quantile minus second group quantile in stable source-label order",
+  "period_alignment": "recorded Gregorian date components; no timezone conversion, no missing-period filling",
+  "profile_reference": "retain declared axes/domains under brushing; explicit reset and separate filtering scope",
+  "frequency_group_layout": "one distribution is an ungrouped polygon; up to five groups overlay, larger sets facet with common axes",
+  "quantile_plot_positions": "(i - 0.5) / n for aligned detailed group quantiles",
+  "empirical_tail_policy": "no population-tail extrapolation; use observed empirical endpoints; singleton groups are degenerate empirical samples explicitly labelled n=1",
+  "group_support_labels": "retain per-group observed n; no significance or minimum-sample gate on empirical distribution display; zero-support groups recorded as unavailable",
+  "profile_axis_order": "generated numeric operation input order followed by verified scalar categories in source field order",
+  "profile_axis_scale": "numeric observed domains per axis; natural category order where supplied, lexical order for nominal categories; unavailable values shown as gaps",
+  "profile_density": "all profiles retained; nonselected context opacity 0.08 and selected opacity 0.8 under brushing",
+  "profile_filter_reference": "filter is inspection-only; preserve original axis domains and original reference population, show active predicates and offer reset",
+  "cycle_min_observed_days": 14
+}

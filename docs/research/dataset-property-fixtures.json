@@ -1,0 +1,678 @@
+{
+  "status": "manually normalised enabling properties for a logic prototype; no predefined named metrics",
+  "semantic_sources": [
+    "agent-semantic-transactional.json",
+    "agent-semantic-contrasting.json"
+  ],
+  "fixtures": [
+    {
+      "dataset": "tableau_superstore__orders",
+      "source": "data/samples/flat/tableau_superstore__orders.csv",
+      "source_sha256": "acc334ebe582a905f00282c7bd218334387d4337b24670e37c5dffcffce7465a",
+      "observation_meaning": "sales order line",
+      "entities": [
+        {
+          "name": "order",
+          "key_fields": [
+            "Order ID"
+          ]
+        },
+        {
+          "name": "customer",
+          "key_fields": [
+            "Customer ID"
+          ]
+        },
+        {
+          "name": "product",
+          "key_fields": [
+            "Product ID"
+          ]
+        }
+      ],
+      "dimensions": [
+        "Category",
+        "Sub-Category",
+        "Segment",
+        "Region",
+        "Ship Mode",
+        "State"
+      ],
+      "measures": [
+        {
+          "field": "Sales",
+          "quantity_kind": "monetary_flow",
+          "unit": null,
+          "sum_status": "pass",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "ss-money"
+          ]
+        },
+        {
+          "field": "Profit",
+          "quantity_kind": "monetary_flow",
+          "unit": null,
+          "sum_status": "pass",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "ss-money"
+          ]
+        },
+        {
+          "field": "Quantity",
+          "quantity_kind": "heterogeneous_item_count",
+          "unit": "item units",
+          "sum_status": "pass",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "ss-quantity"
+          ]
+        },
+        {
+          "field": "Discount",
+          "quantity_kind": "recorded_rate",
+          "unit": "fraction",
+          "sum_status": "fail",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "ss-discount"
+          ]
+        }
+      ],
+      "time_fields": [
+        "Order Date",
+        "Ship Date"
+      ],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "ss-grain",
+        "ss-money",
+        "ss-membership"
+      ],
+      "populations": [
+        {
+          "id": "all_records",
+          "predicate": null,
+          "measure_fields": [
+            "Sales",
+            "Profit",
+            "Quantity",
+            "Discount"
+          ]
+        }
+      ],
+      "hierarchies": [
+        [
+          "Category",
+          "Sub-Category",
+          "Product ID"
+        ]
+      ],
+      "geography": [
+        {
+          "level": "state",
+          "fields": [
+            "Country/Region",
+            "State"
+          ],
+          "geometry_ready": false,
+          "meaning_supported": true
+        }
+      ],
+      "time_process": "event_record"
+    },
+    {
+      "dataset": "rwfd_hospital_er",
+      "source": "data/samples/flat/rwfd_hospital_er.csv",
+      "source_sha256": "e7619167036b2b43feea5bb6970c27a087be9d9ed50a969798fe631b7a9ae5b8",
+      "observation_meaning": "recorded ER encounter",
+      "entities": [
+        {
+          "name": "encounter",
+          "key_fields": [
+            "patient_id"
+          ]
+        }
+      ],
+      "dimensions": [
+        "patient_gender",
+        "patient_race",
+        "department_referral",
+        "patient_admin_flag"
+      ],
+      "measures": [
+        {
+          "field": "patient_age",
+          "quantity_kind": "age",
+          "unit": "inferred years",
+          "sum_status": "fail",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "er-age"
+          ]
+        },
+        {
+          "field": "patient_waittime",
+          "quantity_kind": "duration",
+          "unit": "inferred minutes",
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "er-wait"
+          ]
+        },
+        {
+          "field": "patient_sat_score",
+          "quantity_kind": "score",
+          "unit": "recorded score",
+          "sum_status": "fail",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "er-score"
+          ]
+        }
+      ],
+      "time_fields": [
+        "date"
+      ],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "er-grain",
+        "er-time"
+      ],
+      "populations": [
+        {
+          "id": "all_records",
+          "predicate": null,
+          "measure_fields": [
+            "patient_age",
+            "patient_waittime",
+            "patient_sat_score"
+          ]
+        }
+      ],
+      "hierarchies": [],
+      "geography": [],
+      "time_process": "event_record"
+    },
+    {
+      "dataset": "rwfd_call_center",
+      "source": "data/samples/flat/rwfd_call_center.csv",
+      "source_sha256": "5e30829322d73ae98e41e80434182dab08f52f36aea60a42ea6b0ff6ac8f48f3",
+      "observation_meaning": "customer-service contact",
+      "entities": [
+        {
+          "name": "contact",
+          "key_fields": [
+            "id"
+          ]
+        }
+      ],
+      "dimensions": [
+        "channel",
+        "reason",
+        "sentiment",
+        "response_time",
+        "call_center",
+        "state"
+      ],
+      "measures": [
+        {
+          "field": "call duration in minutes",
+          "quantity_kind": "duration",
+          "unit": "minutes",
+          "sum_status": "pass",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "cc-duration"
+          ]
+        },
+        {
+          "field": "csat_score",
+          "quantity_kind": "score",
+          "unit": "recorded score",
+          "sum_status": "fail",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "cc-score"
+          ]
+        }
+      ],
+      "time_fields": [
+        "call_timestamp"
+      ],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "cc-grain",
+        "cc-duration",
+        "cc-time"
+      ],
+      "populations": [
+        {
+          "id": "all_records",
+          "predicate": null,
+          "measure_fields": [
+            "call duration in minutes",
+            "csat_score"
+          ]
+        }
+      ],
+      "hierarchies": [],
+      "geography": [
+        {
+          "level": "state",
+          "fields": [
+            "state"
+          ],
+          "geometry_ready": false,
+          "meaning_supported": true
+        }
+      ],
+      "time_process": "event_record"
+    },
+    {
+      "dataset": "wow_mortgage_rates__mortgage_rates",
+      "source": "data/samples/flat/wow_mortgage_rates__mortgage_rates.csv",
+      "source_sha256": "161d1e1f5c0e12decf7c213eec79bb72e0c50f5a5eaecbe34b341b8808069e62",
+      "observation_meaning": "dated pair of reported mortgage rates",
+      "entities": [],
+      "dimensions": [],
+      "measures": [
+        {
+          "field": "30 yr FRM",
+          "quantity_kind": "interest_rate",
+          "unit": "inferred percent",
+          "sum_status": "fail",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "mortgage-units",
+            "mortgage-operations"
+          ]
+        },
+        {
+          "field": "15 yr FRM",
+          "quantity_kind": "interest_rate",
+          "unit": "inferred percent",
+          "sum_status": "fail",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "mortgage-units",
+            "mortgage-operations"
+          ]
+        }
+      ],
+      "time_fields": [
+        "Date"
+      ],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "mortgage-grain",
+        "mortgage-time"
+      ],
+      "populations": [
+        {
+          "id": "all_records",
+          "predicate": null,
+          "measure_fields": [
+            "30 yr FRM",
+            "15 yr FRM"
+          ]
+        }
+      ],
+      "hierarchies": [],
+      "geography": [],
+      "time_process": "periodic_measurement"
+    },
+    {
+      "dataset": "wow_bike_sharing__free_bike_status",
+      "source": "data/samples/flat/wow_bike_sharing__free_bike_status.csv",
+      "source_sha256": "4b4786f44fcb4ecdb0d6b03c4353c2c88110448914d16fe0e8a70158dab720ed",
+      "observation_meaning": "listed bike snapshot",
+      "entities": [
+        {
+          "name": "bike",
+          "key_fields": [
+            "bike_id"
+          ]
+        }
+      ],
+      "dimensions": [
+        "is_disabled",
+        "is_reserved",
+        "vehicle_type_id"
+      ],
+      "measures": [
+        {
+          "field": "current_range_meters",
+          "quantity_kind": "estimated_range",
+          "unit": "metres",
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "bike-range"
+          ]
+        }
+      ],
+      "time_fields": [],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "bike-grain",
+        "bike-range"
+      ],
+      "populations": [
+        {
+          "id": "all_records",
+          "predicate": null,
+          "measure_fields": [
+            "current_range_meters"
+          ]
+        }
+      ],
+      "hierarchies": [],
+      "geography": [
+        {
+          "level": "bike_point",
+          "fields": [
+            "lat",
+            "lon"
+          ],
+          "geometry_ready": false,
+          "meaning_supported": true,
+          "missing": "coordinate reference system not established"
+        }
+      ],
+      "time_process": null
+    },
+    {
+      "dataset": "rwfd_supply_chain__orderlist",
+      "source": "data/samples/flat/rwfd_supply_chain__orderlist.csv",
+      "source_sha256": "2422c2f8af570189291f0ec89bafb603758eb778a3c3423f8c71345b08f7b9a1",
+      "observation_meaning": "order-list record",
+      "entities": [
+        {
+          "name": "order-list entity",
+          "key_fields": [
+            "Order ID"
+          ]
+        },
+        {
+          "name": "product",
+          "key_fields": [
+            "Product ID"
+          ]
+        },
+        {
+          "name": "customer",
+          "key_fields": [
+            "Customer"
+          ]
+        }
+      ],
+      "dimensions": [
+        "Carrier",
+        "Service Level",
+        "Plant Code",
+        "Origin Port",
+        "Destination Port"
+      ],
+      "measures": [
+        {
+          "field": "Unit quantity",
+          "quantity_kind": "heterogeneous_item_count",
+          "unit": "item units",
+          "sum_status": "pass",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "supply-quantity"
+          ]
+        },
+        {
+          "field": "Weight",
+          "quantity_kind": "weight",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "supply-weight"
+          ]
+        },
+        {
+          "field": "Ship ahead day count",
+          "quantity_kind": "duration",
+          "unit": "days",
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "supply-days"
+          ]
+        },
+        {
+          "field": "Ship Late Day count",
+          "quantity_kind": "duration",
+          "unit": "days",
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "supply-days"
+          ]
+        }
+      ],
+      "time_fields": [
+        "Order Date"
+      ],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "supply-grain",
+        "supply-quantity",
+        "supply-time"
+      ],
+      "populations": [
+        {
+          "id": "all_records",
+          "predicate": null,
+          "measure_fields": [
+            "Unit quantity",
+            "Weight",
+            "Ship ahead day count",
+            "Ship Late Day count"
+          ]
+        }
+      ],
+      "hierarchies": [],
+      "geography": [
+        {
+          "level": "port",
+          "fields": [
+            "Origin Port",
+            "Destination Port"
+          ],
+          "geometry_ready": false,
+          "meaning_supported": true
+        }
+      ],
+      "time_process": "event_record"
+    },
+    {
+      "dataset": "rwfd_financials",
+      "source": "data/samples/flat/rwfd_financials.csv",
+      "source_sha256": "95206b166cdacb967404c2cc259d517092e54454f0fad743737b81f9313d7cac",
+      "observation_meaning": "financial record with candidate activity/balance populations",
+      "entities": [
+        {
+          "name": "company",
+          "key_fields": [
+            "Company"
+          ]
+        }
+      ],
+      "dimensions": [
+        "Company",
+        "Cost Center"
+      ],
+      "measures": [
+        {
+          "field": "Depreciations Amortizations",
+          "quantity_kind": "candidate_monetary_flow",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-flow-operations"
+          ]
+        },
+        {
+          "field": "Taxes",
+          "quantity_kind": "candidate_monetary_flow",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-flow-operations"
+          ]
+        },
+        {
+          "field": "Operating Costs / COGS",
+          "quantity_kind": "candidate_monetary_flow",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-flow-operations"
+          ]
+        },
+        {
+          "field": "Operating Expenses",
+          "quantity_kind": "candidate_monetary_flow",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-flow-operations"
+          ]
+        },
+        {
+          "field": "Sales",
+          "quantity_kind": "candidate_monetary_flow",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-flow-operations"
+          ]
+        },
+        {
+          "field": "Current Assets",
+          "quantity_kind": "candidate_balance",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-balance-operations"
+          ]
+        },
+        {
+          "field": "Current Liabilities",
+          "quantity_kind": "candidate_balance",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-balance-operations"
+          ]
+        },
+        {
+          "field": "Assets",
+          "quantity_kind": "candidate_balance",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-balance-operations"
+          ]
+        },
+        {
+          "field": "Liabilities",
+          "quantity_kind": "candidate_balance",
+          "unit": null,
+          "sum_status": "unresolved",
+          "mean_status": "pass",
+          "distribution_status": "pass",
+          "evidence_refs": [
+            "fin-balance-operations"
+          ]
+        }
+      ],
+      "time_fields": [
+        "\ufeffMonth"
+      ],
+      "property_origin": "agent-derived properties manually normalised for this exercise; not inferred by generator",
+      "evidence_refs": [
+        "fin-context",
+        "fin-populations",
+        "fin-date-role"
+      ],
+      "populations": [
+        {
+          "id": "activity_records",
+          "predicate": {
+            "field": "Cost Center",
+            "operator": "nonempty"
+          },
+          "measure_fields": [
+            "Depreciations Amortizations",
+            "Taxes",
+            "Operating Costs / COGS",
+            "Operating Expenses",
+            "Sales"
+          ]
+        },
+        {
+          "id": "balance_records",
+          "predicate": {
+            "field": "Cost Center",
+            "operator": "empty"
+          },
+          "measure_fields": [
+            "Current Assets",
+            "Current Liabilities",
+            "Assets",
+            "Liabilities"
+          ]
+        }
+      ],
+      "hierarchies": [],
+      "geography": [],
+      "time_process": "unknown"
+    }
+  ],
+  "limits": [
+    "Scope restrictions and operation judgements are exercise inputs, not independent ground truth",
+    "Unknown source definitions remain local; no source records are modified",
+    "Generator covers aggregate/ratio inventories, not all temporal transforms or full chart flags"
+  ]
+}
