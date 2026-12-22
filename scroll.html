@@ -1,0 +1,30 @@
+<script>
+(() => {
+  const main = document.querySelector('[data-testid="stMain"]');
+  if (!main) return;
+  main.style.overflowAnchor = "none";
+  const visit = VISIT_ID;
+  const section = SECTION_ID;
+  if (main.firstLook?.visit !== visit) {
+    main.firstLook = {visit, offsets: {}};
+  }
+  const state = main.firstLook;
+  if (state.section === section) return;
+  state.section = section;
+  const target = state.offsets[section] || 0;
+  main.onscroll = null;
+  const deadline = performance.now() + 5000;
+  function restore() {
+    if (main.firstLook !== state || state.section !== section) return;
+    main.scrollTop = target;
+    if (main.scrollTop < target && performance.now() < deadline) {
+      requestAnimationFrame(restore);
+      return;
+    }
+    main.onscroll = () => {
+      if (main.scrollHeight > main.clientHeight) state.offsets[section] = main.scrollTop;
+    };
+  }
+  requestAnimationFrame(restore);
+})();
+</script>

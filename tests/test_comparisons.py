@@ -123,6 +123,7 @@ def test_analyst_can_select_aligned_companions_and_inspect_decisions():
     assert not app.exception
     assert app.multiselect[0].value == ["Valid Cost", "Rows"]
     assert app.main.get("bidi_component")
+    app.main.checkbox[0].set_value(True).run()
     assert any("Total Cost" in table.value.to_string() for table in app.dataframe)
 
 

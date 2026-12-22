@@ -1,5 +1,6 @@
 import csv
 import os
+from pathlib import Path
 from zipfile import BadZipFile
 
 import streamlit as st
@@ -8,6 +9,17 @@ from bars import show_comparison
 from comparisons import compare
 from interpretation import interpret
 from metadata_review import FAMILIES, Review, analyse
+
+
+SECTIONS = (
+    "Variation within categories",
+    "Variation within measures",
+    "Variation across space",
+    "Variation through time",
+    "Quantitative relationships",
+    "Categorical relationships",
+    "Multiple perspectives and variables",
+)
 
 
 def review_panel(review: Review) -> None:
@@ -56,6 +68,18 @@ def review_panel(review: Review) -> None:
                     st.rerun()
 
 
+def show_categories(review: Review) -> None:
+    groupings = review.groupings()
+    if not groupings:
+        st.info("No categories with at least two distinct groups were identified.")
+        show_comparison(compare(review))
+    else:
+        st.caption(f"{len(review.data):,} source rows · Compare actual values on independent scales.")
+        for grouping in groupings:
+            st.divider()
+            show_comparison(compare(review, grouping))
+
+
 st.set_page_config(page_title="First Look", layout="wide")
 with st.sidebar:
     st.title("First Look")
@@ -67,10 +91,10 @@ with st.sidebar:
     source = st.file_uploader("Prepared table", type=["csv", "xlsx"])
     show_review = st.toggle("Review metadata")
     st.divider()
-    st.caption("INVESTIGATIONS")
-    st.markdown("**01  Variation within categories**")
+    section = st.radio("Investigations", SECTIONS, key="investigation",
+                       format_func=lambda name: f"{SECTIONS.index(name) + 1:02}  {name}")
 
-st.title("Variation within categories")
+st.title(section)
 if source is None:
     st.session_state.pop("analysis", None)
     st.info("Open a CSV or Excel workbook in the sidebar to compare row counts by category.")
@@ -91,17 +115,19 @@ if new_file or (previous[1] != settings and st.sidebar.button("Analyse with new 
 else:
     review = previous[2]
 
+if new_file:
+    st.session_state.chart_choices = {}
+    st.session_state.visit = st.session_state.get("visit", 0) + 1
+
+scroll = Path(__file__).with_name("scroll.html").read_text()
+st.html(scroll.replace("VISIT_ID", str(st.session_state.visit))
+        .replace("SECTION_ID", str(SECTIONS.index(section))), unsafe_allow_javascript=True)
 if review.notice:
     st.warning(review.notice)
 if show_review:
     review_panel(review)
 
-groupings = review.groupings()
-if not groupings:
-    st.info("No categories with at least two distinct groups were identified.")
-    show_comparison(compare(review))
+if section == SECTIONS[0]:
+    show_categories(review)
 else:
-    st.caption(f"{len(review.data):,} source rows · Compare actual values on independent scales.")
-    for grouping in groupings:
-        st.divider()
-        show_comparison(compare(review, grouping))
+    st.info("Charts for this section are planned for a later build. You can review the table’s metadata here.")

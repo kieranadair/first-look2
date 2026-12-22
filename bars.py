@@ -11,9 +11,20 @@ def safe_label(value: str) -> str:
     return value.replace("--x_x--0_0--", "--x_x--\u200b0_0--")
 
 
-def aligned_bars(view: Comparison, selected: list[str], order: list[str]) -> None:
-    labels = [safe_label(value) for value in group_labels(order)]
-    long_list = len(order) > VISIBLE_BARS
+def aligned_bars(view: Comparison, selected: list[str], order: list[str], expanded: bool) -> None:
+    display = dict(zip(order, group_labels(order)))
+    if len(order) > VISIBLE_BARS:
+        chosen = control(view.grouping, "filter", st.multiselect, f"Show only · {view.grouping}",
+                         [], options=list(display.values()), placeholder="All groups")
+        if chosen:
+            order[:] = [key for key in order if display[key] in chosen]
+    capacity = VISIBLE_BARS * 2 if expanded else VISIBLE_BARS
+    start = 0
+    if len(order) > capacity:
+        start = control(view.grouping, "window", st.slider, "First visible item",
+                        1, min_value=1, max_value=len(order) - capacity + 1) - 1
+    visible = order[start:start + capacity]
+    labels = [safe_label(display[key]) for key in visible]
     grids, titles, horizontal, vertical, bars = [], [], [], [], []
     step = 78 / len(selected)
     for i, label in enumerate(selected):
@@ -30,7 +41,7 @@ def aligned_bars(view: Comparison, selected: list[str], order: list[str]) -> Non
         series = {
             "type": "bar", "name": safe_label(label), "barMaxWidth": 18,
             "xAxisIndex": i, "yAxisIndex": i, "itemStyle": {"color": "#206F67"},
-            "data": [calc.values[key] for key in order],
+            "data": [calc.values[key] for key in visible],
         }
         if calc.peers:
             q1, median, q3 = calc.peers
@@ -39,21 +50,33 @@ def aligned_bars(view: Comparison, selected: list[str], order: list[str]) -> Non
             series["markArea"] = {"silent": True, "itemStyle": {"color": "rgba(32,111,103,0.13)"},
                                   "data": [[{"xAxis": q1}, {"xAxis": q3}]]}
         bars.append(series)
-    options = {
+    options: dict = {
         "title": titles, "grid": grids, "xAxis": horizontal, "yAxis": vertical, "series": bars,
         "axisPointer": {"link": [{"yAxisIndex": "all"}]},
         "tooltip": {"trigger": "axis", "renderMode": "richText", "axisPointer": {"axis": "y"}},
     }
-    if long_list:
-        options["dataZoom"] = [{"type": "slider", "yAxisIndex": list(range(len(selected))),
-                                "right": 0, "startValue": 0, "endValue": VISIBLE_BARS - 1,
-                                "zoomLock": True}]
-    height = 100 + 34 * min(len(labels), VISIBLE_BARS)
+    options["animation"] = False
+    height = 100 + (52 if expanded else 34) * min(len(labels), capacity)
     st_echarts(options=options, height=f"{height}px", key=f"bars-{view.grouping}-{selected!r}")
 
 
+def control(group, name, widget, label, default, **kwargs):
+    key = f"{st.session_state.analysis[0]}:{name}:{group}"
+    saved = st.session_state.chart_choices
+    value = saved.get(key, default)
+    if widget == st.multiselect:
+        value = [item for item in value if item in kwargs["options"]]
+        kwargs["default"] = value or default
+    elif widget == st.slider:
+        kwargs["value"] = min(value, kwargs["max_value"])
+    else:
+        kwargs["value"] = value
+    saved[key] = widget(label, key=key, **kwargs)
+    return saved[key]
+
+
 def details(view: Comparison, selected: list[str], order: list[str]) -> None:
-    with st.expander("Values, denominators and eligibility"):
+    if control(view.grouping, "details", st.checkbox, "Values, denominators and eligibility", False):
         st.text(f"Observation: {view.grain}  ·  Grouping: {view.grouping or 'Whole table'}")
         st.dataframe([{
             "Calculation": name, "Operation": calc.operation, "Inputs": ", ".join(calc.inputs) or "Source rows",
@@ -73,6 +96,7 @@ def details(view: Comparison, selected: list[str], order: list[str]) -> None:
             st.dataframe(decisions, hide_index=True)
 
 
+@st.fragment
 def show_comparison(view: Comparison) -> None:
     if view.grouping is None:
         st.dataframe([{"Calculation": name, "Value": calc.values["All rows"], "Unit": calc.unit}
@@ -83,11 +107,13 @@ def show_comparison(view: Comparison) -> None:
     labels = list(view.available)
     selected = ["Rows"]
     if len(labels) > 1:
-        selected = st.multiselect(f"Compare by {view.grouping}", labels, default=view.defaults,
-                                  max_selections=4, help="The first calculation sets the rank unless levels have a natural order.") or ["Rows"]
+        selected = control(view.grouping, "compare", st.multiselect, f"Compare by {view.grouping}",
+                           view.defaults, options=labels, max_selections=4,
+                           help="The first calculation sets rank unless levels have a natural order.") or ["Rows"]
     heading.subheader(f"{'Rows' if selected[0] == 'Rows' else 'Comparisons'} by {view.grouping}")
     order = view.rank(selected[0])
-    aligned_bars(view, selected, order)
+    expanded = control(view.grouping, "expanded", st.toggle, "Expand chart", False)
+    aligned_bars(view, selected, order, expanded)
     if any(view.available[k].peers for k in selected):
-        st.caption("Dashed line · median across groups     Shading · middle 50% of group values")
+        st.caption("Dashed line · median     Shading · middle 50%     Both use all groups, including hidden ones.")
     details(view, selected, order)

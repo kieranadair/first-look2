@@ -76,3 +76,23 @@ override them for a grouping. Addition across dates needs time permission.
 For a supplied rate, enter known **Ratio components** as `Cost / Hours`
 using exact column names. Both components must support totals. The ratio
 uses rows with both values. A zero denominator leaves the result undefined.
+
+## Move through the investigation
+
+Use the sidebar to move between Few’s seven sections. The category page
+contains the current charts. The other sections identify where later chart
+families will appear. Metadata review remains available on every page.
+
+Expand a chart for more room. On crowded comparisons, choose **Show only**
+to inspect particular groups or use **First visible item** to move through
+the list. These controls affect the aligned panels together. The median and
+quartiles still describe all groups. Clear the selection to see all groups.
+Sections remember their scroll positions, and charts remember their local
+choices for this upload during the visit.
+
+The normal `./check.sh` command includes navigation and correction tests.
+For the separate functional scroll and timing check, start the app on
+port 8501, then run `python tests/scroll_check.py` from an environment with
+Playwright and Chromium installed. Set `CHROMIUM` to a local executable
+path to use a system browser. The check uses synthetic data and takes no
+screenshots.
