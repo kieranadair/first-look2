@@ -1,5 +1,4 @@
 import os
-import json
 import csv
 from zipfile import BadZipFile
 
@@ -71,14 +70,17 @@ def review_panel(review: Review) -> None:
                 options = ["Unresolved", *fact.choices]
                 value = st.selectbox(name, options, index=options.index(fact.value or "Unresolved"))
             elif name == "Order":
-                levels = json.loads(fact.value) if fact.value else list(review.data[scope[0]].dropna().unique())
+                levels = list(review.order(scope[0])) or list(review.data[scope[0]].dropna().unique())
                 ordered = st.multiselect("Select levels in order, or clear to rank by count", levels, levels)
-                value = json.dumps(ordered) if ordered else ""
+
             else:
                 value = st.text_input(name, value=fact.value or "")
             if st.form_submit_button("Apply correction"):
                 try:
-                    review.correct(name, scope, None if value == "Unresolved" else value.strip() or None)
+                    if name == "Order":
+                        review.correct_order(scope[0], ordered)
+                    else:
+                        review.correct(name, scope, None if value == "Unresolved" else value.strip() or None)
                 except ValueError as error:
                     st.error(str(error))
                 else:
@@ -92,7 +94,7 @@ with st.sidebar:
     use_model = False
     if os.getenv("OPENAI_API_KEY"):
         use_model = st.checkbox("Ask OpenAI about unresolved meanings",
-                                help="Sends the description, filename, field summaries and gaps.")
+                                help="Sends the description, filename, field summaries, small category lists and gaps.")
     source = st.file_uploader("Prepared table", type=["csv", "xlsx"])
     show_review = st.toggle("Review metadata")
     st.divider()
@@ -111,12 +113,8 @@ new_file = previous is None or previous[0] != source.file_id
 if new_file or (previous[1] != settings and st.sidebar.button("Analyse with new context")):
     try:
         with st.spinner("Checking table structure and field meanings…"):
-            review = analyse(source.name, source.getvalue(), description, interpret if use_model else None)
-        if not new_file:
-            for key, amendment in previous[2].amendments.items():
-                if amendment.origin == "Analyst":
-                    review.amendments[key] = amendment
-            review.refresh()
+            review = analyse(source.name, source.getvalue(), description,
+                             interpret if use_model else None, None if new_file else previous[2])
         st.session_state.analysis = (source.file_id, settings, review)
     except (ValueError, csv.Error, BadZipFile, KeyError):
         st.error("Check that the file contains one rectangular table with distinct column names.")

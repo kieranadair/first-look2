@@ -2,9 +2,11 @@
 
 ## Start here
 
-**First working investigation implemented.** [#10](https://github.com/kieranadair/first-look2/issues/10) delivers the first row-count charts under [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#11](https://github.com/kieranadair/first-look2/issues/11) for automated metadata acquisition and editable review. Check GitHub’s native blockers before starting subsequent tickets.
+**Automated metadata review implemented.** [#10](https://github.com/kieranadair/first-look2/issues/10) and [#11](https://github.com/kieranadair/first-look2/issues/11) deliver the first row-count charts and review workflow under [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#12 — Generate meaningful calculations and comparisons](https://github.com/kieranadair/first-look2/issues/12). Use GitHub’s native blockers for subsequent tickets.
 
-Run the app and checks using the [README](../README.md#run-first-look). Last local run passed type checking, 13 app tests and 32 historical tests. The upload checks cover UTF-8 CSV and the first XLSX sheet through Streamlit, including chart mounting. Visual review stays with the owner. Role and order inference in investigation.py is provisional. Numeric codes and unique labels may need reviewed roles. The Bike Sharing free-bike sample has constant flags and vehicle type, so no C01 comparison is expected for those fields.
+Run the app and checks using the [README](../README.md#run-first-look). Local checks passed type checking, 21 app tests and 32 historical tests. All seven example tables completed local profiling. No visual review or live API call was performed. The OpenAI option requires a server key and analyst opt-in. Controlled responses exercise the transport, unsupported answers and outage fallback.
+
+Start from metadata_review.analyse and Review.charts. The eight families contain observations, proposed interpretations and unresolved properties. Analyst corrections update role-dependent facts and C01 bindings. Numeric storage alone does not establish a meaningful total or mean. Explicit time, grouping and measure absence overrides are supported. The first implementation uses heuristic role inference and a few explicit description patterns. Broader language interpretation depends on the model. See the [acquisition workflow](metadata-acquisition.md#agreed-workflow).
 
 All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
 

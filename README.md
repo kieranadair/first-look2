@@ -52,7 +52,7 @@ For each date and series, absence refers to a missing record. Choose
 Set `OPENAI_API_KEY` in the Streamlit process environment to enable the
 sidebar option. Select it before uploading or apply the new context later.
 The app sends the filename, description, field names, field summaries
-(including inferred orders), scopes and unresolved questions to OpenAI.
+(including orders and category lists of up to 30 values), scopes and unresolved questions to OpenAI.
 Check that these may be shared. The raw table stays local. Responses
 are proposals. Invalid choices and unsupported category orders are ignored.
 The default model is `gpt-4.1-mini`. Override it with `FIRST_LOOK_MODEL`.
