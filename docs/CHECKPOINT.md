@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Specification published.** Start with the [First Look specification](https://github.com/kieranadair/first-look2/issues/9). Implementation has not begun. All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
+**Implementation tickets published.** The [First Look specification](https://github.com/kieranadair/first-look2/issues/9) has 17 approved sub-issues. Implementation has not begun. Start with [First working investigation](https://github.com/kieranadair/first-look2/issues/10) when the build is requested. Use GitHub’s native blockers to determine which tickets can start next.
+
+All seven Wayfinder decisions are closed. [Choose a reusable application and charting stack](https://github.com/kieranadair/first-look2/issues/6#issuecomment-7946623224) records the approved stack. Use the existing answers and avoid further library surveys or edge-case interviews.
 
 **Use `main` for all work.** Check the working tree on resume and preserve local changes.
 
