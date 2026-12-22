@@ -96,3 +96,22 @@ port 8501, then run `python tests/scroll_check.py` from an environment with
 Playwright and Chromium installed. Set `CHROMIUM` to a local executable
 path to use a system browser. The check uses synthetic data and takes no
 screenshots.
+
+## Inspect contributions and concentration
+
+In **Variation within categories**, choose **Contributions and concentration**.
+Select a category or an entity key and a count or additive total. Each share
+uses the original whole for that calculation. Groups must partition that
+whole and have defined, nonnegative values. For example, Superstore orders
+partition by Region but overlap by Category. Signed rankings remain under
+**Comparisons**.
+
+Set the child field’s **Parent** in **Categories and hierarchies** during
+metadata review. Expand an item to see its children alongside the parent
+bars. Only children that reconcile to their parent without overlap or
+negative contributions can be expanded. The whole never changes on drill.
+
+**Treemap** is available for supported hierarchies or more than 16 items.
+**Pareto** ranks contributions from largest to smallest, with ties in label
+order. Bars show individual percentages and the line shows the cumulative
+percentage of the same whole. Zero contributions stay in the ranking.

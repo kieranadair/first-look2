@@ -5,7 +5,8 @@ from zipfile import BadZipFile
 
 import streamlit as st
 
-from bars import show_comparison
+from bars import control, show_comparison
+from contribution_charts import show_contributions
 from comparisons import compare
 from interpretation import interpret
 from metadata_review import FAMILIES, Review, analyse
@@ -69,6 +70,11 @@ def review_panel(review: Review) -> None:
 
 
 def show_categories(review: Review) -> None:
+    mode = control("categories", "mode", st.radio, "Explore", "Comparisons",
+                   options=["Comparisons", "Contributions and concentration"], horizontal=True)
+    if mode == "Contributions and concentration":
+        show_contributions(review)
+        return
     groupings = review.groupings()
     if not groupings:
         st.info("No categories with at least two distinct groups were identified.")

@@ -1,0 +1,92 @@
+from pathlib import Path
+
+import pytest
+
+from comparisons import compare
+from contributions import contributions
+from metadata_review import analyse
+
+
+@pytest.fixture(scope="module")
+def orders():
+    path = Path("data/samples/flat/tableau_superstore__orders.csv")
+    review = analyse(path.name, path.read_bytes())
+    review.correct("Parent", ("Sub-Category",), "Category")
+    review.correct("Add across rows", ("Profit",), "yes")
+    review.correct("Add across time", ("Profit",), "yes")
+    return review
+
+
+def test_superstore_partitions_and_signed_rankings(orders):
+    categories = contributions(orders, "Category")
+    assert "Distinct Order" not in categories.available
+    assert "overlap" in categories.failed["Distinct Order"]
+    assert compare(orders, "Category").available["Distinct Order"].values["Technology"] == 1544
+    regional = contributions(orders, "Region").available["Distinct Order"]
+    assert regional.whole == 5009
+    assert regional.shares["West"] == pytest.approx(1611 / 5009 * 100)
+    assert sum(regional.shares.values()) == pytest.approx(100)
+    assert "Total Profit" in categories.available
+    assert "Total Profit" not in contributions(orders, "Sub-Category").available
+    signed = compare(orders, "Sub-Category")
+    assert signed.available["Total Profit"].values["Bookcases"] == pytest.approx(-3472.556)
+    assert signed.rank("Total Profit")[-1] == "Tables"
+
+
+def test_superstore_drill_keeps_all_parents_and_the_original_denominator(orders):
+    category = contributions(orders, "Category")
+    rows = category.available["Rows"]
+    furniture = rows.children["Sub-Category"]["Furniture"]
+    assert furniture.whole == rows.whole == 9994
+    assert furniture.shares["Chairs"] == pytest.approx(617 / 9994 * 100)
+    assert sum(furniture.shares.values()) == pytest.approx(rows.shares["Furniture"])
+    assert len(rows.values) == 3
+    profit = category.available["Total Profit"]
+    assert "Furniture" not in profit.children["Sub-Category"]
+    assert "Technology" in profit.children["Sub-Category"]
+
+
+def test_pareto_is_ranked_by_entity_totals_with_zeros_and_stable_ties():
+    review = analyse("sales.csv", b"""Client ID,Net
+b,12
+b,-2
+a,10
+c,5
+d,0""")
+    review.correct("Add across rows", ("Net",), "yes")
+    net = contributions(review, "Client ID").available["Total Net"]
+    assert net.whole == 25
+    assert net.pareto() == [("a", 40, 40), ("b", 40, 80), ("c", 20, 100), ("d", 0, 100)]
+
+
+def test_non_additive_or_zero_wholes_do_not_offer_shares():
+    review = analyse("sales.csv", b"Area,Net\nEast,0\nEast,0\nWest,0")
+    review.correct("Mean", ("Net",), "yes")
+    review.correct("Add across rows", ("Net",), "yes")
+    view = contributions(review, "Area")
+    assert "Total Net" in view.failed
+    assert "Mean Net" not in view.available
+    assert view.available["Rows"].whole == 3
+
+
+def test_analyst_can_expand_shares_and_switch_to_treemap_and_pareto():
+    from streamlit.testing.v1 import AppTest
+
+    data = b"Region,City\nEast,A\nEast,A\nEast,B\nWest,C\nWest,C"
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    app.sidebar.file_uploader[0].set_value(("sales.csv", data, "text/csv")).run()
+    app.sidebar.toggle[0].set_value(True).run()
+    app.selectbox[0].select("Categories and hierarchies").run()
+    app.selectbox(key="property").select("City · Parent").run()
+    app.selectbox[-1].select("Region")
+    app.button[0].click().run()
+    app.sidebar.toggle[0].set_value(False).run()
+    app.main.radio[0].set_value("Contributions and concentration").run()
+    assert not app.exception
+    app.main.selectbox[-1].select("East").run()
+    assert len(app.main.get("bidi_component")) == 2
+    assert any("5 rows" in caption.value for caption in app.caption)
+    for chart in ["Treemap", "Pareto"]:
+        app.main.radio[-1].set_value(chart).run()
+        assert not app.exception
+        assert app.main.get("bidi_component")

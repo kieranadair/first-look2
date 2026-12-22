@@ -72,6 +72,9 @@ def control(group, name, widget, label, default, **kwargs):
     if widget == st.multiselect:
         value = [item for item in value if item in kwargs["options"]]
         kwargs["default"] = value
+    elif widget in (st.radio, st.selectbox):
+        options = kwargs["options"]
+        kwargs["index"] = options.index(value) if value in options else 0
     elif widget == st.slider:
         kwargs["value"] = min(value, kwargs["max_value"])
     else:
