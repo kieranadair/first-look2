@@ -1,0 +1,1 @@
+Published static export of the owner-private ChatGPT Site, retained for reproducibility. Exact project/version identity is in docs/site-deployment.json. This archive is not an instruction to redeploy or change the audience. Vendor attribution is preserved beside the bundled ECharts distribution.

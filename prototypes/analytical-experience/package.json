@@ -1,0 +1,16 @@
+{
+  "name": "analytical-experience",
+  "version": "1.0.0",
+  "description": "Throwaway First Look UI study; three layouts, real Superstore data",
+  "scripts": {
+    "prototype": "python serve.py",
+    "prepare-data": "python prepare_data.py"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "echarts": "^5.6.0"
+  }
+}
