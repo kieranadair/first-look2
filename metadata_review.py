@@ -31,6 +31,7 @@ class Fact:
     evidence: str = ""
     editable: bool = False
     choices: tuple[str, ...] = ()
+    inherited: bool = False
 
     @property
     def status(self) -> str:
@@ -63,9 +64,9 @@ class Review:
         self.facts[name, scope] = Fact(family, str(value), origin, evidence)
 
     def propose(self, family: str, name: str, scope: Scope = (), value: str | None = None,
-                choices: tuple[str, ...] = (), evidence: str = "") -> None:
+                choices: tuple[str, ...] = (), evidence: str = "", inherited: bool = False) -> None:
         key = (name, scope)
-        fact = Fact(family, value, "Inference", evidence, True, choices)
+        fact = Fact(family, value, "Inference", evidence, True, choices, inherited)
         amendment = self.amendments.get(key)
         if amendment and (not choices or not amendment.value or amendment.value in choices):
             fact = replace(amendment, choices=choices)
@@ -96,6 +97,10 @@ class Review:
 
     def correct_order(self, col: str, levels: list[str]) -> None:
         self.correct("Order", (col,), json.dumps(levels) if levels else None)
+
+    def groupings(self) -> list[str]:
+        return [col for col in self.data if self.get("Role", col).value == "category"
+                and self.data[col].nunique() >= 2]
 
     def charts(self) -> list[RowCounts]:
         fields = {}
@@ -138,7 +143,9 @@ class Review:
                              json.dumps(inferred.order) if inferred.order else None)
             elif role in ("identifier", "possible identifier") or (role is None and counts):
                 entities.append(col)
-                self.propose(OBS, "Entity", scope)
+                named_id = re.fullmatch(r"(.+?)[ _-]+id", col, re.I) if role == "identifier" else None
+                self.propose(OBS, "Entity", scope, named_id[1] if named_id else None,
+                             evidence="Identifier header" if named_id else "")
             elif role == "number":
                 measures.append(col)
                 currency = re.search(rf"(?i:\b{re.escape(col)}\b[^.;\n]*?\bin) ([A-Z]{{3}})\b", description)
@@ -176,7 +183,7 @@ class Review:
                 for prop in ("Add across rows", "Mean"):
                     base = self.get(prop, measure)
                     self.propose(VALUES, prop, (measure, category), base.value, base.choices,
-                                 "From field policy")
+                                 "From field policy", inherited=True)
         self.relationships(categories, entities)
         self.time_scopes(times, categories + entities, measures, description)
 
@@ -270,7 +277,7 @@ Model = Callable[[dict], list]
 def resolve_gaps(review: Review, model: Model) -> None:
     keys = [key for key, fact in review.facts.items()
             if fact.editable and fact.value is None and fact.origin != "Analyst"
-            and fact.evidence != "From field policy"]
+            and not fact.inherited]
     gaps: list[dict] = [{"id": i, "property": name, "scope": scope, "choices": review.facts[name, scope].choices}
             for i, (name, scope) in enumerate(keys)]
     fields = {col: {name: fact.value for (name, scope), fact in review.facts.items()

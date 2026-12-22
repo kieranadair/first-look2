@@ -1,13 +1,14 @@
-import os
 import csv
+import os
 from zipfile import BadZipFile
 
 import streamlit as st
+
 from bars import show_comparison
 from comparisons import compare
-
-from metadata_review import FAMILIES, Review, analyse
 from interpretation import interpret
+from metadata_review import FAMILIES, Review, analyse
+
 
 def review_panel(review: Review) -> None:
     with st.container(border=True):
@@ -95,12 +96,12 @@ if review.notice:
 if show_review:
     review_panel(review)
 
-charts = review.charts()
-if not charts:
+groupings = review.groupings()
+if not groupings:
     st.info("No categories with at least two distinct groups were identified.")
     show_comparison(compare(review))
 else:
     st.caption(f"{len(review.data):,} source rows · Compare actual values on independent scales.")
-    for chart in charts:
+    for grouping in groupings:
         st.divider()
-        show_comparison(compare(review, chart.field))
+        show_comparison(compare(review, grouping))

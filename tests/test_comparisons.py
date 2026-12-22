@@ -26,6 +26,7 @@ def test_superstore_orders_and_customers_are_separate_denominators():
     assert view.available["Sales per order"].values["Technology"] == pytest.approx(836154.033 / 1544)
     assert view.available["Sales per customer"].values["Technology"] == pytest.approx(836154.033 / 687)
     assert view.available["Sales per customer"].unit == "USD / customer"
+    assert view.defaults == ["Total Sales", "Distinct order", "Sales per order", "Sales per customer"]
     assert view.available["Distinct order / Distinct customer"].values["Technology"] == pytest.approx(1544 / 687)
 
 
@@ -123,3 +124,28 @@ def test_analyst_can_select_aligned_companions_and_inspect_decisions():
     assert app.multiselect[0].value == ["Valid Cost", "Rows"]
     assert app.main.get("bidi_component")
     assert any("Total Cost" in table.value.to_string() for table in app.dataframe)
+
+
+def test_named_ids_offer_distinct_counts_until_reviewed_roles_change():
+    review = analyse("lines.csv", b"Region,Order ID,Value\nNorth,01,2\nNorth,01,3\nSouth,02,4")
+    view = compare(review, "Region")
+    assert view.available["Distinct Order"].values == {"North": 1, "South": 1}
+    assert view.available["Distinct Order"].peers == ()
+    review.correct("Entity", ("Order ID",), None)
+    assert "Distinct Order" not in compare(review, "Region").available
+    review.correct("Role", ("Region",), "identifier")
+    assert not compare(review, "Region").available
+
+
+def test_coverage_and_independent_reasons():
+    review = analyse("activity.csv", b"""Area,Date,Value
+A,2025-01-01,3
+A,2025-01-02,
+A,2025-01-03,7
+B,2025-01-01,0""")
+    review.correct("Add across rows", ("Value",), "no")
+    review.correct("Add across time", ("Value",), "no")
+    view = compare(review, "Area")
+    assert view.available["Valid Value / Rows"].values["A"] == pytest.approx(2 / 3)
+    assert "Row additivity" in view.failed["Total Value"]
+    assert "Date" in view.failed["Total Value"]

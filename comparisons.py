@@ -9,6 +9,7 @@ from metadata_review import Review
 
 @dataclass
 class Calculation:
+    operation: str
     label: str
     unit: str
     inputs: tuple[str, ...]
@@ -35,28 +36,51 @@ class Comparison:
     failed: dict[str, str] = field(default_factory=dict)
     unresolved: dict[str, str] = field(default_factory=dict)
 
+    @property
+    def defaults(self) -> list[str]:
+        calculations = list(self.available.values())
+        for total in calculations:
+            if total.operation != "total":
+                continue
+            averages = [c for c in calculations if c.operation == "per entity"
+                        and c.inputs[0] == total.inputs[0]]
+            if averages:
+                averages.sort(key=lambda c: c.divisors == self.available["Rows"].values)
+                return [total.label, averages[0].denominator, *(c.label for c in averages[:2])]
+        for mean in calculations:
+            if mean.operation == "mean":
+                companions = [c.label for c in calculations if c.operation == "total" and c.inputs == mean.inputs]
+                return [*companions, mean.denominator, mean.label]
+        return ["Rows", *(c.label for c in calculations if c.operation in ("total", "distinct", "valid"))][:3]
+
     def rank(self, label: str) -> list[str]:
         values = self.available[label].values
         if self.order:
             return [*self.order, *(key for key in values if key not in self.order)]
         return sorted(values, key=lambda k: (values[k] is None, -(values[k] or 0)))
 
+    def reject(self, label: str, reason: str) -> None:
+        self.failed[label] = " · ".join(filter(None, (self.failed.get(label), reason)))
+
     def allowed(self, label: str, decision: str | None, requirement: str) -> bool:
         if decision == "yes":
             return True
         if decision == "no":
-            self.failed[label] = requirement + " is not supported"
+            self.reject(label, requirement + " is not supported")
         else:
-            self.unresolved[label] = requirement + " is unresolved"
+            self.unresolved[label] = " · ".join(filter(None, (self.unresolved.get(label), requirement + " is unresolved")))
         return False
 
-    def add(self, label, unit, inputs, series, denominator="", population="All source rows", divisors=None):
+    def add(self, operation, label, unit, inputs, series, denominator="", population="All source rows", divisors=None):
         values = {key: float(value) if pd.notna(value) else None for key, value in series.items()}
         if not any(v is not None for v in values.values()):
             self.failed[label] = "No defined results"
             return
         divisor_values = {} if divisors is None else divisors.to_dict()
-        self.available[label] = Calculation(label, unit, inputs, values, denominator, population, divisor_values)
+        if label in self.available:
+            label = f"{label} ({operation})"
+        self.available[label] = Calculation(operation, label, unit, inputs, values,
+                                            denominator, population, divisor_values)
 
 
 def total_supported(result: Comparison, review: Review, col: str, groups: pd.Series) -> bool:
@@ -67,6 +91,7 @@ def total_supported(result: Comparison, review: Review, col: str, groups: pd.Ser
         return False
     scope = (col, result.grouping) if result.grouping else (col,)
     rows_allowed = result.allowed(label, review.get("Add across rows", *scope).value, "Row additivity")
+    time_allowed = True
     valid = review.data[col].notna()
     for date in review.data:
         if review.get("Role", date).value != "time":
@@ -74,11 +99,11 @@ def total_supported(result: Comparison, review: Review, col: str, groups: pd.Ser
         periods = review.data[date][valid].groupby(groups).nunique(dropna=False)
         if (periods > 1).any():
             if kind in ("stock", "balance"):
-                result.failed[label] = f"Summing a {kind} across {date} repeats snapshots"
-                return False
-            if not result.allowed(label, review.get("Add across time", col).value, f"Addition across {date}"):
-                return False
-    return rows_allowed
+                result.reject(label, f"Summing a {kind} across {date} repeats snapshots")
+                time_allowed = False
+            elif not result.allowed(label, review.get("Add across time", col).value, f"Addition across {date}"):
+                time_allowed = False
+    return rows_allowed and time_allowed
 
 
 def compare(review: Review, grouping: str | None = None) -> Comparison:
@@ -86,8 +111,11 @@ def compare(review: Review, grouping: str | None = None) -> Comparison:
     groups = frame[grouping].fillna("") if grouping else pd.Series("All rows", index=frame.index)
     result = Comparison(grouping, review.get("Row meaning").value or "Source row",
                         review.order(grouping) if grouping else ())
+    if grouping and (review.get("Role", grouping).value != "category" or frame[grouping].nunique() < 2):
+        result.failed["Grouping"] = "Requires a category with two or more observed levels"
+        return result
     rows = frame.groupby(groups, sort=False).size()
-    result.add("Rows", "rows", (), rows)
+    result.add("rows", "Rows", "rows", (), rows)
     counts = {"Rows": rows}
     entities: dict[str, str] = {}
     for col in frame:
@@ -101,7 +129,7 @@ def compare(review: Review, grouping: str | None = None) -> Comparison:
             entity = f"{entity} ({col})"
         distinct = frame[col].groupby(groups).nunique()
         label = f"Distinct {entity}"
-        result.add(label, entity, (col,), distinct, population=f"Rows with {col}")
+        result.add("distinct", label, entity, (col,), distinct, population=f"Rows with {col}")
         counts[label] = distinct
         entities[col] = entity
 
@@ -110,7 +138,13 @@ def compare(review: Review, grouping: str | None = None) -> Comparison:
         if any(frame[key].isna().any() for key in left.inputs + right.inputs):
             result.unresolved[f"{a} / {b}"] = "Incomplete keys prevent a common count population"
             continue
-        result.add(f"{a} / {b}", f"{left.unit} / {right.unit}", left.inputs + right.inputs,
+        if left.inputs and right.inputs:
+            x, y = left.inputs[0], right.inputs[0]
+            if (frame.groupby([groups, x])[y].nunique().max() > 1
+                    and frame.groupby([groups, y])[x].nunique().max() > 1):
+                result.unresolved[f"{a} / {b}"] = "Many-to-many keys need a defined count relationship"
+                continue
+        result.add("count ratio", f"{a} / {b}", f"{left.unit} / {right.unit}", left.inputs + right.inputs,
                    counts[a] / counts[b], b, divisors=counts[b])
 
     for col in frame:
@@ -120,19 +154,21 @@ def compare(review: Review, grouping: str | None = None) -> Comparison:
         unit = review.get("Unit", col).value or "Source units"
         total = values.groupby(groups).sum(min_count=1)
         valid = values.groupby(groups).count()
-        result.add(f"Valid {col}", "observations", (col,), valid, population=f"Valid {col}")
+        result.add("valid", f"Valid {col}", "observations", (col,), valid, population=f"Valid {col}")
+        result.add("coverage", f"Valid {col} / Rows", "fraction", (col,), valid / rows,
+                   "Rows", divisors=rows)
         scope = (col, grouping) if grouping else (col,)
         if result.allowed(f"Mean {col}", review.get("Mean", *scope).value, "Observation mean"):
-            result.add(f"Mean {col}", unit, (col,), total / valid.where(valid > 0),
+            result.add("mean", f"Mean {col}", unit, (col,), total / valid.where(valid > 0),
                        f"Valid {col}", f"Valid {col}", valid)
         if total_supported(result, review, col, groups):
-            result.add(f"Total {col}", unit, (col,), total, population=f"Valid {col}")
+            result.add("total", f"Total {col}", unit, (col,), total, population=f"Valid {col}")
             for key, entity in entities.items():
                 if frame[key][values.notna()].isna().any():
                     result.unresolved[f"{col} per {entity}"] = f"Some valid {col} have no {key}"
                     continue
                 n = frame[key].where(values.notna()).groupby(groups).nunique()
-                result.add(f"{col} per {entity}", f"{unit} / {entity}", (col, key),
+                result.add("per entity", f"{col} per {entity}", f"{unit} / {entity}", (col, key),
                            total / n.where(n > 0), f"Distinct {entity}", f"Valid {col}", n)
     component_ratios(review, groups, result)
     return result
@@ -155,6 +191,6 @@ def component_ratios(review: Review, groups: pd.Series, result: Comparison) -> N
         paired = review.data[[a, b]].apply(pd.to_numeric).dropna()
         sums = paired.groupby(groups).sum().reindex(result.available["Rows"].values)
         left, right = (result.available[k] for k in inputs)
-        result.add(label, f"{left.unit} / {right.unit}", (a, b),
+        result.add("component ratio", label, f"{left.unit} / {right.unit}", (a, b),
                    sums[a] / sums[b].where(sums[b] != 0), inputs[1],
                    f"Rows with both {a} and {b}", sums[b])

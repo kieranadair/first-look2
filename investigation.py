@@ -15,11 +15,14 @@ class RowCounts:
 
     @property
     def labels(self) -> list[str]:
-        values = [value for value, _ in self.bars]
-        blank = "(empty cell)"
-        while blank in values:
-            blank += "*"
-        return [value or blank for value in values]
+        return group_labels([value for value, _ in self.bars])
+
+
+def group_labels(values: list[str]) -> list[str]:
+    blank = "(empty cell)"
+    while blank in values:
+        blank += "*"
+    return [value or blank for value in values]
 
 
 def read_table(filename: str, content: bytes) -> tuple[str, list[list[str]]]:

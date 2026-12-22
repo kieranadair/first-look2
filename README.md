@@ -60,7 +60,7 @@ Without a key, or if the request fails, local analysis still runs.
 
 ## Compare categories
 
-Choose up to three calculations together for each category. Every supported
+Choose up to four calculations together for each category. Every supported
 calculation is available in the selector. The first sets descending order
 unless the category has a natural order. Each panel has its own scale.
 The line shows the median and the band spans the 25th to 75th percentiles

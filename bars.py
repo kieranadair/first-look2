@@ -2,6 +2,7 @@ import streamlit as st
 from streamlit_echarts import st_echarts
 
 from comparisons import Comparison
+from investigation import group_labels
 
 VISIBLE_BARS = 16
 
@@ -11,7 +12,7 @@ def safe_label(value: str) -> str:
 
 
 def aligned_bars(view: Comparison, selected: list[str], order: list[str]) -> None:
-    labels = [safe_label(value or "(empty cell)") for value in order]
+    labels = [safe_label(value) for value in group_labels(order)]
     long_list = len(order) > VISIBLE_BARS
     grids, titles, horizontal, vertical, bars = [], [], [], [], []
     step = 78 / len(selected)
@@ -48,17 +49,17 @@ def aligned_bars(view: Comparison, selected: list[str], order: list[str]) -> Non
                                 "right": 0, "startValue": 0, "endValue": VISIBLE_BARS - 1,
                                 "zoomLock": True}]
     height = 100 + 34 * min(len(labels), VISIBLE_BARS)
-    st_echarts(options=options, height=f"{height}px")
+    st_echarts(options=options, height=f"{height}px", key=f"bars-{view.grouping}-{selected!r}")
 
 
 def details(view: Comparison, selected: list[str], order: list[str]) -> None:
     with st.expander("Values, denominators and eligibility"):
         st.text(f"Observation: {view.grain}  ·  Grouping: {view.grouping or 'Whole table'}")
         st.dataframe([{
-            "Calculation": name, "Inputs": ", ".join(calc.inputs) or "Source rows",
+            "Calculation": name, "Operation": calc.operation, "Inputs": ", ".join(calc.inputs) or "Source rows",
             "Population": calc.population, "Unit": calc.unit, "Denominator": calc.denominator,
         } for name, calc in view.available.items()], hide_index=True)
-        data: dict[str, list] = {"Group": [key or "(empty cell)" for key in order]}
+        data: dict[str, list] = {"Group": group_labels(order)}
         for name in selected:
             calc = view.available[name]
             data[name] = [calc.values[key] for key in order]
@@ -78,17 +79,13 @@ def show_comparison(view: Comparison) -> None:
                       for name, calc in view.available.items()], hide_index=True)
         details(view, list(view.available), ["All rows"])
         return
-    st.subheader(f"Rows by {view.grouping}")
+    heading = st.empty()
     labels = list(view.available)
     selected = ["Rows"]
     if len(labels) > 1:
-        defaults = ["Rows"]
-        for prefix in ("Total ", "Distinct ", "Mean ", "Valid "):
-            candidate = next((k for k in labels if k.startswith(prefix) and " / " not in k), None)
-            if candidate and len(defaults) < 3:
-                defaults.append(candidate)
-        selected = st.multiselect(f"Compare by {view.grouping}", labels, default=defaults,
-                                  max_selections=3, help="The first calculation sets the rank unless levels have a natural order.") or ["Rows"]
+        selected = st.multiselect(f"Compare by {view.grouping}", labels, default=view.defaults,
+                                  max_selections=4, help="The first calculation sets the rank unless levels have a natural order.") or ["Rows"]
+    heading.subheader(f"{'Rows' if selected[0] == 'Rows' else 'Comparisons'} by {view.grouping}")
     order = view.rank(selected[0])
     aligned_bars(view, selected, order)
     if any(view.available[k].peers for k in selected):
