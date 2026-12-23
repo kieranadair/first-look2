@@ -192,7 +192,14 @@ unknown constituent periods stay incomplete.
 
 In **Inspect period coverage**, **Observed** includes recorded zeros.
 **Explicit null** means a row exists without a valid value. **Absent**
-means there was no row for that item in the period. Only a count or
+means there was no row for that item in the period. **Absent from table**
+means no item had a dated row in that period. Only a count or
 supported total can show an absent period as **Zero activity**, when the
-reviewed **Absence** property permits it. The date range comes from the
-table's observed dates. Generated periods are labels for coverage.
+reviewed **Absence** property permits it. In metadata review, **Apply
+absence to** can override that rule for a specific item. The date range
+comes from the table's observed dates. Generated periods are labels for coverage.
+
+Hourly period lines use a UTC or unzoned recorded clock. Other zoned
+hourly readings stay as dots. A date field that mixes month labels with
+exact dates, or date-only values with timestamps, needs consistent source
+precision before it can be used here.

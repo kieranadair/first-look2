@@ -51,6 +51,10 @@ def review_panel(review: Review) -> None:
         name, scope = editable[selected]
         fact = review.get(name, *scope)
         with st.form(f"edit-{selected}"):
+            item = None
+            if name == "Absence" and (items := review.absence_items(scope)):
+                item = st.selectbox("Apply absence to", [None, *items],
+                                    format_func=lambda label: "All items" if label is None else f"Item {label}")
             if fact.choices:
                 options = ["Unresolved", *fact.choices]
                 value = st.selectbox(name, options, index=options.index(fact.value or "Unresolved"))
@@ -65,7 +69,11 @@ def review_panel(review: Review) -> None:
                     if name == "Order":
                         review.correct_order(scope[0], ordered)
                     else:
-                        review.correct(name, scope, None if value == "Unresolved" else value.strip() or None)
+                        correction = None if value == "Unresolved" else value.strip() or None
+                        if item is None:
+                            review.correct(name, scope, correction)
+                        else:
+                            review.correct_item_absence(scope, item, correction)
                 except ValueError as error:
                     st.error(str(error))
                 else:

@@ -25,6 +25,7 @@ class TimePoint:
     date: str
     value: float | None
     status: str
+    period: str | None = None
 
 
 @dataclass
@@ -73,8 +74,11 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
         return TimeSeries("none", "Select an identified item.")
     if field is not None and field not in time_measures(review, date):
         return TimeSeries("none", "Select a numeric measure at the source observation grain.")
-    if review.get("Date role", date).value not in ("observation", "event", "period"):
-        return TimeSeries("none", "Establish an observation, event or reporting-period date role.")
+    date_role = review.get("Date role", date).value
+    if date_role == "reference":
+        return TimeSeries("none", "This field is a reference date rather than an observation date.")
+    if ("Mixed recorded precision", (date,)) in review.facts:
+        return TimeSeries("none", "This field mixes recorded date precisions. Use dates at a consistent precision.")
     if (review.get("Calendar", date).value or "").casefold() != "gregorian":
         return TimeSeries("none", "Establish a Gregorian calendar for this date field.")
     try:
@@ -101,7 +105,7 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
                   else TimePoint(stamp.isoformat(), None, "Explicit null")
                   for stamp, value in rows.itertuples(index=False, name=None)]
         if not any(point.value is not None for point in points):
-            return TimeSeries("none", reason, excluded=excluded)
+            return TimeSeries("none", reason, points, unit=unit, excluded=excluded)
         return TimeSeries("dots", reason, points, unit=unit, excluded=excluded)
 
     if rows.empty:
@@ -113,6 +117,8 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
     if not field and process not in ("event", "flow"):
         return TimeSeries("none", "Period row counts require a confirmed event or flow process.")
 
+    if not date_role:
+        return dots("Date role is unresolved. Confirm observation, event or reporting period before building a trend.")
     cadence = review.get("Expected cadence", date).value
     if cadence not in FREQUENCIES:
         return dots("Cadence is irregular or unresolved. Showing recorded times without connecting them.")
@@ -127,14 +133,21 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
             return dots("This quantity does not support totals. Check the observation process.")
         additive = review.get("Add across rows", *operation_scope(review, field, grouping)).value == "yes"
         can_coarsen = additive and review.get("Add across time", field).value == "yes"
-    grains = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
-    grain = grain if grain in grains else cadence
-    freq = FREQUENCIES[grain]
+    if cadence == "hour" and dates.dt.tz is not None and str(dates.dt.tz) not in ("UTC", "Etc/UTC"):
+        return dots("Hourly period coverage uses UTC or an unzoned recorded clock. Showing recorded times.")
     calendar_dates = dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
+    first_date, last_date = calendar_dates.min(), calendar_dates.max()
+    candidates = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
+    grains = tuple(candidate for candidate in candidates
+                   if last_date.to_period(FREQUENCIES[candidate]).ordinal
+                   - first_date.to_period(FREQUENCIES[candidate]).ordinal < 10_000)
+    if not grains:
+        return dots("The observed span is too large for the supported period grains. Showing recorded times.")
+    grain = grain if grain in grains else grains[0]
+    freq = FREQUENCIES[grain]
     periods = calendar_dates.dt.to_period(freq)
+    table_periods = set(periods.dropna())
     start, end = periods.min(), periods.max()
-    if end.ordinal - start.ordinal >= 10_000:
-        return dots("This cadence produces too many periods. Review the cadence or select a coarser grain.")
     buckets = rows.groupby(periods)
     observed = buckets.size()
     if len(observed) > 0 and observed.max() > 1 and field:
@@ -143,7 +156,7 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
         if not can_coarsen and buckets["date"].nunique().max() > 1:
             return dots("Combining different dates needs time additivity.")
     domain = pd.period_range(start, end, freq=freq)
-    zero_fill = review.get("Absence", *scope).value == "zero_activity" and (not field or additive)
+    zero_fill = review.time_absence(scope, item) == "zero_activity" and (not field or additive)
     base = FREQUENCIES[cadence]
     base_periods = calendar_dates.dt.to_period(base)
     base_start, base_end = base_periods.min(), base_periods.max()
@@ -151,7 +164,9 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
     points = []
     for period in domain:
         label = period.start_time.isoformat()
-        if period in observed:
+        has_rows = period in observed
+        gap = "Absent" if period in table_periods else "Absent from table"
+        if has_rows:
             bucket = buckets.get_group(period)
             if field and not all(pd.notna(value) and isfinite(value) for value in bucket["value"]):
                 points.append(TimePoint(label, None, "Explicit null"))
@@ -162,14 +177,15 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
                 points.append(TimePoint(label, None, "Partial period"))
                 continue
             if not zero_fill and counts.get(period, 0) < last.ordinal - first.ordinal + 1:
-                points.append(TimePoint(label, None, "Contains absent periods" if period in observed else "Absent"))
+                points.append(TimePoint(label, None, "Contains absent periods" if has_rows else gap))
                 continue
-        if period not in observed:
-            points.append(TimePoint(label, 0 if zero_fill else None, "Zero activity" if zero_fill else "Absent"))
+        if not has_rows:
+            points.append(TimePoint(label, 0 if zero_fill else None, "Zero activity" if zero_fill else gap))
         else:
-            value = float(bucket["value"].sum()) if field else float(len(bucket))
+            value = float(bucket["value"].astype(float).sum()) if field else float(len(bucket))
             status = "Observed" if isfinite(value) else "Unavailable total"
-            points.append(TimePoint(label, value if isfinite(value) else None, status))
+            stamp = bucket["date"].iloc[0].isoformat() if process in ("snapshot", "rate") and date_role != "period" else label
+            points.append(TimePoint(stamp, value if isfinite(value) else None, status, label))
     if not any(point.status == "Observed" for point in points):
         return TimeSeries("none", "No complete periods have an observed value at this grain.", points, grains, grain,
                           unit, excluded)

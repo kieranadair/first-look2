@@ -177,8 +177,7 @@ class Review:
                 precision = self.get("Recorded precision", col).value
                 self.propose(TIME, "Precision", scope, precision,
                              ("year", "month", "day", "hour", "minute", "second"), "Recorded date tokens")
-                self.propose(TIME, "Date role", scope, "observation",
-                             ("observation", "event", "period", "reference"), "Parsed date field")
+                self.propose(TIME, "Date role", scope, choices=("observation", "event", "period", "reference"))
                 self.propose(TIME, "Calendar", scope, "Gregorian", evidence="Parsed date field")
                 self.propose(TIME, "Expected cadence", scope, choices=(
                     "irregular", "hour", "day", "week", "month", "quarter", "year",
@@ -261,6 +260,32 @@ class Review:
                     self.propose(TIME, "Process", target, process,
                                  choices=("event", "flow", "snapshot", "rate"),
                                  evidence="From " + " × ".join(parent) if process else "")
+        for (name, stored_scope), fact in self.amendments.items():
+            if name != "Item absence":
+                continue
+            parent, item = stored_scope[:-1], stored_scope[-1]
+            if ("Absence", parent) in self.facts and item in self.absence_items(parent):
+                self.facts[name, stored_scope] = fact
+
+    def absence_items(self, scope: Scope) -> list[str]:
+        if len(scope) < 2 or self.get("Role", scope[1]).value not in ("category", "identifier"):
+            return []
+        return sorted(self.data[scope[1]].dropna().unique())
+
+    def correct_item_absence(self, scope: Scope, item: str, value: str | None) -> None:
+        if item not in self.absence_items(scope):
+            raise ValueError("Choose an observed item.")
+        target = (*scope, item)
+        self.propose(TIME, "Item absence", target, choices=self.get("Absence", *scope).choices)
+        self.correct("Item absence", target, value)
+
+    def time_absence(self, scope: Scope, item: str | None) -> str | None:
+        if item is not None:
+            for parent in (scope, scope[:2]) if len(scope) == 3 else (scope,):
+                override = self.facts.get(("Item absence", (*parent, item)))
+                if override and override.value:
+                    return override.value
+        return self.get("Absence", *scope).value
 
     def time_parent(self, name: str, scope: Scope) -> Scope:
         parent = scope[:-1]

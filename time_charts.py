@@ -68,5 +68,8 @@ def show_time(review: Review) -> None:
             "dataZoom": [{"type": "slider", "filterMode": "none"}], "series": series,
         }, height="390px", key=f"time-chart-{(date, grouping, item, measure, view.grain)!r}")
     if control((date, grouping, item, measure), "time-data", st.checkbox, "Inspect period coverage", False):
-        st.dataframe({"Date": [point.date for point in view.points], "Value": [point.value for point in view.points],
-                      "Coverage": [point.status for point in view.points]}, hide_index=True)
+        table = {"Date": [point.date for point in view.points], "Value": [point.value for point in view.points],
+                 "Coverage": [point.status for point in view.points]}
+        if view.grain:
+            table["Period starting"] = [point.period or point.date for point in view.points]
+        st.dataframe(table, hide_index=True)
