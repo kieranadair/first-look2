@@ -4,7 +4,7 @@ from math import ceil, isfinite, log10, sqrt
 import numpy as np
 import pandas as pd
 
-from comparisons import entity_fields
+from comparisons import Calculation, compare
 from metadata_review import Review
 
 
@@ -27,6 +27,11 @@ def quantitative_fields(review: Review) -> list[str]:
     return [name for name in review.data if review.get("Role", name).value == "number"]
 
 
+def relationship_keys(review: Review) -> list[str]:
+    return [name for name in review.data if review.get("Role", name).value == "identifier"
+            and review.get("Entity", name).value and review.data[name].notna().all()]
+
+
 def relationship(review: Review, x: str, y: str) -> Relationship:
     if x == y or any(review.get("Role", name).value != "number" for name in (x, y)):
         return Relationship(reason="Choose two different quantitative fields.")
@@ -35,9 +40,10 @@ def relationship(review: Review, x: str, y: str) -> Relationship:
         return Relationship(reason="Both measurements need the same observation grain.")
     if not left and any(review.get("Repeated aggregate", name).value == "yes" for name in (x, y)):
         return Relationship(reason="A repeated aggregate needs a reviewed entity key to establish its observation grain.")
-    values = review.data[[x, y]].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan)
+    values = review.data[[x, y]].apply(pd.to_numeric, errors="coerce", dtype_backend="numpy_nullable")
+    values = values.replace([np.inf, -np.inf], np.nan)
     if left:
-        if left not in entity_fields(review):
+        if left not in relationship_keys(review):
             return Relationship(reason="Entity grain requires a reviewed identifier with complete keys.")
         grouped = values.groupby(review.data[left], sort=False)
         if grouped.nunique().gt(1).any().any():
@@ -48,6 +54,43 @@ def relationship(review: Review, x: str, y: str) -> Relationship:
     points = [PairedPoint(identity, float(a), float(b)) for identity, a, b in values.dropna().itertuples(name=None)]
     reason = "" if points else "No observations have usable values for both measures."
     return Relationship(points, len(values), left, reason)
+
+
+def entity_calculations(review: Review, key: str) -> dict[str, Calculation]:
+    calculations = {}
+    groups = review.data[key]
+    source = compare(review, key, by_entity=True)
+    for label, calc in source.available.items():
+        if calc.operation in ("valid", "coverage"):
+            continue
+        if any(review.get("Role", name).value == "number" and (
+            review.get("Repeated aggregate", name).value == "yes" or review.get("Measurement key", name).value
+        ) for name in calc.inputs):
+            continue
+        complete = review.data[list(calc.inputs)].notna().all(axis=1).groupby(groups).all()
+        values: dict[str, float | None] = {entity: value for entity, value in calc.values.items()
+                                          if value is not None and isfinite(value) and complete.get(entity, False)}
+        if values:
+            calculations[label] = replace(calc, values=values)
+    for name in quantitative_fields(review):
+        if review.get("Measurement key", name).value != key:
+            continue
+        groups_of_values = pd.to_numeric(review.data[name], errors="coerce").groupby(groups)
+        if groups_of_values.nunique().gt(1).any():
+            continue
+        values = {entity: float(value) for entity, value in groups_of_values.first().dropna().items() if isfinite(value)}
+        if values:
+            label = f"Value of {name}"
+            calculations[label] = Calculation("supplied", label, review.get("Unit", name).value or "Source units",
+                                              (name,), values, population="Reviewed entity measurements")
+    return calculations
+
+
+def entity_relationship(review: Review, key: str, x: Calculation, y: Calculation) -> Relationship:
+    points = [PairedPoint(entity, value, other) for entity, value in x.values.items()
+              if value is not None and (other := y.values.get(entity)) is not None]
+    return Relationship(points, int(review.data[key].nunique()), key,
+                        "" if points else "No entities have complete inputs for both calculations.")
 
 
 def group_points(review: Review, view: Relationship, grouping: str) -> tuple[dict[str, list[PairedPoint]], str]:
@@ -129,8 +172,11 @@ def linear_fit(points: list[PairedPoint]) -> LinearFit:
 
 
 def smooth_reason(points: list[PairedPoint]) -> str:
-    if len(points) < 8 or len({point.x for point in points}) < 5:
+    locations = {point.x for point in points}
+    if len(points) < 8 or len(locations) < 5:
         return "The smooth needs at least eight pairs and five distinct horizontal values."
+    if not isfinite(max(locations) - min(locations)):
+        return "The smooth needs a finite horizontal range."
     return ""
 
 
@@ -153,6 +199,8 @@ def local_smooth(points: list[PairedPoint], span: float) -> list[tuple[float, fl
         dx = x_grid - location
         distances = np.abs(dx)
         radius = np.partition(distances, neighbours - 1)[neighbours - 1] * 1.01
+        if radius == 0:
+            return []
         weights = (1 - np.minimum(distances / radius, 1)**3)**3 * counts
         mean_dx = float(np.average(dx, weights=weights))
         center = float(np.average(mean_y, weights=weights))

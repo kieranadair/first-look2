@@ -298,8 +298,12 @@ uses an observation with both values present. The caption gives the
 paired count and the observation grain. For measurements recorded per
 entity, set **Measurement key** to the same reviewed identifier column
 for both fields. Consistent values collapse to one point per entity.
+The **Point grain** control also offers supported entity calculations,
+such as total sales and distinct order count by customer. Each plotted
+entity has complete inputs for both calculations.
 
 Use **Group panels by** to compare category patterns on common axes.
+Long group lists are displayed eight panels at a time.
 The scatterplot uses smaller, more transparent marks for dense or
 overlapping points. **Inspect original paired values** shows the full
 paired data, including values displayed on transformed axes.

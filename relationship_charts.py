@@ -7,8 +7,8 @@ from streamlit_echarts import st_echarts
 from bars import control
 from metadata_review import Review
 from relationships import (
-    PairedPoint, group_points, linear_fit, local_smooth, quantitative_fields, relationship,
-    smooth_reason, transform, transformation_options,
+    PairedPoint, Relationship, entity_calculations, entity_relationship, group_points, linear_fit, local_smooth,
+    quantitative_fields, relationship, relationship_keys, smooth_reason, transform, transformation_options,
 )
 
 
@@ -32,7 +32,7 @@ def render_scatter(points: list[PairedPoint], x_axis: dict, y_axis: dict, key: s
                "dimensions": [x_axis["name"], y_axis["name"], "Observation"],
                "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]}}]
     if highlighted:
-        series.append({**series[0], "name": "Omitted from second fit",
+        series.append({**series[0], "name": "Selected for omission",
                        "data": [[p.x, p.y, str(p.identity)] for p in points if p.identity in highlighted],
                        "symbol": "diamond", "symbolSize": 10, "z": 5,
                        "itemStyle": {"color": "#9F5936", "opacity": 1}})
@@ -51,27 +51,42 @@ def fit_line(name: str, values: list[tuple[float, float]], color: str) -> dict:
 
 @st.fragment
 def show_relationships(review: Review) -> None:
-    fields = quantitative_fields(review)
+    sources = quantitative_fields(review)
+    grains = {f"By {key}": key for key in relationship_keys(review)}
+    grain = control("relationships", "point-grain", st.selectbox, "Point grain", "Source measurements",
+                    options=["Source measurements", *grains]) if grains else "Source measurements"
+    entity = grains.get(grain)
+    calculations = entity_calculations(review, entity) if entity else {}
+    fields = list(calculations) if entity else sources
     if len(fields) < 2:
-        st.info("Quantitative relationships need at least two reviewed measurements.")
+        st.info("Quantitative relationships need at least two supported measurements or calculations at this grain.")
         return
-    default_x, default_y = next(((a, b) for a, b in combinations(fields, 2) if relationship(review, a, b).points),
+
+    def pair(a: str, b: str) -> Relationship:
+        return entity_relationship(review, entity, calculations[a], calculations[b]) if entity else relationship(review, a, b)
+
+    default_x, default_y = next(((a, b) for a, b in combinations(fields, 2) if pair(a, b).points),
                                 (fields[0], fields[1]))
     col_x, col_y = st.columns(2)
     with col_x:
-        x = control("relationships", "x", st.selectbox, "Horizontal measure", default_x, options=fields)
+        x = control(grain, "x", st.selectbox, "Horizontal measure", default_x, options=fields)
     with col_y:
         y_fields = [name for name in fields if name != x]
-        y = control(x, "y", st.selectbox, "Vertical measure", default_y if x == default_x else y_fields[0],
+        y = control((grain, x), "y", st.selectbox, "Vertical measure", default_y if x == default_x else y_fields[0],
                     options=y_fields)
-    view = relationship(review, x, y)
+    view = pair(x, y)
     if view.reason:
         st.info(view.reason)
         return
-    scope = (x, y, view.key)
+    scope = (x, y, view.key, grain)
     identity = view.key or "Data row"
-    grain = view.key or review.get("Row meaning").value or "Source row"
-    st.caption(f"{len(view.points):,} of {view.population:,} observations have both values · {grain}")
+    point_label = view.key or review.get("Row meaning").value or "Source row"
+    st.caption(f"{len(view.points):,} of {view.population:,} observations have both values · {point_label}")
+    if entity:
+        st.caption("Entity calculations use complete inputs for each paired value.")
+        shared_inputs = sorted(set(calculations[x].inputs) & set(calculations[y].inputs))
+        if shared_inputs:
+            st.caption(f"Both calculations use {', '.join(shared_inputs)}.")
     x_opts, x_reasons = transformation_options([point.x for point in view.points])
     y_opts, y_reasons = transformation_options([point.y for point in view.points])
     x_mode = control(scope, "x-transform", st.selectbox, "Horizontal scale", "Original", options=x_opts)
@@ -81,15 +96,23 @@ def show_relationships(review: Review) -> None:
             st.caption(f"{name} · {' '.join(reasons)}")
     fitted_scope = (*scope, x_mode, y_mode)
     points = transform(view.points, x_mode, y_mode)
-    x_label = axis_label(review, x, x_mode)
-    y_label = axis_label(review, y, y_mode)
+    x_label = axis_label(x, calculations[x].unit if entity else review.get("Unit", x).value, x_mode)
+    y_label = axis_label(y, calculations[y].unit if entity else review.get("Unit", y).value, y_mode)
     fits, omitted = relationship_fits(points, fitted_scope, identity)
     xs = [p.x for p in points] + [x_value for fit in fits for x_value, _ in fit["data"]]
     ys = [p.y for p in points] + [y_value for fit in fits for _, y_value in fit["data"]]
     render_scatter(points, axis(xs, x_label), axis(ys, y_label), f"relationship-{fitted_scope!r}",
                    fits=fits, highlighted=omitted)
-    if control(scope, "paired-rows", st.checkbox, "Inspect original paired values", False):
-        st.dataframe([{identity: p.identity, x: p.x, y: p.y} for p in view.points], hide_index=True)
+    if entity:
+        if control(scope, "paired-rows", st.checkbox, "Inspect paired calculations", False):
+            st.dataframe([{identity: p.identity, x: p.x, y: p.y} for p in view.points], hide_index=True)
+    elif control(scope, "paired-rows", st.checkbox, "Inspect original paired values", False):
+        observations = review.data[[x, y]]
+        if view.key:
+            observations = observations.groupby(review.data[view.key], sort=False).first()
+        else:
+            observations = observations.set_axis(observations.index + 1)
+        st.dataframe(observations.loc[[p.identity for p in view.points]].rename_axis(identity), hide_index=False)
 
     groups = review.groupings()
     if not groups:
@@ -108,16 +131,22 @@ def show_relationships(review: Review) -> None:
         return
     st.caption("Group panels use common scales and the paired observations shown above.")
     common_x, common_y = axis([p.x for p in points], x_label), axis([p.y for p in points], y_label)
+    page_size = 8
+    panel_items = list(panels.items())
+    if len(panel_items) > page_size:
+        page = control((*scope, grouping), "group-page", st.selectbox, "Group panels shown", 0,
+                       options=list(range(0, len(panel_items), page_size)),
+                       format_func=lambda start: f"{start + 1}–{min(start + page_size, len(panel_items))} of {len(panel_items)}")
+        panel_items = panel_items[page:page + page_size]
     columns = st.columns(2)
-    for index, (label, group) in enumerate(panels.items()):
+    for index, (label, group) in enumerate(panel_items):
         with columns[index % 2]:
             st.text(f"{label or 'Missing group'} · {len(group):,} paired observations")
             render_scatter(transform(group, x_mode, y_mode), common_x, common_y,
                            f"relationship-group-{(*fitted_scope, grouping, label)!r}", compact=True)
 
 
-def axis_label(review: Review, name: str, mode: str) -> str:
-    unit = review.get("Unit", name).value
+def axis_label(name: str, unit: str | None, mode: str) -> str:
     label = f"{name} ({unit})" if unit else name
     return label if mode == "Original" else f"{mode} of {label}"
 
@@ -128,6 +157,7 @@ def relationship_fits(points: list[PairedPoint], scope: tuple, identity: str) ->
     linear = linear_fit(points)
     if linear.reason:
         st.caption(linear.reason)
+        st.caption("Influence comparison requires a supported baseline fit.")
     else:
         show_linear = control(scope, "linear", st.checkbox, "Show linear fit", False)
         if linear.influence and control(scope, "influence", st.checkbox, "Compare influence", False):
