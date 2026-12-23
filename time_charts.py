@@ -5,7 +5,7 @@ from bars import control
 from metadata_review import Review
 from temporal import moving_average, moving_window_limit, variability_references
 from temporal_charts import show_period_distributions
-from time_series import TimeSeries, chart_date, item_fields, time_measures, time_series
+from time_series import TimeSeries, chart_date, item_fields, item_labels, time_measures, time_series
 
 
 @st.fragment
@@ -20,9 +20,7 @@ def show_time(review: Review) -> None:
                        format_func=lambda name: "Whole table" if name is None else f"By {name}")
     item = None
     if grouping:
-        labels = set(review.data[grouping].dropna())
-        options = [label for label in review.order(grouping) if label in labels]
-        options.extend(sorted(labels.difference(options)))
+        options = item_labels(review, grouping)
         if not options:
             st.info("The item field has no observed identities.")
             return

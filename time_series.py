@@ -48,6 +48,12 @@ def item_fields(review: Review) -> list[str]:
                 and review.get("Entity", name).value)]
 
 
+def item_labels(review: Review, grouping: str) -> list[str]:
+    labels = set(review.data[grouping].dropna())
+    ordered = [label for label in review.order(grouping) if label in labels]
+    return [*ordered, *sorted(labels.difference(ordered))]
+
+
 def time_measures(review: Review, date: str) -> list[str]:
     return [name for name in review.data if name != date and review.get("Role", name).value == "number"
             and review.get("Repeated aggregate", name).value != "yes"]

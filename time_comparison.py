@@ -24,6 +24,7 @@ class TimeComparison:
     grain: str | None = None
     shared_scale: bool = False
     baselines: list[str] = attribute(default_factory=list)
+    processes: dict[str, str | None] = attribute(default_factory=dict)
 
     def indexed(self, baseline: str) -> dict[str, TimeSeries]:
         if baseline not in self.baselines:
@@ -46,11 +47,10 @@ class TimeComparison:
     def shifts(self, reference: str, moved: str) -> list[int]:
         if reference == moved or self.grain is None:
             return []
+        if not self.processes.get(reference) or self.processes.get(reference) != self.processes.get(moved):
+            return []
         first, second = self.series[reference], self.series[moved]
         if any(view.grain != self.grain or view.mode != "line" for view in (first, second)):
-            return []
-        if any(point.date != point.period for view in (first, second) for point in view.points
-               if point.value is not None):
             return []
         left = {index for index, point in enumerate(first.points) if point.value is not None}
         right = {index for index, point in enumerate(second.points) if point.value is not None}
@@ -62,10 +62,11 @@ class TimeComparison:
         if offset not in self.shifts(reference, moved):
             return {}
         first, second = self.series[reference], self.series[moved]
-        shifted = [replace(point, date=first.points[index + offset].date,
-                           period=first.points[index + offset].period, source_date=point.date)
+        aligned = [replace(point, date=point.period or point.date, source_date=point.date) for point in first.points]
+        shifted = [replace(point, date=aligned[index + offset].date,
+                           period=aligned[index + offset].period, source_date=point.date)
                    for index, point in enumerate(second.points) if 0 <= index + offset < len(first.points)]
-        return {reference: first, moved: replace(second, points=shifted)}
+        return {reference: replace(first, points=aligned), moved: replace(second, points=shifted)}
 
 
 def index_supported(review: Review, spec: SeriesSpec) -> bool:
@@ -105,6 +106,13 @@ def compare_time(review: Review, date: str, specs: dict[str, SeriesSpec], *,
     grain = grain if grain in grains else grains[0] if grains else None
     views = load(grain) if grain and any(view.grain != grain for view in regular) else native
     comparison = TimeComparison(views, grains, grain)
+    for name, spec in specs.items():
+        scope: tuple[str, ...] = (date, grouping) if grouping else (date,)
+        if spec.field is not None and spec.operation != "distinct":
+            scope += (spec.field,)
+        fact = review.facts.get(("Process", scope))
+        process = fact.value if fact else None
+        comparison.processes[name] = "activity" if process in ("event", "flow") else process
     if len(views) < 2 or any(view.mode == "none" for view in views.values()):
         return comparison
     common = set.intersection(*(usable_dates(view) for view in views.values()))
@@ -115,9 +123,15 @@ def compare_time(review: Review, date: str, specs: dict[str, SeriesSpec], *,
              for spec in specs.values()}
     kinds = {review.get("Quantity kind", spec.field).value if spec.field and spec.operation != "distinct" else None
              for spec in specs.values()}
-    comparison.shared_scale = same_measure or (len(units) == 1 and None not in units
-                                               and len(kinds) == 1 and None not in kinds
-                                               and len({spec.operation for spec in specs.values()}) == 1)
+    price_bases = [basis for spec in specs.values() if spec.field is not None
+                   and (basis := review.facts.get(("Price basis", (spec.field,)))) is not None]
+    compatible_prices = not price_bases or (
+        len(price_bases) == len(specs) and all(basis.value == "nominal" for basis in price_bases)
+    )
+    comparison.shared_scale = len(set(comparison.processes.values())) == 1 and (
+        same_measure or (len(units) == 1 and None not in units and len(kinds) == 1 and None not in kinds
+                         and compatible_prices and len({spec.operation for spec in specs.values()}) == 1)
+    )
     if grain and all(view.grain == grain for view in views.values()) and all(
         index_supported(review, spec) for spec in specs.values()
     ):
@@ -134,6 +148,7 @@ class InflationAdjustment:
     index_field: str = ""
     prices: dict[str, float] = attribute(default_factory=dict)
     baselines: list[str] = attribute(default_factory=list)
+    reason: str = ""
 
     def adjusted(self, baseline: str) -> TimeSeries:
         if baseline not in self.baselines:
@@ -153,18 +168,26 @@ class InflationAdjustment:
         return replace(self.nominal, points=points)
 
 
-def inflation_adjustment(review: Review, date: str, spec: SeriesSpec, view: TimeSeries) -> InflationAdjustment:
+def inflation_adjustment(review: Review, date: str, spec: SeriesSpec, view: TimeSeries, *,
+                         grouping: str | None = None) -> InflationAdjustment:
     result = InflationAdjustment(view)
-    if spec.field is None or spec.operation == "distinct" or not view.grain or view.mode != "line":
-        return result
-    if view.grain != review.get("Expected cadence", date).value:
+    if spec.field is None or spec.operation == "distinct":
         return result
     basis = review.facts.get(("Price basis", (spec.field,)))
+    if basis is None:
+        return result
+    if basis.value != "nominal":
+        result.reason = ("This series already uses constant prices." if basis.value == "constant"
+                         else "Confirm a nominal price basis in metadata review.")
+        return result
+    if not view.grain or view.mode != "line" or view.grain != review.get("Expected cadence", date).value:
+        result.reason = "Constant-price adjustment requires a supported series at its native cadence."
+        return result
     index = review.facts.get(("Price index", (date, spec.field)))
     source = review.facts.get(("Price index source and geography", (date, spec.field)))
-    if not basis or basis.value != "nominal" or not index or not index.value or not source or not source.value:
-        return result
-    if any(fact.origin != "Analyst" for fact in (basis, index, source)):
+    if (not index or not index.value or not source or not source.value
+            or any(fact.origin != "Analyst" for fact in (basis, index, source))):
+        result.reason = "Confirm the price basis, applicable index column, source and geography in metadata review."
         return result
     try:
         dates = calendar_clock(date_values(review, date))
@@ -172,6 +195,8 @@ def inflation_adjustment(review: Review, date: str, spec: SeriesSpec, view: Time
         return result
     periods = dates.dt.to_period(FREQUENCIES[view.grain])
     prices = pd.to_numeric(review.data[index.value], errors="coerce")
+    if grouping is not None and spec.item is not None:
+        prices = prices[review.data[grouping].eq(spec.item).fillna(False)]
     for period, values in prices.groupby(periods):
         observed = values.dropna().unique()
         if len(observed) == 1 and isfinite(observed[0]) and observed[0] > 0:
@@ -180,4 +205,6 @@ def inflation_adjustment(review: Review, date: str, spec: SeriesSpec, view: Time
                  if point.value is not None and (point.period or point.date) in result.prices]
     if len(baselines) >= 2:
         result.source, result.index_field, result.baselines = source.value, index.value, baselines
+    else:
+        result.reason = "At least two plotted periods need positive and unambiguous price index values."
     return result

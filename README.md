@@ -231,12 +231,13 @@ available for compatible units and quantities.
   expressed relative to its own value on that date.
 - **Share of period whole** uses the full eligible whole in each period.
   The selected items determine which lines are visible.
-- **Lead or lag** shifts a series by up to 12 calendar periods when at
-  least three usable pairs remain. Hover to see the original date.
+- **Lead or lag** aligns period starts and shifts one series by up to
+  12 calendar periods when at least three usable pairs remain. Hover
+  to see the original date.
 - **Constant prices** uses a reviewed nominal monetary measure, an
   applicable price-index column, its source and geography, and a named
-  price reference period. Set these in metadata review. Rates use the
-  source index at the selected native cadence. Missing or conflicting
+  price reference period. Set these in metadata review. The adjustment
+  uses the source index at the selected native cadence. Missing or conflicting
   prices leave a gap in the adjusted line. The nominal line stays
   available.
 

@@ -1,3 +1,5 @@
+import pytest
+
 from metadata_review import analyse
 from time_comparison import SeriesSpec, compare_time
 
@@ -53,6 +55,38 @@ def test_calendar_shift_preserves_source_periods_and_unshifted_values():
     assert view.series["Volume"].points[0].value is None
 
 
+def test_snapshot_shifts_match_periods_and_require_compatible_processes():
+    source = DATA
+    for month in range(1, 7):
+        token = f"2024-{month:02d}".encode()
+        source = source.replace(token, token + b"-15")
+    review = analyse("snapshots.csv", source)
+    for name, scope, value in [
+        ("Date role", ("Month",), "observation"),
+        ("Expected cadence", ("Month",), "month"),
+        ("Process", ("Month",), "snapshot"),
+    ]:
+        review.correct(name, scope, value)
+    specs = {"Price": SeriesSpec("Price"), "Volume": SeriesSpec("Volume")}
+    view = compare_time(review, "Month", specs)
+    first = view.shifted("Price", "Volume", -1)["Volume"].points[0]
+    assert first.date[:10] == "2024-01-01"
+    assert first.source_date == "2024-02-15T00:00:00"
+    review.correct("Process", ("Month", "Volume"), "flow")
+    mixed = compare_time(review, "Month", specs)
+    assert not mixed.shifts("Price", "Volume")
+    assert all(series.mode == "line" for series in mixed.series.values())
+
+
+def test_nominal_and_constant_price_series_keep_independent_absolute_scales():
+    review = reviewed_series()
+    review.correct("Unit", ("Volume",), "USD")
+    review.correct("Price basis", ("Price",), "nominal")
+    review.correct("Price basis", ("Volume",), "constant")
+    view = compare_time(review, "Month", {"Price": SeriesSpec("Price"), "Volume": SeriesSpec("Volume")})
+    assert not view.shared_scale
+
+
 def test_adjustment_uses_reviewed_price_basis_and_leaves_missing_index_periods_blank():
     from time_comparison import inflation_adjustment
 
@@ -70,6 +104,36 @@ def test_adjustment_uses_reviewed_price_basis_and_leaves_missing_index_periods_b
     assert adjusted.points[3].value is None and adjusted.points[3].status == "Price index unavailable"
     assert adjusted.points[4].value == 60
     assert price.points[3].value == 90
+
+
+def test_adjustment_uses_the_selected_items_price_index():
+    from time_comparison import inflation_adjustment
+
+    data = b"""Month,Area,Price,CPI
+2024-01,A,50,100
+2024-02,A,60,
+2024-03,A,70,140
+2024-01,B,150,200
+2024-02,B,160,210
+2024-03,B,170,230
+"""
+    review = analyse("regional-prices.csv", data)
+    for name, scope, value in [
+        ("Date role", ("Month",), "period"),
+        ("Expected cadence", ("Month",), "month"),
+        ("Process", ("Month",), "snapshot"),
+        ("Quantity kind", ("Price",), "amount"),
+        ("Unit", ("Price",), "USD"),
+        ("Price basis", ("Price",), "nominal"),
+        ("Price index", ("Month", "Price"), "CPI"),
+        ("Price index source and geography", ("Month", "Price"), "Regional CPI by Area"),
+    ]:
+        review.correct(name, scope, value)
+    spec = SeriesSpec("Price", "A")
+    series = compare_time(review, "Month", {"A": spec}, grouping="Area").series["A"]
+    adjustment = inflation_adjustment(review, "Month", spec, series, grouping="Area")
+    assert [period[:7] for period in adjustment.baselines] == ["2024-01", "2024-03"]
+    assert [point.value for point in adjustment.adjusted(adjustment.baselines[0]).points] == [50, None, 50]
 
 
 def test_comparison_controls_keep_actuals_available_and_only_offer_supported_transforms(monkeypatch):
@@ -150,7 +214,11 @@ def test_time_shares_keep_one_period_whole_when_some_items_are_hidden(monkeypatc
     next(w for w in app.selectbox if w.label == "Comparison measure").select("Row count").run()
     next(w for w in app.selectbox if w.label == "Additional comparison").select("Share of period whole").run()
     assert [series["name"] for series in charts["shares"]["series"]] == ["A", "B"]
-    assert [row[1] for row in charts["shares"]["series"][0]["data"]] == [1 / 3 * 100, 50]
+    assert [row[1] for row in charts["shares"]["series"][0]["data"]] == pytest.approx([100 / 3, 50])
     next(w for w in app.checkbox if w.label == "Inspect period wholes").set_value(True).run()
     assert app.main.dataframe[-1].value["Whole"].tolist() == [3, 2]
+    next(w for w in app.multiselect if w.label == "Items to compare").set_value(["A"]).run()
+    assert next(w for w in app.selectbox if w.label == "Additional comparison").value == "Share of period whole"
+    assert app.main.dataframe[-1].value["Whole"].tolist() == [3, 2]
+    assert [series["name"] for series in charts["shares"]["series"]] == ["A"]
     assert not app.exception

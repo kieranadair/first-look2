@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import streamlit as st
 from streamlit_echarts import st_echarts
 
@@ -6,7 +8,7 @@ from category_changes import CategoryChanges, category_changes, share_eligible
 from comparisons import entity_fields, operation_scope
 from metadata_review import Review
 from time_comparison import SeriesSpec, TimeComparison, compare_time, inflation_adjustment
-from time_series import TimeSeries, chart_date, time_measures
+from time_series import TimeSeries, chart_date, item_fields, item_labels, time_measures
 
 
 PALETTE = ("#206F67", "#A75029", "#495DA6", "#81558E", "#9B791C", "#566F3E")
@@ -17,7 +19,7 @@ def plot_series(views: dict[str, TimeSeries], key: str, *, shared: bool = False,
     if not visible:
         return
     domain = [chart_date(point.date) for view in visible.values() for point in view.points]
-    first, last = min(domain), max(domain)
+    first, last = min(domain, key=datetime.fromisoformat), max(domain, key=datetime.fromisoformat)
     panels = 1 if shared else len(visible)
     height = 270 if panels == 1 else 162
     grids, titles, axes, scales, series = [], [], [], [], []
@@ -73,7 +75,7 @@ def show_time_comparison(review: Review) -> None:
         return
     st.subheader("Compare time series")
     date = control("time-comparison", "date", st.selectbox, "Comparison date field", dates[0], options=dates)
-    groups = review.groupings()
+    groups = [field for field in item_fields(review) if review.data[field].nunique() >= 2]
     compare_items = bool(groups) and control(date, "compare", st.radio, "Compare", "Measures",
                                              options=["Measures", "Items"], horizontal=True) == "Items"
     grouping = control((date, compare_items), "group", st.selectbox, "Comparison grouping",
@@ -109,13 +111,15 @@ def show_time_comparison(review: Review) -> None:
     elif len(specs) > 1:
         st.caption("Panels share a time scale. Each value scale is independent.")
     plot_series(comparison.series, f"compare-time-{scope!r}", shared=shared)
-    show_additional_comparisons(review, date, grouping, compare_items, specs, comparison, scope)
+    extra_scope: tuple = scope
+    if compare_items:
+        spec = next(iter(specs.values()))
+        extra_scope = (date, grouping, spec.field, spec.operation, comparison.grain)
+    show_additional_comparisons(review, date, grouping, compare_items, specs, comparison, extra_scope)
 
 
 def choose_items(review: Review, date: str, group: str, *, multiple: bool):
-    labels = set(review.data[group].dropna())
-    options = [label for label in review.order(group) if label in labels]
-    options.extend(sorted(labels.difference(options)))
+    options = item_labels(review, group)
     if multiple:
         return control((date, group), "comparison-items", st.multiselect, "Items to compare", options[:2], options=options)
     return control((date, group), "comparison-item", st.selectbox, "Comparison item", options[0], options=options)
@@ -128,25 +132,24 @@ def show_additional_comparisons(review: Review, date: str, grouping: str | None,
         options.append("Index to 100")
     elif len(specs) > 1:
         st.caption("Indexing needs comparable quantities and a shared date with positive baseline values.")
-    pairs = {name: [other for other in specs if comparison.shifts(name, other)] for name in specs}
-    pairs = {name: partners for name, partners in pairs.items() if partners}
-    if pairs:
+    has_shift = any(comparison.shifts(name, other) for name in specs for other in specs if name != other)
+    if has_shift:
         options.append("Lead or lag")
-    adjustments = {name: adjustment for name, spec in specs.items() if (
-        adjustment := inflation_adjustment(review, date, spec, comparison.series[name])
-    ).baselines}
+    price_checks = {name: inflation_adjustment(review, date, spec, comparison.series[name], grouping=grouping)
+                    for name, spec in specs.items()}
+    adjustments = {name: result for name, result in price_checks.items() if result.baselines}
     if adjustments:
         options.append("Constant prices")
-    shares = None
-    if compare_items and grouping and comparison.grain and len(specs) >= 2:
+    else:
+        reason = next((result.reason for result in price_checks.values() if result.reason), "")
+        if reason:
+            st.caption(f"Constant prices · {reason}")
+    share_spec = None
+    if compare_items and grouping and comparison.grain:
         spec = next(iter(specs.values()))
         if share_eligible(review, date, grouping, spec.field, spec.operation):
-            shares = category_changes(review, date, grouping, spec.field, comparison.grain, operation=spec.operation)
-            if any(point.value is not None for name in specs if name in shares.items
-                   for point in shares.points(name, shares.periods, shares=True)):
-                options.append("Share of period whole")
-            elif shares.share_reasons:
-                st.caption(f"Period shares are unavailable. {next(iter(shares.share_reasons.values()))}")
+            share_spec = spec
+            options.append("Share of period whole")
     if len(options) == 1:
         return
     mode = control(scope, "extra", st.selectbox, "Additional comparison", options[0], options=options)
@@ -156,14 +159,17 @@ def show_additional_comparisons(review: Review, date: str, grouping: str | None,
         st.caption(f"Each series equals 100 on {display_date(date)}. Values are levels relative to that date.")
         plot_series(comparison.indexed(date), f"indexed-{scope!r}", shared=True, index=True)
     elif mode == "Lead or lag":
-        reference = control(scope, "reference", st.selectbox, "Reference series", next(iter(pairs)), options=list(pairs))
-        moved = control((*scope, reference), "moved", st.selectbox, "Series to shift", pairs[reference][0],
-                        options=pairs[reference])
-        offsets = comparison.shifts(reference, moved)
+        references = [name for name in specs if any(comparison.shifts(name, other) for other in specs if name != other)]
+        reference = control(scope, "reference", st.selectbox, "Reference series", references[0], options=references)
+        partners = {other: offsets for other in specs if other != reference
+                    and (offsets := comparison.shifts(reference, other))}
+        moved = control((*scope, reference), "moved", st.selectbox, "Series to shift", next(iter(partners)),
+                        options=list(partners))
+        offsets = partners[moved]
         shift = control((*scope, reference, moved), "shift", st.selectbox, "Calendar shift",
                         min(offsets, key=abs), options=offsets, format_func=lambda n: shift_label(n, comparison.grain))
         st.caption(f"{moved} moves {shift_label(shift, comparison.grain)} on the comparison axis. "
-                   "Hover for the source date. Offsets have at least three paired periods.")
+                   "This view aligns period starts. Hover for source dates. Offsets have at least three paired periods.")
         plot_series(comparison.shifted(reference, moved, shift), f"shifted-{(scope, reference, moved)!r}")
     elif mode == "Constant prices":
         name = control(scope, "inflation-series", st.selectbox, "Monetary series", next(iter(adjustments)),
@@ -175,7 +181,9 @@ def show_additional_comparisons(review: Review, date: str, grouping: str | None,
                    f"Index: {adjustment.index_field} · {adjustment.source}. Missing index periods leave gaps.")
         plot_series({"Nominal": adjustment.nominal, "Constant prices": adjustment.adjusted(reference)},
                     f"real-{(scope, name)!r}", shared=True)
-    elif mode == "Share of period whole" and shares:
+    elif mode == "Share of period whole" and grouping and share_spec:
+        shares = category_changes(review, date, grouping, share_spec.field, comparison.grain,
+                                  operation=share_spec.operation)
         show_period_shares(shares, list(specs), scope)
 
 
@@ -187,7 +195,11 @@ def show_period_shares(shares: CategoryChanges, items: list[str], scope: tuple) 
             usable = sum(point.value is not None for point in points)
             views[item] = TimeSeries("line" if usable >= 2 else "dots" if usable else "none", "",
                                      points, unit="% of period whole")
-    st.caption("% of the full eligible whole in each period. Showing fewer items leaves each whole intact.")
+    if not any(view.mode != "none" for view in views.values()):
+        reason = shares.reason or next(iter(shares.share_reasons.values()), "The selected items have no usable shares.")
+        st.info(reason)
+    st.caption("% of all recorded eligible contributions in each period, including confirmed zero activity. "
+               "Showing fewer items leaves the whole intact.")
     plot_series(views, f"shares-{scope!r}", shared=True)
     if control(scope, "whole-data", st.checkbox, "Inspect period wholes", False):
         st.dataframe([{"Period": period, "Whole": shares.wholes.get(period),
