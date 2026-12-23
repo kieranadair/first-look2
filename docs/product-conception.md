@@ -10,9 +10,9 @@ The detailed [investigation framework and chart catalogue](investigation-framewo
 
 Start with one prepared table of manageable width and the relevant investigation in Few’s sequence. The analyst gains time by seeing useful comparisons already drawn. Generate every eligible combination. Organise them for scanning and use ordinary website conventions for navigation.
 
-Before asking a question, check the agreed behaviour below and the relevant decision on the [map](https://github.com/kieranadair/first-look2/issues/1). Apply routine defaults independently. Reopen a decision only when new evidence changes its consequences. Ask in chat when a remaining choice materially changes scope, analytical meaning or architecture. Explain the consequence and recommend a course.
+Before asking a product question, check the behaviour below and the relevant decision on the [map](https://github.com/kieranadair/first-look2/issues/1). If they settle the question, apply the decision and continue. For a routine implementation choice, use the simplest default that fulfils the agreed behaviour. Reopen a decision only when new evidence materially changes its consequences. If a choice remains about scope, analytical meaning, or architecture, explain the consequence and recommend a course.
 
-For example, missing periods change what a slope means. Capture zero versus unknown once in metadata and apply it across views. An expanded chart staying open while scrolling is ordinary behaviour and needs no interview.
+Missing periods change what a slope means. Capture zero versus unknown once in metadata and apply that distinction to both the time series and the slope. Preserve expanded charts and scroll position during an ordinary site visit. Use earlier prototypes as design evidence.
 
 | Stage | Enough to move on |
 | --- | --- |

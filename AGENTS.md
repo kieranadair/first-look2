@@ -1,9 +1,9 @@
 ## Working on First Look
 
 - On resume, read [the checkpoint](docs/CHECKPOINT.md) for the current stage, settled decisions and handoff guidance. Use `main`.
-- Before asking a product question, check [scope and decision guidance](docs/product-conception.md#working-decisions). Apply established conventions independently.
+- Before proposing a product change or asking a product question, apply the [working decisions](docs/product-conception.md#working-decisions).
 - For chart or metadata work, start with the relevant [Few investigation](docs/investigation-framework.md), [dataset properties](docs/dataset-capabilities.md) and [build criteria](docs/chart-build-policy.md).
-- For implementation and tests, use the [coding guide](docs/coding-guide.md). For milestone handoffs, follow the [checkpoint procedure](docs/CHECKPOINT.md#milestone-handoff).
+- For implementation, tests, and per-ticket review, use the [coding guide](docs/coding-guide.md). For milestone handoffs, follow the [checkpoint procedure](docs/CHECKPOINT.md#milestone-handoff).
 
 ## Agent skills
 
