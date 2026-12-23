@@ -203,3 +203,17 @@ Hourly period lines use a UTC or unzoned recorded clock. Other zoned
 hourly readings stay as dots. A date field that mixes month labels with
 exact dates, or date-only values with timestamps, needs consistent source
 precision before it can be used here.
+
+### Compare category changes over time
+
+Under **Variation within categories**, choose **Compare changes over
+time**, then select a reviewed date, item field and measure. The selected
+start and end periods are shared by every item. An item with only one
+usable endpoint keeps its dot. A missing interior period breaks the
+trajectory without breaking a supported endpoint comparison.
+
+For **Share of period whole**, each period uses all of its dated
+contributors. Filtering visible items leaves those wholes intact.
+An unsupported share can interrupt a trajectory even when both endpoint
+shares are available. Switch to **Actual values** to see the underlying
+series and use **Inspect coverage and period wholes** for the reasons.

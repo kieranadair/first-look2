@@ -67,7 +67,8 @@ def date_values(review: Review, date: str) -> pd.Series:
 
 
 def time_series(review: Review, date: str, grouping: str | None = None, item: str | None = None,
-                field: str | None = None, grain: str | None = None) -> TimeSeries:
+                field: str | None = None, grain: str | None = None, *,
+                source_dates: pd.Series | None = None, keep_period_coverage: bool = False) -> TimeSeries:
     if review.get("Role", date).value != "time":
         return TimeSeries("none", "Select a reviewed time field.")
     if grouping is not None and (grouping not in item_fields(review) or not item):
@@ -82,13 +83,15 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
     if (review.get("Calendar", date).value or "").casefold() != "gregorian":
         return TimeSeries("none", "Establish a Gregorian calendar for this date field.")
     try:
-        dates = date_values(review, date)
+        dates = date_values(review, date) if source_dates is None else source_dates
     except (ValueError, TypeError, KeyError, AttributeError):
         return TimeSeries("none", "The time zone or recorded date format is unsupported.")
 
     mask = review.data[grouping].eq(item).fillna(False) if grouping else pd.Series(True, index=dates.index)
-    values = pd.to_numeric(review.data[field], errors="coerce") if field else pd.Series(1.0, index=dates.index)
-    rows = pd.DataFrame({"date": dates[mask], "value": values[mask]}).dropna(subset=["date"])
+    selected_dates = dates[mask]
+    values = (pd.to_numeric(review.data.loc[mask, field], errors="coerce") if field
+              else pd.Series(1.0, index=selected_dates.index))
+    rows = pd.DataFrame({"date": selected_dates, "value": values}).dropna(subset=["date"])
     rows = rows.sort_values("date", kind="stable")
     excluded = int(mask.sum()) - len(rows)
     unit = (review.get("Unit", field).value or "Source units") if field else "Rows"
@@ -143,14 +146,14 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
                    - first_date.to_period(FREQUENCIES[candidate]).ordinal < 10_000)
     if not grains:
         return dots("The observed span is too large for the supported period grains. Showing recorded times.")
-    grain = grain if grain in grains else grains[0]
+    grain = grain if grain is not None and grain in grains else grains[0]
     freq = FREQUENCIES[grain]
     periods = calendar_dates.dt.to_period(freq)
     table_periods = set(periods.dropna())
     start, end = periods.min(), periods.max()
     buckets = rows.groupby(periods)
     observed = buckets.size()
-    if len(observed) > 0 and observed.max() > 1 and field:
+    if not keep_period_coverage and len(observed) > 0 and observed.max() > 1 and field:
         if not additive:
             return dots("Multiple observations share a period. No aggregation is supported at this grain.")
         if not can_coarsen and buckets["date"].nunique().max() > 1:
@@ -170,6 +173,11 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
             bucket = buckets.get_group(period)
             if field and not all(pd.notna(value) and isfinite(value) for value in bucket["value"]):
                 points.append(TimePoint(label, None, "Explicit null"))
+                continue
+            if field and len(bucket) > 1 and (not additive or (
+                not can_coarsen and bucket["date"].nunique() > 1
+            )):
+                points.append(TimePoint(label, None, "Unsupported aggregation"))
                 continue
         if grain != cadence:
             first, last = period.asfreq(base, "start"), period.asfreq(base, "end")

@@ -6,6 +6,7 @@ from zipfile import BadZipFile
 import streamlit as st
 
 from bars import control, show_comparison
+from category_change_charts import show_category_changes
 from contribution_charts import show_contributions
 from comparisons import compare, entity_fields
 from distribution_charts import show_measures
@@ -83,12 +84,17 @@ def review_panel(review: Review) -> None:
 def show_categories(review: Review) -> None:
     entities = entity_fields(review)
     modes = ["Comparisons", "Contributions and concentration"]
+    if any(review.get("Role", field).value == "time" for field in review.data):
+        modes.append("Compare changes over time")
     if entities:
         modes.append("Entity rankings")
     mode = control("categories", "mode", st.radio, "Explore", "Comparisons",
                    options=modes, horizontal=True)
     if mode == "Contributions and concentration":
         show_contributions(review)
+        return
+    if mode == "Compare changes over time":
+        show_category_changes(review)
         return
     if mode == "Entity rankings":
         field = control("categories", "entity", st.selectbox, "Identify items by", None, options=entities)
