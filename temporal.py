@@ -8,7 +8,7 @@ import pandas as pd
 from distributions import Distribution, distribution
 from metadata_review import Review
 from time_series import (
-    FREQUENCIES, TimeSeries, cadence_problem, calendar_clock, calendar_problem, date_values, period_grains,
+    COARSER, FREQUENCIES, PRECISION, TimeSeries, calendar_clock, calendar_problem, date_values, period_grains,
 )
 
 
@@ -40,6 +40,7 @@ class PeriodDistributions:
     grains: tuple[str, ...] = ()
     grain: str | None = None
     reason: str = ""
+    partial: set[str] = attribute(default_factory=set)
 
 
 def period_distributions(review: Review, date: str, field: str, *,
@@ -56,9 +57,11 @@ def period_distributions(review: Review, date: str, field: str, *,
         return PeriodDistributions(reason="The time zone or recorded date format is unsupported.")
     if dates.nunique() < 2:
         return PeriodDistributions(reason="Comparing period distributions needs more than one observed date.")
-    problem = cadence_problem(review, date, dates)
-    if problem:
-        return PeriodDistributions(reason=problem)
+    if not review.get("Date role", date).value:
+        return PeriodDistributions(reason="Confirm whether the date identifies an observation, event or reporting period.")
+    precision = review.get("Precision", date).value
+    if precision not in PRECISION:
+        return PeriodDistributions(reason="Establish the recorded date precision.")
     source = distribution(review, field)
     if source is None:
         return PeriodDistributions(reason="Select a reviewed row-level measurement.")
@@ -66,17 +69,22 @@ def period_distributions(review: Review, date: str, field: str, *,
         return PeriodDistributions(reason="Select a reviewed item field.")
     clock = calendar_clock(dates)
     labels = review.data[grouping].fillna("").tolist() if grouping else ["Whole table"] * len(dates)
-    observations = [obs for obs in source.observations if labels[obs.row - 1]
-                    and (item is None or labels[obs.row - 1] == item) and pd.notna(clock.iat[obs.row - 1])]
-    if not observations:
+    observations = [(obs.row - 1, obs) for obs in source.observations]
+    selected = [(position, obs) for position, obs in observations
+                if labels[position] and (item is None or labels[position] == item) and pd.notna(clock.iat[position])]
+    if not selected:
         return PeriodDistributions(reason="No valid dated values for this selection.")
     cadence = review.get("Expected cadence", date).value
-    assert cadence is not None
-    positions = [obs.row - 1 for obs in observations]
+    positions = [position for position, _ in selected]
     observed_dates = clock.iloc[positions]
     observed_groups = [labels[position] for position in positions]
+    candidates = tuple(FREQUENCIES)[PRECISION[precision]:]
+    if cadence in FREQUENCIES:
+        candidates = candidates[candidates.index(cadence):] if cadence in candidates else candidates
+    if dates.dt.tz is not None and str(dates.dt.tz) not in ("UTC", "Etc/UTC"):
+        candidates = tuple(candidate for candidate in candidates if candidate != "hour")
     supported = []
-    for candidate in period_grains(clock, cadence, True):
+    for candidate in period_grains(clock, candidates):
         by_period = observed_dates.dt.to_period(FREQUENCIES[candidate])
         if by_period.nunique() >= 2 and observed_dates.groupby([by_period, observed_groups]).size().max() >= 2:
             supported.append(candidate)
@@ -87,15 +95,22 @@ def period_distributions(review: Review, date: str, field: str, *,
     grain = grain or grains[0]
     buckets = clock.dt.to_period(FREQUENCIES[grain])
     periods = [str(period) for period in pd.period_range(buckets.min(), buckets.max(), freq=FREQUENCIES[grain])]
+    partial = set()
+    if cadence in COARSER and grain in COARSER[cadence]:
+        base = FREQUENCIES[cadence]
+        first, last = buckets.min(), buckets.max()
+        if first.asfreq(base, "start") < clock.min().to_period(base):
+            partial.add(str(first))
+        if last.asfreq(base, "end") > clock.max().to_period(base):
+            partial.add(str(last))
     groups: dict[str, dict[str, Distribution]] = {}
-    for obs in observations:
-        index = obs.row - 1
-        period = str(buckets.iat[index])
-        group = groups.setdefault(labels[index], {})
+    for position, obs in selected:
+        period = str(buckets.iat[position])
+        group = groups.setdefault(labels[position], {})
         if period not in group:
             group[period] = Distribution(source.field, source.unit, source.grain, [])
         group[period].observations.append(obs)
     order = review.order(grouping) if grouping else ()
     names = [label for label in order if label in groups]
     names.extend(sorted(groups.keys() - set(names)))
-    return PeriodDistributions(periods, {name: groups[name] for name in names}, grains, grain)
+    return PeriodDistributions(periods, {name: groups[name] for name in names}, grains, grain, partial=partial)

@@ -162,11 +162,10 @@ if show_review:
 if section == SECTIONS[0]:
     show_categories(review)
 elif section == SECTIONS[1]:
+    show_measures(review)
     if (any(review.get("Role", field).value == "time" for field in review.data)
             and control("measure-variation", "periods", st.toggle, "Compare distributions across periods", False)):
         show_grouped_period_distributions(review)
-    else:
-        show_measures(review)
 elif section == SECTIONS[2]:
     show_geography(review)
 elif section == SECTIONS[3]:

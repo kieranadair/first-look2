@@ -215,8 +215,9 @@ distributions across periods** to align group panels on the same
 periods and value scale. Boxes use inclusive quartiles and observed
 whiskers within 1.5 IQR. Periods with fewer than four measurements
 show their available points. The median line breaks where a period
-has fewer than four valid values. **Inspect period samples** shows the
-observation counts.
+has fewer than four valid values or covers a partial reporting period.
+**Inspect period samples** shows the observation counts. For longer
+comparisons, **Periods shown** changes the date range across all panels.
 
 ### Compare category changes over time
 

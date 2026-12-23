@@ -99,9 +99,8 @@ def calendar_clock(dates: pd.Series) -> pd.Series:
     return dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
 
 
-def period_grains(clock: pd.Series, cadence: str, can_coarsen: bool) -> tuple[str, ...]:
+def period_grains(clock: pd.Series, candidates: tuple[str, ...]) -> tuple[str, ...]:
     first, last = clock.min(), clock.max()
-    candidates = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
     return tuple(grain for grain in candidates
                  if last.to_period(FREQUENCIES[grain]).ordinal - first.to_period(FREQUENCIES[grain]).ordinal < 10_000)
 
@@ -187,7 +186,8 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
         additive = review.get("Add across rows", *operation_scope(review, field, grouping)).value == "yes"
         can_coarsen = additive and review.get("Add across time", field).value == "yes"
     calendar_dates = calendar_clock(dates)
-    grains = period_grains(calendar_dates, cadence, can_coarsen)
+    candidates = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
+    grains = period_grains(calendar_dates, candidates)
     if not grains:
         return dots("The observed span is too large for the supported period grains. Showing recorded times.")
     grain = grain if grain is not None and grain in grains else grains[0]
