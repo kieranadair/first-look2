@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -79,6 +79,37 @@ def test_weekday_progression_keeps_gaps_and_recomputes_the_mean_for_confirmed_ze
     assert [point.value for point in groups_b["Day of week"][0].points] == [None, 8, 10]
 
 
+def test_hospital_hourly_heatmap_is_reachable_in_the_app(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    import time_pattern_charts
+
+    charts = {}
+
+    def capture(options, key, **kwargs):
+        charts[key.split("-", 1)[0]] = options
+
+    monkeypatch.setattr(time_pattern_charts, "st_echarts", capture)
+    app.sidebar.file_uploader[0].set_value((HOSPITAL.name, HOSPITAL.read_bytes(), "text/csv")).run()
+    app.sidebar.radio[0].set_value("Variation through time").run()
+    next(w for w in app.selectbox if w.label == "Measure").select("Row count").run()
+    app.sidebar.toggle[0].set_value(True).run()
+    next(w for w in app.selectbox if w.label == "Review").select("Time").run()
+    for name, value in [("Date role", "event"), ("Expected cadence", "hour"), ("Process", "event")]:
+        app.selectbox(key="property").select(f"date · {name}").run()
+        next(w for w in app.selectbox if w.label == name).select(value)
+        app.button[0].click().run()
+    next(w for w in app.main.toggle if w.label == "Explore cycles and dense periods").set_value(True).run()
+    assert next(w for w in app.selectbox if w.label == "Pattern period").value == "hour"
+    next(w for w in app.radio if w.label == "Time pattern").set_value("Calendar heatmap").run()
+    observed, gaps, outside = [row["data"] for row in charts["heatmap"]["series"]]
+    assert ["2019-04-01", "01:00", 2, "Observed"] in observed
+    assert ["2019-04-01", "03:00", 0, "Absent from table"] in gaps
+    assert ["2019-04-01", "00:00", 0, "Outside observed span"] in outside
+    assert not app.exception
+
+
 def test_time_pattern_controls_show_seasonality_calendar_cells_and_folded_bands(monkeypatch):
     from streamlit.testing.v1 import AppTest
 
@@ -111,20 +142,37 @@ def test_time_pattern_controls_show_seasonality_calendar_cells_and_folded_bands(
     assert charts["average"]["series"][0]["data"][0] == ["Sunday", 15, 5]
     progression = charts["cycle"]["series"][1]
     assert not progression["connectNulls"]
+    assert [row[1] for row in charts["cycle"]["series"][0]["data"][:3]] == [15, 15, None]
     assert any(row[1] is None and row[2].startswith("2024-02-10") for row in progression["data"])
 
     next(w for w in app.radio if w.label == "Time pattern").set_value("Calendar heatmap").run()
     assert charts["heatmap"]["xAxis"]["data"] == ["2024-01", "2024-02"]
     observed, gaps, outside = [series["data"] for series in charts["heatmap"]["series"]]
-    assert [0, 19, 0, "Observed"] in observed
-    assert [1, 9, 0, "Absent from table"] in gaps
-    assert [1, 30, 0, "No such calendar day"] in outside
+    assert ["2024-01", "20", 0, "Observed"] in observed
+    assert ["2024-02", "10", 0, "Absent from table"] in gaps
+    assert ["2024-02", "31", 0, "No such calendar day"] in outside
 
     next(w for w in app.radio if w.label == "Time pattern").set_value("Horizon chart").run()
     bands = charts["horizon"]["series"]
     assert len(bands) == 6
-    assert all(series["data"][21][1] is None and not series["connectNulls"] for series in bands)
+    assert all(series["data"][21][1] is None and series["type"] == "bar" for series in bands)
     assert bands[0]["data"][-1][1] == pytest.approx(charts["horizon"]["yAxis"][0]["max"])
     assert bands[-1]["data"][0][1] > 0
-    assert bands[0]["areaStyle"]["color"] != bands[3]["areaStyle"]["color"]
+    assert bands[0]["itemStyle"]["color"] != bands[3]["itemStyle"]["color"]
     assert not app.exception
+
+
+def test_mostly_unobserved_or_unresolved_spans_do_not_offer_dense_views():
+    from time_patterns import horizon_profile
+    from time_series import TimePoint, TimeSeries
+
+    points = []
+    first = datetime(2024, 1, 1)
+    for hour in range(480):
+        timestamp = (first + timedelta(hours=hour)).isoformat()
+        observed = hour < 12 or hour >= 468
+        points.append(TimePoint(timestamp, hour % 5 if observed else None,
+                                "Observed" if observed else "Absent", timestamp))
+    series = TimeSeries("line", "", points, grain="hour")
+    assert not calendar_heatmap(series).columns
+    assert horizon_profile(series) is None

@@ -13,6 +13,7 @@ PATTERN_PERIOD_LIMIT = 50_000
 HEATMAP_MIN_OBSERVATIONS = 14
 HORIZON_MIN_OBSERVATIONS = 24
 HORIZON_BANDS = 3
+DENSE_COVERAGE_DIVISOR = 4
 
 CYCLE_POSITIONS: dict[str, dict[str, tuple[tuple[str, ...], Callable[[datetime], int]]]] = {
     "hour": {"Hour of day": (tuple(f"{hour:02d}:00" for hour in range(24)), lambda stamp: stamp.hour)},
@@ -31,6 +32,12 @@ def pattern_series(review: Review, date: str, grouping: str | None = None, item:
                    field: str | None = None, grain: str | None = None) -> TimeSeries:
     return time_series(review, date, grouping, item, field, grain, keep_period_coverage=True,
                        period_limit=PATTERN_PERIOD_LIMIT)
+
+
+def has_dense_coverage(view: TimeSeries, minimum: int) -> bool:
+    observed = sum(point.status == "Observed" for point in view.points)
+    usable = sum(point.value is not None for point in view.points)
+    return observed >= minimum and usable * DENSE_COVERAGE_DIVISOR >= len(view.points)
 
 
 @dataclass
@@ -52,7 +59,7 @@ class CalendarHeatmap:
 
 
 def calendar_heatmap(view: TimeSeries) -> CalendarHeatmap:
-    if view.grain not in ("hour", "day"):
+    if view.grain not in ("hour", "day") or not has_dense_coverage(view, HEATMAP_MIN_OBSERVATIONS):
         return CalendarHeatmap()
     hourly = view.grain == "hour"
     cells = {}
@@ -61,8 +68,7 @@ def calendar_heatmap(view: TimeSeries) -> CalendarHeatmap:
         column, row = ((stamp.date().isoformat(), stamp.hour) if hourly else (stamp.strftime("%Y-%m"), stamp.day))
         cells[column, row] = point
     observed = [(column, row) for (column, row), point in cells.items() if point.status == "Observed"]
-    if (len(observed) < HEATMAP_MIN_OBSERVATIONS or len({column for column, _ in observed}) < 2
-            or len({row for _, row in observed}) < 2):
+    if len({column for column, _ in observed}) < 2 or len({row for _, row in observed}) < 2:
         return CalendarHeatmap()
     return CalendarHeatmap(view.grain, list(dict.fromkeys(column for column, _ in cells)),
                            tuple(range(24) if hourly else range(1, 32)), cells)
@@ -111,7 +117,7 @@ class Horizon:
 def horizon_profile(view: TimeSeries) -> Horizon | None:
     if not view.grain or view.mode != "line":
         return None
-    if sum(point.status == "Observed" for point in view.points) < HORIZON_MIN_OBSERVATIONS:
+    if not has_dense_coverage(view, HORIZON_MIN_OBSERVATIONS):
         return None
     values = [point.value for point in view.points if point.value is not None]
     baseline = mean(values)

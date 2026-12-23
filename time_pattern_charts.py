@@ -6,7 +6,6 @@ from metadata_review import Review
 from time_patterns import (
     CalendarHeatmap, CyclePosition, Horizon, calendar_heatmap, horizon_profile, pattern_series, recurring_cycles,
 )
-from time_series import chart_date
 
 
 HORIZON_COLORS = {
@@ -28,16 +27,15 @@ def render_heatmap(heatmap: CalendarHeatmap, unit: str, scope: tuple) -> None:
     columns = pages[page]
     labels = [f"{row:02d}:00" if hourly else str(row) for row in heatmap.rows]
     observed, gaps, outside = [], [], []
-    for index, column in enumerate(columns):
+    for column in columns:
         for y, row in enumerate(heatmap.rows):
             point = heatmap.cell(column, row)
-            cell = [index, y, point.value, point.status]
             if point.value is not None:
-                observed.append(cell)
+                observed.append([column, labels[y], point.value, point.status])
             elif point.status in ("No such calendar day", "Outside observed span"):
-                outside.append([index, y, 0, point.status])
+                outside.append([column, labels[y], 0, point.status])
             else:
-                gaps.append([index, y, 0, point.status])
+                gaps.append([column, labels[y], 0, point.status])
     values = [point.value for point in heatmap.points.values() if point.value is not None]
     low, high = min(values), max(values)
     st.caption(f"{unit} per {heatmap.grain}. Blue-green encodes values, including zero. "
@@ -46,15 +44,15 @@ def render_heatmap(heatmap: CalendarHeatmap, unit: str, scope: tuple) -> None:
         st.caption("Hours use the recorded clock for unzoned timestamps and UTC for zoned timestamps.")
     series = [
         {"name": unit, "type": "heatmap", "data": observed,
-         "dimensions": ["Period", "Position", unit, "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [2, 3]}},
+         "dimensions": ["Period", "Position", unit, "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2, 3]}},
         {"name": "Coverage gap", "type": "heatmap", "data": gaps,
          "itemStyle": {"color": "#D2D5D7"},
          "dimensions": ["Period", "Position", "Placeholder", "Coverage"],
-         "encode": {"x": 0, "y": 1, "tooltip": [3]}},
+         "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 3]}},
         {"name": "Outside domain", "type": "heatmap", "data": outside,
          "itemStyle": {"color": "#FFFFFF", "borderColor": "#E6E8E9", "borderWidth": 1},
          "dimensions": ["Period", "Position", "Placeholder", "Coverage"],
-         "encode": {"x": 0, "y": 1, "tooltip": [3]}},
+         "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 3]}},
     ]
     st_echarts({
         "animation": False, "grid": {"left": 62, "right": 20, "top": 14, "bottom": 88},
@@ -97,10 +95,10 @@ def render_cycle(groups: list[CyclePosition], unit: str, scope: tuple) -> None:
         for point in group.points:
             position = len(points)
             points.append([position, point.value, point.date, point.status])
-            references.append([position, group.average])
         sections.append([{"name": group.label, "xAxis": first - 0.5}, {"xAxis": len(points) - 0.5}])
+        references.extend([[first - 0.4, group.average], [len(points) - 0.6, group.average],
+                           [len(points) - 0.5, None]])
         points.append([len(points), None, "", ""])
-        references.append([len(references), None])
     st_echarts({
         "animation": False, "grid": {"left": 62, "right": 24, "top": 34, "bottom": 40},
         "xAxis": {"type": "value", "min": -0.5, "max": len(points) - 1,
@@ -126,12 +124,13 @@ def render_horizon(profiles: dict[str, Horizon], scope: tuple, *, comparable: bo
     pages = page_options(dates, 240)
     page = control(scope, "horizon-range", st.selectbox, "Horizon range", next(iter(pages)),
                    options=list(pages)) if len(pages) > 1 else next(iter(pages))
-    visible = set(pages[page])
-    axis_min, axis_max = chart_date(pages[page][0]), chart_date(pages[page][-1])
+    periods = pages[page]
+    labels = [period.replace("T", " ")[:16 if first.view.grain == "hour" else 10] for period in periods]
+    visible = set(periods)
     full_width = max(profile.width for profile in profiles.values())
     grids, x_axes, y_axes, titles, series = [], [], [], [], []
     st.caption("Teal is above the series mean. Terracotta is below it. Three bands show increasing departures. "
-               "Missing periods leave gaps. Hover for the original value.")
+               "Each period occupies one column, and missing periods leave gaps. Hover for the original value.")
     if len(profiles) > 1:
         st.caption("Band widths are shared across rows." if comparable else "Each row has its own band width.")
     for row, (name, profile) in enumerate(profiles.items()):
@@ -141,20 +140,20 @@ def render_horizon(profiles: dict[str, Horizon], scope: tuple, *, comparable: bo
         titles.append({"text": name, "subtext": f"Mean {profile.baseline:.4g} · bands of {profile.width:.4g} {profile.view.unit}",
                        "left": 32, "top": top, "itemGap": 1, "textStyle": {"fontSize": 13}})
         grids.append({"left": 32, "right": 30, "top": top + 36, "height": 63})
-        x_axes.append({"type": "time", "gridIndex": row, "min": axis_min, "max": axis_max,
+        x_axes.append({"type": "category", "gridIndex": row, "data": labels,
                        "axisLabel": {"show": row == len(profiles) - 1, "hideOverlap": True}})
         y_axes.append({"type": "value", "gridIndex": row, "min": 0, "max": profile.width, "show": False})
         points = [point for point in profile.view.points if (point.period or point.date) in visible]
         for sign, colors in HORIZON_COLORS.items():
             for band, color in enumerate(colors):
                 series.append({
-                    "name": name, "type": "line", "xAxisIndex": row, "yAxisIndex": row,
-                    "connectNulls": False, "showSymbol": False, "z": band + 2,
-                    "lineStyle": {"opacity": 0}, "areaStyle": {"origin": "start", "color": color, "opacity": 1},
+                    "name": name, "type": "bar", "xAxisIndex": row, "yAxisIndex": row, "z": band + 2,
+                    "barGap": "-100%", "barCategoryGap": "0%", "itemStyle": {"color": color},
                     "tooltip": {"show": sign == 1 and band == 0},
                     "dimensions": ["Period", "Band height", "Value", "Deviation", "Source date", "Coverage"],
                     "encode": {"x": 0, "y": 1, "tooltip": [0, 2, 3, 4, 5]},
-                    "data": [[chart_date(point.period or point.date), profile.band(point, sign, band),
+                    "data": [[(point.period or point.date).replace("T", " ")[:16 if profile.view.grain == "hour" else 10],
+                              profile.band(point, sign, band),
                               point.value, point.value - profile.baseline if point.value is not None else None,
                               point.date, point.status] for point in points],
                 })
@@ -191,6 +190,9 @@ def show_time_patterns(review: Review, date: str, grouping: str | None, item: st
     choice = control(scope, "pattern-view", st.radio, "Time pattern", choices[0], options=choices, horizontal=True)
     if choice == "Recurring cycle":
         cycle = control(scope, "cycle-group", st.selectbox, "Recurring position", next(iter(cycles)), options=list(cycles))
+        exposure = review.get("Exposure", date).value
+        st.caption(f"Exposure · {exposure}" if exposure else
+                   "Exposure duration is unconfirmed. The first and last periods may be partial.")
         render_cycle(cycles[cycle], view.unit, (*scope, cycle))
     elif choice == "Calendar heatmap":
         render_heatmap(heatmap, view.unit, scope)

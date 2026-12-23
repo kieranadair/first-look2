@@ -27,8 +27,11 @@ def show_time(review: Review) -> None:
             return
         item = control((date, grouping), "time-item", st.selectbox, "Item", options[0], options=options)
     measures = time_measures(review, date)
-    measure = control((date, grouping), "time-measure", st.selectbox, "Measure", measures[0] if measures else None,
-                      options=[*measures, None], format_func=lambda name: "Row count" if name is None else f"Value of {name}")
+    choices: dict[str, str | None] = {f"Value of {field}": field for field in measures}
+    choices["Row count"] = None
+    selected = control((date, grouping), "time-measure", st.selectbox, "Measure", next(iter(choices)),
+                       options=list(choices))
+    measure = choices[selected]
     view = time_series(review, date, grouping, item, measure)
     if len(view.grains) > 1:
         grain = control((date, grouping, measure), "time-grain", st.selectbox, "Period", view.grains[0],

@@ -236,13 +236,16 @@ metadata support them.
   range.
 - **Horizon chart** folds departures from the series mean into three
   equal-width bands. Teal shows values above the mean, and terracotta
-  shows values below it. The full series sets the band widths. Dense
+  shows values below it. Each column is one period, and the full
+  series sets the band widths. Dense
   aligned series can also use horizon charts under **Compare multiple
   time series**.
 
 Hourly heatmaps use the recorded clock for unzoned timestamps and UTC
 for zoned timestamps. Recorded dates without times support daily
 views. The first and last observed periods may have partial exposure.
+Dense views need usable values in at least a quarter of the period span,
+with at least 14 observed values for a heatmap or 24 for a horizon chart.
 
 ### Compare multiple time series
 
