@@ -14,8 +14,7 @@ from geography_charts import show_geography
 from crossing_charts import show_crossings
 from relationship_charts import show_relationships
 from profile_charts import show_profiles, show_table_lens
-from profiles import profiles
-from relationships import relationship_keys
+from profiles import lens_available
 from temporal_charts import show_grouped_period_distributions
 from time_comparison_charts import show_time_comparison
 from time_charts import show_time
@@ -181,7 +180,7 @@ elif section == SECTIONS[3]:
         show_time_comparison(review)
 elif section == SECTIONS[4]:
     show_relationships(review)
-    if (profiles(review).lens_supported or any(not review.data[key].is_unique for key in relationship_keys(review))):
+    if lens_available(review):
         if control("relationships", "table-lens", st.toggle, "Show table lens", False):
             show_table_lens(review)
 elif section == SECTIONS[5]:

@@ -19,6 +19,38 @@ def test_bike_snapshot_supports_mixed_profiles_without_a_table_lens():
     assert len(view.complete(["current_range_meters", "vehicle_type_id"])) == 925
 
 
+def test_bike_upload_exposes_mixed_profiles_but_no_lens(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    import profile_charts
+
+    charts = {}
+    monkeypatch.setattr(profile_charts, "st_echarts", lambda options, key, **_: charts.update({key: options}))
+    app.sidebar.radio[0].set_value("Multiple perspectives and variables").run()
+    app.sidebar.file_uploader[0].set_value((BIKES.name, BIKES.read_bytes(), "text/csv")).run()
+    next(w for w in app.selectbox if w.label == "Profile grain").select("By bike_id").run()
+    chart = next(reversed(charts.values()))
+    assert {axis["type"] for axis in chart["parallelAxis"]} == {"value", "category"}
+    assert [axis["name"] for axis in chart["parallelAxis"] if axis["type"] == "value"] == ["current_range_meters"]
+    assert len(chart["series"][0]["data"]) == 925
+    app.sidebar.radio[0].set_value("Quantitative relationships").run()
+    assert not any(w.label == "Show table lens" for w in app.toggle)
+    assert not app.exception
+
+
+def test_price_index_remains_a_measure_and_unique_entity_lenses_are_reachable():
+    from profiles import lens_available, lens_grains, profiles
+
+    review = analyse("prices.csv", b"Product ID,Price Index,Quantity\nA,1,10\nB,2,20\nC,3,40\n")
+    assert profiles(review).lens_supported
+    for name in ("Price Index", "Quantity"):
+        review.correct("Measurement key", (name,), "Product ID")
+        review.correct("Repeated aggregate", (name,), "yes")
+    assert not profiles(review).lens_supported
+    assert lens_available(review) and lens_grains(review) == ["Product ID"]
+
+
 def test_entity_profiles_keep_only_scalar_categories_and_supported_calculations():
     from profiles import profiles
 
@@ -97,4 +129,12 @@ def test_parallel_brush_filter_and_clear_are_separate_local_controls(monkeypatch
     assert len(cleared["series"][0]["data"]) == 2
     next(w for w in app.selectbox if w.label == "Filter profiles").select("All profiles").run()
     assert len(next(iter(charts.values()))["series"][0]["data"]) == 4
+    next(w for w in app.selectbox if w.label == "Color profiles by").select("By Area").run()
+    groups = next(iter(charts.values()))["series"]
+    assert [group["name"] for group in groups] == ["East", "West"]
+    assert groups[0]["lineStyle"]["color"] != groups[1]["lineStyle"]["color"]
+    next(w for w in app.selectbox if w.label == "Filter profiles").select("By Price").run()
+    next(w for w in app.select_slider if w.label == "Keep values in range").set_value((3.0, 5.0)).run()
+    groups = next(iter(charts.values()))["series"]
+    assert [row["name"] for group in groups for row in group["data"]] == ["2", "3"]
     assert not app.exception

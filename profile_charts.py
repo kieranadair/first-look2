@@ -1,10 +1,13 @@
+from math import ceil
+
 import pandas as pd
 import streamlit as st
 from streamlit_echarts import st_echarts
 
 from bars import control, safe_label
+from investigation import group_labels
 from metadata_review import Review
-from profiles import Profiles, brush_update, brushed_count, filtered_profiles, profiles
+from profiles import Profiles, brush_update, brushed_count, filtered_profiles, lens_grains, profiles
 from relationships import relationship_keys
 
 
@@ -19,14 +22,19 @@ function (event) {
 
 RESTORE_BRUSH = """
 function () {
+    let updated = false;
     chart.getModel().eachComponent("parallelAxis", function (model) {
         const intervals = model.option.profileIntervals || [];
         if (JSON.stringify(model.activeIntervals || []) !== JSON.stringify(intervals)) {
             chart.dispatchAction({type: "axisAreaSelect", parallelAxisId: model.id, intervals}, {silent: true});
+            updated = true;
         }
     });
+    if (updated) chart.resize();
 }
 """
+
+PROFILE_COLORS = ("#206F67", "#AE5836", "#4C6BA2", "#806094", "#887116", "#AD4C68", "#586B38", "#546575")
 
 
 def choose_grain(review: Review, section: str) -> str | None:
@@ -58,11 +66,14 @@ def numeric_bounds(view: Profiles, name: str, *, zero: bool = False) -> tuple[fl
 
 @st.fragment
 def show_table_lens(review: Review) -> None:
-    key = choose_grain(review, "lens")
-    view = profiles(review, key)
-    if not view.lens_supported:
+    grains = {"Source rows" if key is None else f"By {key}": key for key in lens_grains(review)}
+    if not grains:
         st.info("A table lens needs at least two profiles and two quantitative attributes at the same grain.")
         return
+    grain = control("lens", "profile-grain", st.selectbox, "Profile grain", next(iter(grains)),
+                    options=list(grains)) if len(grains) > 1 else next(iter(grains))
+    key = grains[grain]
+    view = profiles(review, key)
     scope = ("table-lens", key)
     selected = control(scope, "lens-columns", st.multiselect, "Quantitative columns", view.numeric[:3],
                        options=view.numeric)
@@ -76,10 +87,12 @@ def show_table_lens(review: Review) -> None:
         descending = control(scope, "lens-descending", st.toggle, "Largest first", True)
         frame = frame.sort_values(sort[3:], ascending=not descending, kind="stable")
     if len(selected) > 5:
-        first = control(scope, "lens-column-page", st.selectbox, "Columns shown", 0,
-                        options=list(range(0, len(selected), 5)),
-                        format_func=lambda start: f"{start + 1}–{min(start + 5, len(selected))} of {len(selected)}")
-        selected = selected[first:first + 5]
+        total = len(selected)
+        pages = ceil(total / 5)
+        ranges = [(page * total // pages, (page + 1) * total // pages) for page in range(pages)]
+        first, last = control(scope, "lens-column-page", st.selectbox, "Columns shown", ranges[0], options=ranges,
+                              format_func=lambda span: f"{span[0] + 1}–{span[1]} of {total}")
+        selected = selected[first:last]
     dense = control(scope, "lens-dense", st.toggle, "Compact rows", False)
     size = 40 if dense else 20
     if len(frame) > size:
@@ -132,13 +145,13 @@ def filter_frame(view: Profiles, frame: pd.DataFrame, scope: tuple) -> pd.DataFr
         chosen = control((*scope, name), "filter-levels", st.multiselect, "Keep levels", list(levels),
                          options=list(levels))
     else:
-        values = view.data[name].dropna()
-        low, high = float(values.min()), float(values.max())
+        values = sorted(float(value) for value in view.data[name].dropna().unique())
+        low, high = values[0], values[-1]
         if low == high:
             chosen = (low, high)
         else:
-            chosen = control((*scope, name, low, high), "filter-range", st.slider, "Keep values in range",
-                             (low, high), min_value=low, max_value=high)
+            chosen = control((*scope, name, hash(tuple(values))), "filter-range", st.select_slider, "Keep values in range",
+                             (low, high), options=values)
     return filtered_profiles(view, frame, name, chosen)
 
 
@@ -166,32 +179,46 @@ def show_profiles(review: Review) -> None:
         st.info("Fewer than two profiles have values on every selected axis.")
         return
     frame = filter_frame(view, complete, scope)
+    groups = {f"By {name}": name for name in categories if
+              view.data[name].nunique(dropna=False) in range(2, len(PROFILE_COLORS) + 1)}
+    color = control(scope, "profile-color", st.selectbox, "Color profiles by", "Single color",
+                    options=["Single color", *groups]) if groups else "Single color"
     st.caption(f"{view.grain} · {len(frame):,} shown of {len(complete):,} complete profiles "
                f"from {len(view.data):,} available. Filtering preserves the full axis ranges.")
     st.caption("Drag along an axis to highlight profiles while keeping peers visible. "
                "Choose All profiles to clear the local filter.")
     state = st.session_state.chart_choices
-    brush_key = ("profile-brush", key, tuple(fields))
-    reset_key = ("profile-reset", key, tuple(fields))
+    brush_key = ("profile-brush", key)
+    reset_key = ("profile-reset", key)
+    signatures = {
+        name: (view.attributes[name], numeric_bounds(view, name) if view.attributes[name].levels is None else None)
+        for name in fields
+    }
     if st.button("Clear brush", key=f"profile-clear-{st.session_state.analysis[0]}-{scope!r}"):
         state.pop(brush_key, None)
         state[reset_key] = state.get(reset_key, 0) + 1
-    brushes = state.get(brush_key, {})
+    saved = state.setdefault(brush_key, {})
+    for name, signature in signatures.items():
+        if name in saved and saved[name][0] != signature:
+            saved.pop(name)
+    brushes = {axis: saved[name][1] for axis, name in enumerate(fields) if name in saved}
     if frame.empty:
         st.info("No complete profiles match the local filter.")
         return
-    chart_key = (st.session_state.analysis[0], *scope, tuple(fields), state.get(reset_key, 0))
-    event = render_parallel(view, frame, fields, brushes, chart_key)
+    chart_key = (st.session_state.analysis[0], *scope,
+                 tuple((name, hash(signatures[name])) for name in fields), state.get(reset_key, 0))
+    event = render_parallel(view, frame, fields, brushes, chart_key, color=groups.get(color))
     if (update := brush_update(event, len(fields))) is not None:
         dimension, intervals = update
         brushes = {**brushes, dimension: intervals}
-        state[brush_key] = brushes
+        name = fields[dimension]
+        saved[name] = (signatures[name], intervals)
     if any(brushes.values()):
         st.caption(f"{brushed_count(view, frame, fields, brushes):,} of {len(frame):,} visible profiles highlighted.")
 
 
 def render_parallel(view: Profiles, frame: pd.DataFrame, fields: list[str], brushes: dict[int, list[list[float]]],
-                    key: tuple) -> object:
+                    key: tuple, *, color: str | None = None) -> object:
     axes = []
     for index, field in enumerate(fields):
         levels = view.attributes[field].levels
@@ -204,16 +231,31 @@ def render_parallel(view: Profiles, frame: pd.DataFrame, fields: list[str], brus
         else:
             axis.update({"type": "category", "data": [safe_label(level) for level in levels]})
         axes.append(axis)
-    values = [
-        {"name": safe_label(str(identity)),
-         "value": [safe_label(value) if isinstance(value, str) else float(value) for value in row]}
-        for identity, *row in frame.itertuples(name=None)
-    ]
+    if color is None:
+        collections = [("Profiles", PROFILE_COLORS[0], frame)]
+    else:
+        order = list(view.attributes[color].levels or ())
+        if view.data[color].isna().any():
+            order.append("")
+        values = view.data.loc[frame.index, color].fillna("")
+        collections = [(label, ink, frame[values.eq(group)])
+                       for group, label, ink in zip(order, group_labels(order), PROFILE_COLORS) if values.eq(group).any()]
+    series = []
+    for name, ink, collection in collections:
+        values = [
+            {"name": safe_label(str(identity)),
+             "value": [safe_label(value) if isinstance(value, str) else float(value) for value in row]}
+            for identity, *row in collection.itertuples(name=None)
+        ]
+        series.append({"name": safe_label(name), "type": "parallel", "data": values,
+                       "activeOpacity": 0.93, "inactiveOpacity": 0.045,
+                       "itemStyle": {"color": ink},
+                       "lineStyle": {"color": ink, "width": 1.4, "opacity": 0.22 if len(frame) > 200 else 0.54}})
     result = st_echarts({
         "animation": False, "parallel": {"top": 56, "bottom": 45, "left": 72, "right": 83},
         "parallelAxis": axes, "tooltip": {"renderMode": "richText"},
-        "series": [{"type": "parallel", "data": values, "activeOpacity": 0.93, "inactiveOpacity": 0.045,
-                    "lineStyle": {"color": "#206F67", "width": 1.4, "opacity": 0.22 if len(values) > 200 else 0.54}}],
+        "legend": {"show": color is not None, "type": "scroll", "selectedMode": False},
+        "series": series,
     }, key=f"profile-parallel-{key!r}", height="460px", replace_merge=["series"],
         events={"axisareaselected": BRUSH_EVENT, "finished": RESTORE_BRUSH})
     return getattr(result, "chart_event", None)

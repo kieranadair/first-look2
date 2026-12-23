@@ -348,8 +348,10 @@ categorical axes. Entity categories need one observed value per entity.
 Coordinate fields and generated row indexes do not count as measurements.
 Lines use profiles with usable values on every selected axis. Categorical
 axes use reviewed order when available and otherwise use label order.
+Use **Color profiles by** to distinguish groups with a short list of levels.
 
 Drag along an axis to brush a range. Highlighted lines stand out while
 peers stay visible. **Filter profiles** removes lines from this view while
-keeping the original axis ranges. Use **Clear brush** for the highlights
+keeping the original axis ranges. Numeric filter bounds follow observed
+values. Use **Clear brush** for the highlights
 and **All profiles** for the filter.

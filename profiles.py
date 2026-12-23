@@ -44,7 +44,8 @@ class Profiles:
 def positional_number(review: Review, name: str) -> bool:
     if review.geographic_role(name) in LATITUDE | LONGITUDE:
         return True
-    if not re.search(r"(?:^|[\W_])(?:index|row[ _-]?number)$", name, re.I):
+    if (review.get("Role", name).origin == "Analyst" or review.get("Quantity kind", name).value
+            or not re.fullmatch(r"(?:data(?:\.[^.]+)+\.index|index|row[ _-]?(?:index|number))", name, re.I)):
         return False
     values = pd.to_numeric(review.data[name], errors="coerce")
     return values.notna().all() and values.tolist() in (list(range(len(values))), list(range(1, len(values) + 1)))
@@ -94,6 +95,19 @@ def profiles(review: Review, key: str | None = None) -> Profiles:
             view.data[label] = values
             view.attributes[label] = ProfileAttribute(levels=tuple(order))
     return view
+
+
+def lens_grains(review: Review) -> list[str | None]:
+    source = profiles(review).lens_supported
+    keys = relationship_keys(review)
+    return ([None] if source else []) + [
+        key for key in keys if (source and review.data[key].is_unique) or profiles(review, key).lens_supported
+    ]
+
+
+def lens_available(review: Review) -> bool:
+    return profiles(review).lens_supported or any(profiles(review, key).lens_supported
+                                                   for key in relationship_keys(review))
 
 
 def filtered_profiles(view: Profiles, frame: pd.DataFrame, name: str, chosen: list[str] | tuple[float, float]) -> pd.DataFrame:
