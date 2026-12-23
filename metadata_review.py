@@ -320,13 +320,17 @@ def profile(review: Review) -> None:
         elif observed.str.contains(r"[-/]").all():
             dates = pd.to_datetime(observed, format="mixed", errors="coerce", utc=True)
             if dates.notna().all():
-                if observed.str.fullmatch(r"\d{4}[-/]\d{1,2}").all():
+                months = observed.str.fullmatch(r"\d{4}[-/]\d{1,2}")
+                clocks = observed.str.contains(r"\d+:\d+")
+                if months.all():
                     review.record(TIME, "Recorded precision", scope, "month")
                     review.record(TIME, "Span", scope, f"{dates.min():%Y-%m} — {dates.max():%Y-%m}")
                     continue
+                if months.any() or (clocks.any() and not clocks.all()):
+                    review.record(TIME, "Mixed recorded precision", scope, "yes")
                 precision = "day"
-                if observed.str.contains(r"\d+:\d+").any():
-                    precision = "second" if observed.str.contains(r":\d+:\d+").any() else "minute"
+                if clocks.all():
+                    precision = "second" if observed.str.contains(r":\d+:\d+").all() else "minute"
                 review.record(TIME, "Recorded precision", scope, precision)
                 review.record(TIME, "Span", scope, f"{dates.min()} — {dates.max()}")
                 gaps = dates.drop_duplicates().sort_values().diff().dropna()
