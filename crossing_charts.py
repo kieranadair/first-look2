@@ -6,16 +6,12 @@ from streamlit_echarts import st_echarts
 
 from bars import control, safe_label
 from comparisons import Calculation
-from crossings import Cell, Crossing, compatible_dimensions, crossing, facet_points, levels
+from crossings import Cell, Crossing, compatible_dimensions, crossing, facet_points
 from metadata_review import Review
 from relationship_charts import axis, axis_label, render_scatter
 from relationships import (
-    entity_calculations, entity_relationship, quantitative_fields, relationship, relationship_keys,
+    Relationship, entity_calculations, entity_relationship, quantitative_fields, relationship, relationship_keys,
 )
-
-
-def display_level(label: str) -> str:
-    return label or "Missing value"
 
 
 def window(items: list, size: int, scope: tuple, key: str, label: str) -> list:
@@ -34,7 +30,7 @@ def bar_bounds(view: Crossing, calc: Calculation) -> tuple[float, float]:
 
 def draw_bars(view: Crossing, panel: Cell, categories: list[str], measures: list[str],
               bounds: dict[str, tuple[float, float]], scope: tuple) -> None:
-    labels = [safe_label(display_level(category)) for category in categories]
+    labels = [safe_label(view.labels[view.dimensions[0]][category]) for category in categories]
     grids, x_axes, y_axes, titles, series = [], [], [], [], []
     width = 75 / len(measures)
     for i, measure in enumerate(measures):
@@ -59,8 +55,8 @@ def draw_bars(view: Crossing, panel: Cell, categories: list[str], measures: list
         replace_merge=["series", "grid", "xAxis", "yAxis", "title"])
 
 
-def cell_label(dimensions: tuple[str, ...], cell: Cell) -> str:
-    return "  ·  ".join(f"{field} {display_level(label)}" for field, label in zip(dimensions, cell))
+def cell_label(view: Crossing, dimensions: tuple[str, ...], cell: Cell) -> str:
+    return "  ·  ".join(f"{name} {view.labels[name][label]}" for name, label in zip(dimensions, cell))
 
 
 @st.fragment
@@ -88,7 +84,8 @@ def show_crossings(review: Review) -> None:
     active_panels = view.panels
     if context:
         selected_levels = control(scope, "context-levels", st.multiselect, "Show context levels", [],
-                                  options=levels(review, context), format_func=display_level, placeholder="All levels")
+                                  options=list(view.labels[context]), format_func=view.labels[context].__getitem__,
+                                  placeholder="All levels")
         if selected_levels:
             active_panels = [key for key in active_panels if key[1] in selected_levels]
     categories = window(view.categories, 12, scope, "cross-category-window", "Categories shown")
@@ -98,12 +95,12 @@ def show_crossings(review: Review) -> None:
                        options=list(comparison.available), max_selections=4) or ["Rows"]
     st.caption(f"{comparison.grain} · {len(view.row_cells):,} source rows across {len(view.cells):,} observed combinations. "
                "Each measure uses the same scale in every panel. Different measures have separate axes.")
-    st.caption("Panels have observed rows. Blank bars indicate an absent combination or a calculation without a value.")
+    st.caption("Panels have observed rows. Inspect combinations to distinguish observed zero values from blank cells.")
     bounds = {measure: bar_bounds(view, comparison.available[measure]) for measure in measures}
     columns = st.columns(2 if len(measures) <= 2 else 1)
     for index, key in enumerate(panels):
         with columns[index % len(columns)]:
-            st.text(cell_label(scope[1:], key))
+            st.text(cell_label(view, scope[1:], key))
             draw_bars(view, key, categories, measures, bounds, scope)
     if control(scope, "cross-values", st.checkbox, "Inspect combinations and calculations", False):
         show_details(review, view, categories, panels, measures)
@@ -125,7 +122,7 @@ def show_details(review: Review, view: Crossing, categories: list[str], panels: 
         for category in categories:
             cell = (category, *panel)
             row: dict[str, str | float | None] = {
-                f"Group · {name}": display_level(label) for name, label in zip(view.dimensions, cell)
+                f"Group · {name}": view.labels[name][label] for name, label in zip(view.dimensions, cell)
             }
             row["Cell coverage"] = view.status(cell)
             row["Source rows"] = view.value(cell, comparison.available["Rows"])
@@ -156,7 +153,7 @@ def show_facets(review: Review, view: Crossing, categories: list[str], panels: l
     if len(fields) < 2:
         st.info("Facets need two supported quantitative measurements at the same grain.")
         return
-    def paired(a: str, b: str):
+    def paired(a: str, b: str) -> Relationship:
         return entity_relationship(review, entity, calculations[a], calculations[b]) if entity else relationship(review, a, b)
 
     default_x, default_y = next(((a, b) for a, b in combinations(fields, 2) if paired(a, b).points),
@@ -166,21 +163,22 @@ def show_facets(review: Review, view: Crossing, categories: list[str], panels: l
     y = control((*scope, grain, x), "facet-y", st.selectbox, "Vertical facet measure",
                 default_y if x == default_x else options[0], options=options)
     pair = paired(x, y)
-    facets, reason = facet_points(review, view, pair)
-    if reason:
-        st.info(reason)
+    facets = facet_points(review, view, pair)
+    if facets.reason:
+        st.info(facets.reason)
         return
     x_axis = axis([p.x for p in pair.points], axis_label(x, calculations[x].unit if entity else review.get("Unit", x).value, "Original"))
     y_axis = axis([p.y for p in pair.points], axis_label(y, calculations[y].unit if entity else review.get("Unit", y).value, "Original"))
-    st.caption(f"{len(pair.points):,} paired observations across the full comparison. "
-               "Facets share both axes. Each reports its paired sample size.")
+    point_grain = pair.key or review.get("Row meaning").value or "Source row"
+    st.caption(f"{point_grain} · {len(pair.points):,} paired observations across the full comparison. "
+               "Facets share both axes and show the count with both values.")
     keys = [(category, *panel) for panel in panels for category in categories]
     cells = window(keys, 8, (*scope, grain, x, y), "cross-scatter-window", "Scatter facets shown")
     columns = st.columns(2)
     for index, cell in enumerate(cells):
         with columns[index % 2]:
-            points = facets.get(cell, [])
-            st.text(f"{cell_label(scope, cell)} · {len(points):,} paired")
+            points = facets.points.get(cell, [])
+            st.text(f"{cell_label(view, scope, cell)} · {len(points):,} of {facets.population.get(cell, 0):,} paired")
             if points:
                 render_scatter(points, x_axis, y_axis, f"cross-scatter-{(*scope, grain, x, y, cell)!r}", compact=True)
             else:

@@ -1,9 +1,11 @@
+from collections import Counter
 from dataclasses import dataclass, field
 from math import isfinite
 
 import pandas as pd
 
 from comparisons import Calculation, Comparison, calculate_groups
+from investigation import group_labels
 from metadata_review import Review
 from relationships import PairedPoint, Relationship
 
@@ -41,6 +43,7 @@ class Crossing:
     cells: dict[Cell, str] = field(default_factory=dict)
     categories: list[str] = field(default_factory=list)
     panels: list[Cell] = field(default_factory=list)
+    labels: dict[str, dict[str, str]] = field(default_factory=dict)
     hierarchy: dict[tuple[int, int], dict[str, str]] = field(default_factory=dict)
     reason: str = ""
 
@@ -70,8 +73,11 @@ def crossing(review: Review, category: str, panel: str, context: str | None = No
     values = review.data[list(dimensions)].fillna("")
     view.row_cells = list(values.itertuples(index=False, name=None))
     view.cells = {cell: str(index) for index, cell in enumerate(dict.fromkeys(view.row_cells))}
-    view.categories = levels(review, category)
-    order = [{label: index for index, label in enumerate(levels(review, name))} for name in dimensions[1:]]
+    for name in dimensions:
+        ordered = levels(review, name)
+        view.labels[name] = dict(zip(ordered, group_labels(ordered)))
+    view.categories = list(view.labels[category])
+    order = [{label: index for index, label in enumerate(view.labels[name])} for name in dimensions[1:]]
     view.panels = sorted({cell[1:] for cell in view.cells}, key=lambda key: tuple(
         ordering[label] for ordering, label in zip(order, key)
     ))
@@ -89,20 +95,28 @@ def crossing(review: Review, category: str, panel: str, context: str | None = No
     return view
 
 
-def facet_points(review: Review, view: Crossing, pair: Relationship) -> tuple[dict[Cell, list[PairedPoint]], str]:
+@dataclass
+class Facets:
+    points: dict[Cell, list[PairedPoint]] = field(default_factory=dict)
+    population: dict[Cell, int] = field(default_factory=dict)
+    reason: str = ""
+
+
+def facet_points(review: Review, view: Crossing, pair: Relationship) -> Facets:
     if pair.reason:
-        return {}, pair.reason
+        return Facets(reason=pair.reason)
     if pair.key:
         entities = review.data[pair.key]
         keys = pd.Series(view.row_cells, index=entities.index)
-        visible = entities.isin({point.identity for point in pair.points})
-        membership = keys[visible].groupby(entities[visible])
-        if membership.nunique().gt(1).any():
-            return {}, "Some paired entities belong to multiple combinations. Choose a source-row pair for these facets."
-        lookup = membership.first()
+        membership = keys.groupby(entities)
+        single = membership.nunique().eq(1)
+        if any(not single.get(point.identity, False) for point in pair.points):
+            return Facets(reason="Some paired entities belong to multiple combinations. "
+                                 "Choose a source-row pair for these facets.")
+        lookup = membership.first()[single]
     else:
         lookup = pd.Series(view.row_cells, index=review.data.index + 1)
     result: dict[Cell, list[PairedPoint]] = {}
     for point in pair.points:
         result.setdefault(lookup.at[point.identity], []).append(point)
-    return result, ""
+    return Facets(result, dict(Counter(lookup)))

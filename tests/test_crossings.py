@@ -1,3 +1,4 @@
+from ast import literal_eval
 from pathlib import Path
 
 from metadata_review import analyse
@@ -45,6 +46,28 @@ B1,Small,West,3
     assert "Total Sales" in crossing(review, "Area", "Segment", "Region").calculations.failed
 
 
+def test_crossing_accepts_a_unique_measurement_key_and_keeps_blank_labels_distinct():
+    from crossings import crossing
+
+    data = b"""Line ID,Area,Segment,Region,Sales
+A,North,Consumer,(empty cell),10
+B,North,Consumer,(empty cell),30
+C,North,Small,,25
+D,South,Small,West,40
+E,South,Consumer,West,50
+"""
+    review = analyse("lines.csv", data)
+    review.correct("Measurement key", ("Sales",), "Line ID")
+    review.correct("Add across rows", ("Sales",), "yes")
+    review.correct("Mean", ("Sales",), "yes")
+    view = crossing(review, "Area", "Segment", "Region")
+    cell = ("North", "Consumer", "(empty cell)")
+    assert view.value(cell, view.calculations.available["Total Sales"]) == 40
+    assert view.value(cell, view.calculations.available["Mean Sales"]) == 20
+    assert view.labels["Region"]["(empty cell)"] == "(empty cell)"
+    assert view.labels["Region"][""] == "(empty cell)*"
+
+
 def test_superstore_context_selection_is_local_and_keeps_common_scales(monkeypatch):
     from streamlit.testing.v1 import AppTest
 
@@ -83,11 +106,16 @@ def test_superstore_context_selection_is_local_and_keeps_common_scales(monkeypat
     charts.clear()
     next(w for w in app.multiselect if w.label == "Show context levels").set_value(["West"]).run()
     bars = [chart for key, chart in charts.items() if key.startswith("cross-bars")]
-    scatters = [chart for key, chart in charts.items() if key.startswith("cross-scatter")]
+    scatters = {literal_eval(key.removeprefix("cross-scatter-"))[-1]: chart
+                for key, chart in charts.items() if key.startswith("cross-scatter-")}
     assert len(bars) == 3
     assert all(chart["xAxis"] == baseline["xAxis"] for chart in bars)
+    assert len(scatters) == 8
+    assert all(cell[-1] == "West" for cell in scatters)
+    west_furniture = scatters["Furniture", "Consumer", "West"]
+    assert len(west_furniture["series"][0]["data"]) == 375
     assert all(chart["xAxis"] == baseline_scatter["xAxis"] and chart["yAxis"] == baseline_scatter["yAxis"]
-               for chart in scatters)
+               for chart in scatters.values())
     cells = next(frame.value for frame in app.main.dataframe if "Cell coverage" in frame.value)
     assert set(cells["Group · Region"]) == {"West"}
     furniture = cells[(cells["Group · Category"] == "Furniture") & (cells["Group · Segment"] == "Consumer")]

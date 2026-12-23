@@ -126,6 +126,17 @@ def entity_fields(review: Review) -> list[str]:
             and review.data[col].nunique() >= 2]
 
 
+def source_row_measure(review: Review, col: str) -> bool:
+    if review.get("Repeated aggregate", col).value == "yes":
+        return False
+    key = review.get("Measurement key", col).value
+    if not key:
+        return True
+    return (key in review.data and review.get("Role", key).value == "identifier"
+            and bool(review.get("Entity", key).value)
+            and review.data[key].notna().all() and review.data[key].is_unique)
+
+
 def compare(review: Review, grouping: str | None = None, *, by_entity: bool = False) -> Comparison:
     frame = review.data
     groups = frame[grouping].fillna("") if grouping else pd.Series("All rows", index=frame.index)
@@ -185,9 +196,8 @@ def calculate_groups(review: Review, groups: pd.Series, result: Comparison, dime
         result.add("valid", f"Valid {col}", "observations", (col,), valid, population=f"Valid {col}")
         result.add("coverage", f"Valid {col} / Rows", "fraction", (col,), valid / rows,
                    "Rows", divisors=rows)
-        if len(dimensions) > 1 and (review.get("Repeated aggregate", col).value == "yes"
-                                    or review.get("Measurement key", col).value):
-            reason = "Measurement grain differs from the source rows in these combinations"
+        if len(dimensions) > 1 and not source_row_measure(review, col):
+            reason = "This measurement needs a source-row grain or a complete unique measurement key"
             result.reject(f"Mean {col}", reason)
             result.reject(f"Total {col}", reason)
             continue
