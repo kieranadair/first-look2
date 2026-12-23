@@ -79,9 +79,9 @@ uses rows with both values. A zero denominator leaves the result undefined.
 
 ## Move through the investigation
 
-Use the sidebar to move between Few’s seven sections. The category page
-contains the current charts. The other sections identify where later chart
-families will appear. Metadata review remains available on every page.
+Use the sidebar to move between Few’s seven sections. The first two
+pages cover categories and individual measures. The remaining sections
+identify where later chart families will appear. Metadata review remains available on every page.
 
 Expand a chart for more room. On crowded comparisons, choose **Show only**
 to inspect particular groups or use **First visible item** to move through
@@ -115,3 +115,25 @@ negative contributions can be expanded. The whole never changes on drill.
 **Pareto** ranks contributions from largest to smallest, with ties in label
 order. Bars show individual percentages and the line shows the cumulative
 percentage of the same whole. Zero contributions stay in the ranking.
+
+## Explore individual distributions
+
+Open **Variation within measures** with a prepared table such as
+[Mortgage Rates](data/samples/flat/wow_mortgage_rates__mortgage_rates.csv).
+Every field with the reviewed number role and a finite observation gets
+its own views. Each point represents one source observation. No grouping
+or permission to add the values is required.
+
+- The quantile plot orders values from lowest to highest, keeping tied rows
+  in source order. Quartiles use linear interpolation between ordered values.
+- The histogram and frequency polygon use identical equal-width intervals.
+  Each includes its lower edge and only the last includes its upper edge.
+  Switch summaries or change the interval count without changing the sample.
+  The starting count uses Sturges’ rule, bounded by 30, the sample size and
+  the observed spacing. Constant values have no interval summary.
+- The strip offsets points vertically without changing their measured values.
+  With four or more observations and positive interquartile range, the
+  optional box shows the quartiles. Its whiskers reach observed values
+  within 1.5 IQR of the box. Hiding outside points affects only this strip.
+- **Inspect ranks and intervals** shows one-based source data row numbers,
+  ranks, measured values and interval counts.

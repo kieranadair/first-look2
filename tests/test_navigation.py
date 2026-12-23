@@ -25,7 +25,10 @@ def test_all_sections_keep_the_table_and_metadata_review_available():
     for section in sections[1:]:
         app.sidebar.radio[0].set_value(section).run()
         assert app.main.title[0].value == section
-        assert not app.main.subheader
+        if section == "Variation within measures":
+            assert [h.value for h in app.main.subheader] == ["Cost"]
+        else:
+            assert not app.main.subheader
     app.sidebar.toggle[0].set_value(True).run()
     assert "Observations and entities" in app.selectbox[0].options
     app.sidebar.radio[0].set_value(sections[0]).run()
