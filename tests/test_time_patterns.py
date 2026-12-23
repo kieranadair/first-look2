@@ -107,6 +107,12 @@ def test_hospital_hourly_heatmap_is_reachable_in_the_app(monkeypatch):
     assert ["2019-04-01", "01:00", 2, "Observed"] in observed
     assert ["2019-04-01", "03:00", 0, "Absent from table"] in gaps
     assert ["2019-04-01", "00:00", 0, "Outside observed span"] in outside
+    app.selectbox(key="property").select("date · Absence").run()
+    next(w for w in app.selectbox if w.label == "Absence").select("zero_activity")
+    app.button[0].click().run()
+    observed, _, outside = [row["data"] for row in charts["heatmap"]["series"]]
+    assert ["2019-04-01", "03:00", 0, "Zero activity"] in observed
+    assert ["2019-04-01", "00:00", 0, "Outside observed span"] in outside
     assert not app.exception
 
 

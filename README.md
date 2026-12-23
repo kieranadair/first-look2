@@ -79,9 +79,9 @@ uses rows with both values. A zero denominator leaves the result undefined.
 
 ## Move through the investigation
 
-Use the sidebar to move between Few’s seven sections. The first two
-pages cover categories and individual measures. The remaining sections
-identify where later chart families will appear. Metadata review remains available on every page.
+Use the sidebar to move between Few’s seven sections. Each section offers
+investigations supported by the reviewed upload. Metadata review remains
+available on every page.
 
 Expand a chart for more room. On crowded comparisons, choose **Show only**
 to inspect particular groups or use **First visible item** to move through
@@ -91,11 +91,12 @@ Sections remember their scroll positions, and charts remember their local
 choices for this upload during the visit.
 
 The normal `./check.sh` command includes navigation and correction tests.
-For the separate functional scroll and timing check, start the app on
+For the separate functional browser and timing check, start the app on
 port 8501, then run `python tests/scroll_check.py` from an environment with
 Playwright and Chromium installed. Set `CHROMIUM` to a local executable
-path to use a system browser. The check uses synthetic data and takes no
-screenshots.
+path to use a system browser. The check exercises all seven populated
+sections, return navigation and profile brushing using synthetic data.
+See the [integration verification](docs/integration-verification.md) for results.
 
 ## Inspect contributions and concentration
 
@@ -112,6 +113,8 @@ bars. Only children that reconcile to their parent without overlap or
 negative contributions can be expanded. The whole never changes on drill.
 
 **Treemap** is available for supported hierarchies or more than 16 items.
+Use **Colour by** to show a second supported calculation, such as signed
+profit on a treemap sized by a nonnegative contribution.
 **Pareto** ranks contributions from largest to smallest, with ties in label
 order. Bars show individual percentages and the line shows the cumulative
 percentage of the same whole. Zero contributions stay in the ranking.

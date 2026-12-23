@@ -34,6 +34,8 @@ def test_bike_upload_exposes_mixed_profiles_but_no_lens(monkeypatch):
     assert {axis["type"] for axis in chart["parallelAxis"]} == {"value", "category"}
     assert [axis["name"] for axis in chart["parallelAxis"] if axis["type"] == "value"] == ["current_range_meters"]
     assert len(chart["series"][0]["data"]) == 925
+    app.sidebar.radio[0].set_value("Variation across space").run()
+    assert any("Confirm the coordinate reference system" in text.value for text in app.main.text)
     app.sidebar.radio[0].set_value("Quantitative relationships").run()
     assert not any(w.label == "Show table lens" for w in app.toggle)
     assert not app.exception

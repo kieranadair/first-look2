@@ -90,6 +90,17 @@ def test_mortgage_page_keeps_detail_and_independent_interval_choices(monkeypatch
     assert [h.value for h in app.main.subheader] == ["30 yr FRM"]
     assert app.main.radio[0].value == "Frequency polygon"
     assert app.main.slider[0].value == 8
+    next(w for w in app.selectbox if w.label == "Review").select("Values and operations").run()
+    app.selectbox(key="property").select("30 yr FRM · Quantity kind").run()
+    next(w for w in app.selectbox if w.label == "Quantity kind").select("rate")
+    app.button[0].click().run()
+    app.sidebar.radio[0].set_value("Variation within categories").run()
+    next(w for w in app.main.checkbox if w.label == "Values, denominators and eligibility").set_value(True).run()
+    decisions = next(table.value for table in app.main.dataframe if "Reason" in table.value)
+    assert decisions.loc[decisions["Calculation"] == "Total 30 yr FRM", "Reason"].tolist() == [
+        "A supplied rate cannot be summed"
+    ]
+    assert not app.exception
 
 
 def test_hiding_outside_points_is_local_and_reversible():

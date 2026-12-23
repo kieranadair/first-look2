@@ -29,9 +29,9 @@ CYCLE_POSITIONS: dict[str, dict[str, tuple[tuple[str, ...], Callable[[datetime],
 
 
 def pattern_series(review: Review, date: str, grouping: str | None = None, item: str | None = None,
-                   field: str | None = None, grain: str | None = None) -> TimeSeries:
+                   field: str | None = None, grain: str | None = None, *, operation: str = "value") -> TimeSeries:
     return time_series(review, date, grouping, item, field, grain, keep_period_coverage=True,
-                       period_limit=PATTERN_PERIOD_LIMIT)
+                       period_limit=PATTERN_PERIOD_LIMIT, operation=operation)
 
 
 def has_dense_coverage(view: TimeSeries, minimum: int) -> bool:

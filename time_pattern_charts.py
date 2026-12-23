@@ -3,6 +3,7 @@ from streamlit_echarts import st_echarts
 
 from bars import control
 from metadata_review import Review
+from time_comparison import SeriesSpec
 from time_patterns import (
     CalendarHeatmap, CyclePosition, Horizon, calendar_heatmap, horizon_profile, pattern_series, recurring_cycles,
 )
@@ -165,14 +166,15 @@ def render_horizon(profiles: dict[str, Horizon], scope: tuple, *, comparable: bo
         replace_merge=["series", "grid", "xAxis", "yAxis", "title"])
 
 
-def show_time_patterns(review: Review, date: str, grouping: str | None, item: str | None, field: str | None) -> None:
-    view = pattern_series(review, date, grouping, item, field)
-    scope: tuple = (date, grouping, item, field)
+def show_time_patterns(review: Review, date: str, grouping: str | None, item: str | None, spec: SeriesSpec,
+                       label: str) -> None:
+    view = pattern_series(review, date, grouping, item, spec.field, operation=spec.operation)
+    scope: tuple = (date, grouping, item, spec)
     if len(view.grains) > 1:
         grain = control(scope, "pattern-grain", st.selectbox, "Pattern period", view.grains[0],
                         options=list(view.grains), format_func=str.capitalize)
         if grain != view.grain:
-            view = pattern_series(review, date, grouping, item, field, grain)
+            view = pattern_series(review, date, grouping, item, spec.field, grain, operation=spec.operation)
     scope += (view.grain,)
     cycles = recurring_cycles(view)
     heatmap = calendar_heatmap(view)
@@ -197,4 +199,4 @@ def show_time_patterns(review: Review, date: str, grouping: str | None, item: st
     elif choice == "Calendar heatmap":
         render_heatmap(heatmap, view.unit, scope)
     elif horizon:
-        render_horizon({(field or "Row count"): horizon}, scope)
+        render_horizon({label: horizon}, scope)

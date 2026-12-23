@@ -87,3 +87,17 @@ def test_cleared_comparison_stays_on_rows():
     app.sidebar.radio[0].set_value("Variation within categories").run()
     assert app.main.multiselect[0].value == []
     assert app.main.subheader[0].value == "Rows by Region"
+
+
+def test_all_eligible_calculations_remain_selectable_beyond_the_aligned_defaults():
+    app = opened_app()
+    compare = next(w for w in app.main.multiselect if w.label == "Compare by Region")
+    nondefault = next(name for name in compare.options if name not in compare.value)
+    compare.set_value([nondefault]).run()
+    next(w for w in app.main.checkbox if w.label == "Values, denominators and eligibility").set_value(True).run()
+    available, values = [table.value for table in app.main.dataframe[:2]]
+    options = next(w.options for w in app.main.multiselect if w.label == "Compare by Region")
+    assert set(available["Calculation"]) == set(options)
+    assert nondefault in values.columns
+    assert set(values["Group"]) == {"East", "West"}
+    assert not app.exception

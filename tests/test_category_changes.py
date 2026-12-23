@@ -69,7 +69,8 @@ def test_signed_interior_total_withholds_shares_for_that_period_only():
 
 def test_snapshot_comparison_detects_different_dates_within_an_endpoint():
     review = analyse("balance.csv", b"Date,Area,Balance\n2024-01-01,A,10\n2024-02-01,A,11\n"
-                     b"2024-01-31,B,20\n2024-02-01,B,22\n")
+                     b"2024-01-31,B,20\n2024-02-01,B,22\n2024-01-01,C,30\n2024-02-01,C,32\n"
+                     b"2024-01-26,D,40\n")
     for name, scope, value in [
         ("Date role", ("Date",), "observation"),
         ("Expected cadence", ("Date",), "month"),
@@ -78,7 +79,8 @@ def test_snapshot_comparison_detects_different_dates_within_an_endpoint():
         review.correct(name, scope, value)
     view = category_changes(review, "Date", "Area", "Balance")
     jan, feb = view.periods
-    assert view.unaligned == {jan}
+    assert not view.comparable_endpoints(["A", "B", "C", "D"], [jan, feb])
+    assert view.comparable_endpoints(["A", "C", "D"], [jan, feb])
     assert [p.date[:10] for p in view.points("B", [jan, feb])] == ["2024-01-31", "2024-02-01"]
     assert [p.value for p in view.points("B", [jan, feb])] == [20, 22]
 

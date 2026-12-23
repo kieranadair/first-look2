@@ -5,12 +5,11 @@ from streamlit_echarts import st_echarts
 
 from bars import control
 from category_changes import CategoryChanges, category_changes, share_eligible
-from comparisons import entity_fields, operation_scope
 from metadata_review import Review
-from time_comparison import SeriesSpec, TimeComparison, compare_time, inflation_adjustment
+from time_comparison import SeriesSpec, TimeComparison, compare_time, inflation_adjustment, series_choices
 from time_pattern_charts import render_horizon
 from time_patterns import horizon_profile
-from time_series import TimeSeries, chart_date, item_fields, item_labels, time_measures
+from time_series import TimeSeries, chart_date, item_fields, item_labels
 
 
 PALETTE = ("#206F67", "#A75029", "#495DA6", "#81558E", "#9B791C", "#566F3E")
@@ -55,19 +54,6 @@ def plot_series(views: dict[str, TimeSeries], key: str, *, shared: bool = False,
         "dataZoom": [{"type": "slider", "xAxisIndex": list(range(panels)), "filterMode": "none", "bottom": 5}],
         "series": series,
     }, key=key, height=f"{panels * height + 54}px", replace_merge=["series", "xAxis", "yAxis", "grid", "title"])
-
-
-def series_choices(review: Review, date: str, grouping: str | None) -> dict[str, SeriesSpec]:
-    measures = time_measures(review, date)
-    choices = {f"Value of {field}": SeriesSpec(field) for field in measures}
-    choices["Row count"] = SeriesSpec(None)
-    for field in entity_fields(review):
-        if field != grouping:
-            choices[f"Distinct count of {field}"] = SeriesSpec(field, operation="distinct")
-    for field in measures:
-        if review.get("Mean", *operation_scope(review, field, grouping)).value == "yes":
-            choices[f"Mean of {field}"] = SeriesSpec(field, operation="mean")
-    return choices
 
 
 @st.fragment

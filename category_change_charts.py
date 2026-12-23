@@ -3,9 +3,9 @@ from streamlit_echarts import st_echarts
 
 from bars import control
 from category_changes import CategoryChanges, category_changes
-from comparisons import entity_fields, operation_scope
 from metadata_review import Review
-from time_series import chart_date, item_fields, time_measures
+from time_comparison import series_choices
+from time_series import chart_date, item_fields
 
 
 def render(view: CategoryChanges, items: list[str], periods: list[str], shares: bool,
@@ -55,15 +55,7 @@ def show_category_changes(review: Review) -> None:
         return
     date = control("category-changes", "date", st.selectbox, "Date field", dates[0], options=dates)
     group = control(date, "change-group", st.selectbox, "Identify items by", groups[0], options=groups)
-    measures = time_measures(review, date)
-    choices: dict[tuple[str, str | None], str] = {("value", None): "Row count"}
-    for name in measures:
-        choices["value", name] = f"Value of {name}"
-        if review.get("Mean", *operation_scope(review, name, group)).value == "yes":
-            choices["mean", name] = f"Mean of {name}"
-    for name in entity_fields(review):
-        if name != group:
-            choices["distinct", name] = f"Distinct count of {name}"
+    choices = {(spec.operation, spec.field): label for label, spec in series_choices(review, date, group).items()}
     operation, field = control((date, group), "change-measure", st.selectbox, "Measure", ("value", None),
                                options=list(choices), format_func=choices.__getitem__)
     view = category_changes(review, date, group, field, operation=operation)
@@ -106,7 +98,7 @@ def show_category_changes(review: Review) -> None:
     items = visible or items
     suffix = repr((*scope, view.grain, start, end, mode))
     st.subheader("Change between endpoints")
-    comparable = view.unaligned.isdisjoint((start, end))
+    comparable = view.comparable_endpoints(items, [start, end], shares=shares)
     if comparable:
         st.caption("Each line joins values for the same item at the two selected periods. A lone dot marks one usable endpoint.")
     else:

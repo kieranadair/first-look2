@@ -55,14 +55,17 @@ def test_only_gaps_go_to_model_and_observations_win():
     assert [c.field for c in review.charts()] == ["Region", "City"]
 
 
-def test_revisit_review_and_change_chart():
+@pytest.mark.parametrize("description, row_meaning", [("", ""), ("Each row is an order line.", "an order line")])
+def test_revisit_review_and_change_chart(description, row_meaning):
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file("../app.py", default_timeout=60).run()
-    app.sidebar.text_area[0].set_value("One row per line")
+    app.sidebar.text_area[0].set_value(description)
     app.sidebar.file_uploader[0].set_value(("orders.csv", DATA, "text/csv")).run()
     assert not app.exception
     app.sidebar.toggle[0].set_value(True).run()
+    facts = app.main.dataframe[0].value
+    assert facts.loc[facts["Property"] == "Row meaning", "Value"].fillna("").tolist() == [row_meaning]
     app.selectbox(key="property").select("Region · Role").run()
     app.selectbox[-1].select("identifier")
     app.button[-1].click().run()

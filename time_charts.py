@@ -5,8 +5,9 @@ from bars import control
 from metadata_review import Review
 from temporal import moving_average, moving_window_limit, variability_references
 from temporal_charts import show_period_distributions
+from time_comparison import series_choices
 from time_pattern_charts import show_time_patterns
-from time_series import TimeSeries, chart_date, item_fields, item_labels, time_measures, time_series
+from time_series import TimeSeries, chart_date, item_fields, item_labels, time_series
 
 
 @st.fragment
@@ -26,29 +27,27 @@ def show_time(review: Review) -> None:
             st.info("The item field has no observed identities.")
             return
         item = control((date, grouping), "time-item", st.selectbox, "Item", options[0], options=options)
-    measures = time_measures(review, date)
-    choices: dict[str, str | None] = {f"Value of {field}": field for field in measures}
-    choices["Row count"] = None
+    choices = series_choices(review, date, grouping)
     selected = control((date, grouping), "time-measure", st.selectbox, "Measure", next(iter(choices)),
                        options=list(choices))
-    measure = choices[selected]
-    view = time_series(review, date, grouping, item, measure)
+    spec = choices[selected]
+    view = time_series(review, date, grouping, item, spec.field, operation=spec.operation)
     if len(view.grains) > 1:
-        grain = control((date, grouping, measure), "time-grain", st.selectbox, "Period", view.grains[0],
+        grain = control((date, grouping, spec), "time-grain", st.selectbox, "Period", view.grains[0],
                         options=list(view.grains), format_func=str.capitalize)
         if grain != view.grain:
-            view = time_series(review, date, grouping, item, measure, grain)
+            view = time_series(review, date, grouping, item, spec.field, grain, operation=spec.operation)
     if view.reason:
         st.info(view.reason)
     if view.excluded:
         st.caption(f"{view.excluded:,} rows for this item have missing or unusable dates.")
-    scope = (date, grouping, item, measure)
+    scope = (date, grouping, item, spec)
     show_observed_series(view, scope)
     if control(scope, "time-patterns", st.toggle, "Explore cycles and dense periods", False):
-        show_time_patterns(review, date, grouping, item, measure)
-    if measure is not None:
+        show_time_patterns(review, date, grouping, item, spec, selected)
+    if spec.field is not None and spec.operation != "distinct":
         st.subheader("Distributions by period")
-        show_period_distributions(review, date, measure, grouping=grouping, item=item,
+        show_period_distributions(review, date, spec.field, grouping=grouping, item=item,
                                   preferred_grain=view.grain, section="time")
 
 

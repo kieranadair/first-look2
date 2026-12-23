@@ -70,16 +70,24 @@ def test_non_additive_or_zero_wholes_do_not_offer_shares():
     assert view.available["Rows"].whole == 3
 
 
-def test_analyst_can_expand_shares_and_switch_to_treemap_and_pareto():
+def test_analyst_can_expand_shares_and_switch_to_treemap_and_pareto(monkeypatch):
     from streamlit.testing.v1 import AppTest
 
-    data = b"Region,City\nEast,A\nEast,A\nEast,B\nWest,C\nWest,C"
     app = AppTest.from_file("../app.py", default_timeout=60).run()
+    import contribution_charts
+
+    charts = {}
+    monkeypatch.setattr(contribution_charts, "st_echarts", lambda options, key, **_: charts.update({key: options}))
+    data = b"Region,City,Profit\nEast,A,-4\nEast,A,-2\nEast,B,3\nWest,C,4\nWest,C,3"
     app.sidebar.file_uploader[0].set_value(("sales.csv", data, "text/csv")).run()
     app.sidebar.toggle[0].set_value(True).run()
     app.selectbox[0].select("Categories and hierarchies").run()
     app.selectbox(key="property").select("City · Parent").run()
     app.selectbox[-1].select("Region")
+    app.button[0].click().run()
+    app.selectbox[0].select("Values and operations").run()
+    app.selectbox(key="property").select("Profit · Add across rows").run()
+    next(w for w in app.selectbox if w.label == "Add across rows").select("yes")
     app.button[0].click().run()
     app.sidebar.toggle[0].set_value(False).run()
     app.main.radio[0].set_value("Contributions and concentration").run()
@@ -91,10 +99,17 @@ def test_analyst_can_expand_shares_and_switch_to_treemap_and_pareto():
     assert shares[1]["Item"].tolist() == ["A", "B"]
     assert shares[1]["% of whole"].tolist() == [40, 20]
     assert any("5 rows" in caption.value for caption in app.caption)
-    for chart in ["Treemap", "Pareto"]:
-        app.main.radio[-1].set_value(chart).run()
-        assert not app.exception
-        assert app.main.radio[-1].value == chart
+    app.main.radio[-1].set_value("Treemap").run()
+    next(w for w in app.main.selectbox if w.label == "Colour by").select(("total", ("Profit",), "Source units")).run()
+    series = next(reversed(charts.values()))["series"][0]
+    east, west = series["data"]
+    assert east["value"] == [3, -3]
+    assert west["value"] == [2, 7]
+    assert [child["value"] for child in east["children"]] == [[2, -6], [1, 3]]
+    assert series["dimensions"] == ["Rows", "Total Profit"]
+    assert east["itemStyle"]["color"] != west["itemStyle"]["color"]
+    app.main.radio[-1].set_value("Pareto").run()
+    assert not app.exception
     assert app.dataframe[0].value["Cumulative %"].tolist() == [60, 100]
 
 

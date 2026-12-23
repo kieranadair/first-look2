@@ -2,7 +2,7 @@
 
 ## Start here
 
-**Multivariable profiles implemented.** [#25](https://github.com/kieranadair/first-look2/issues/25) adds R06 and M01–M03 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#26 — Verify the complete investigation experience](https://github.com/kieranadair/first-look2/issues/26). Profile search and clustering remain candidates.
+**All seven investigations are implemented.** [Spec #9](https://github.com/kieranadair/first-look2/issues/9) defines the scope. The [integration verification](integration-verification.md) records the checks for [#26](https://github.com/kieranadair/first-look2/issues/26). The product owner evaluates usefulness. Profile search, clustering and a distinct period-to-period rate of change view remain candidates.
 
 See profiles.py and profile_charts.py. Table lenses align at least two quantitative columns by identity and preserve independent scales when sorting. Parallel coordinates support mixed attributes at a reviewed row or entity grain. Entity categories must be scalar. Brushing retains peers, and local filters retain the original axis ranges. Missing values exclude lines from the selected complete-profile population. Bike Sharing supports mixed profiles with a single meaningful numeric measurement. See the [profile controls](../README.md#explore-multivariable-profiles).
 
@@ -30,9 +30,9 @@ See distributions.py for ranked source observations, inclusive quartiles, equal-
 
 See contributions.py for whole and branch validation, contribution_charts.py for shares, treemaps and Pareto charts, and comparisons.py for signed rankings by category or identified entity. The branch denominator stays fixed even across nested levels. Treemaps are offered for reviewed hierarchies or more than 16 items. Pareto ties use label order. The Superstore checks use reviewed metadata, preserve signed profit rankings and verify Region partitions 5,009 orders while Category overlaps.
 
-The first four sections have charts. Sections 5–7 have navigation and metadata review ready for their chart families. See app.py for section dispatch, bars.py for local fragment controls and scroll.html for per-section offsets. A new upload resets the visit. Filtering keeps peer references on the full set of groups. Contribution drill uses the original whole.
+See app.py for section dispatch, bars.py for local fragment controls and scroll.html for per-section offsets. A new upload resets the visit. Filtering keeps peer references on the full set of groups. Contribution drill uses the original whole.
 
-The separate functional Chromium check in tests/scroll_check.py passed with a 1,000-row table, four comparisons and a 640-pixel return offset. The final local run measured 1.47 seconds for expansion and 3.12 seconds for return. Timings vary in this environment. Retain Streamlit. Rerun this check on Streamlit upgrades because scroll restoration depends on the main scroll container.
+The separate functional Chromium check in tests/scroll_check.py exercises all seven populated sections, parallel coordinates brushing and scroll restoration. Rerun it on Streamlit upgrades because scroll restoration depends on the main scroll container.
 
 Start with `metadata_review.analyse`, `Review.groupings`, `comparisons.compare` and `bars.show_comparison`. The calculation engine works at whole-table and category grain. Labels on named ID fields suggest editable entities. Row and time additivity are separate. Grouping overrides, observed populations and matching denominators drive availability. Unresolved and failed reasons are visible. All eligible comparisons are selectable, with up to four aligned at once. The first sets rank unless ordinal order applies. Peer references use the median and inclusive quartiles of defined group results.
 

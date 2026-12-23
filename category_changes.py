@@ -16,7 +16,6 @@ class CategoryChanges:
     reason: str = ""
     wholes: dict[str, float] = attribute(default_factory=dict)
     share_reasons: dict[str, str] = attribute(default_factory=dict)
-    unaligned: set[str] = attribute(default_factory=set)
     excluded: int = 0
 
     def points(self, item: str, periods: list[str], *, shares: bool = False) -> list[TimePoint]:
@@ -30,6 +29,12 @@ class CategoryChanges:
                     point = replace(point, value=point.value / self.wholes[period] * 100)
             points.append(point)
         return points
+
+    def comparable_endpoints(self, items: list[str], periods: list[str], *, shares: bool = False) -> bool:
+        pairs = [self.points(item, periods, shares=shares) for item in items]
+        complete = [pair for pair in pairs if all(point.value is not None for point in pair)]
+        return all(len({point.date for point in endpoint if point.status == "Observed"}) <= 1
+                   for endpoint in zip(*complete))
 
 
 def share_whole(points: list[TimePoint], unnamed: bool, eligible: bool) -> tuple[float | None, str]:
@@ -109,8 +114,6 @@ def category_changes(review: Review, date: str, grouping: str,
         mixed_dates = {period.start_time.isoformat() for period in stamps[stamps > 1].index}
     for period in periods:
         points = [result.points(item, [period])[0] for item in ordered]
-        if len({point.date for point in points if point.status == "Observed"}) > 1:
-            result.unaligned.add(period)
         if period in overlap:
             whole, reason = None, "The same entity contributes to multiple items this period."
         elif period in mixed_dates:

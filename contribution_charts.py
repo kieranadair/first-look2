@@ -1,7 +1,10 @@
+from math import isfinite
+
 import streamlit as st
 from streamlit_echarts import st_echarts
 
 from bars import VISIBLE_BARS, control, safe_label
+from comparisons import compare, entity_fields
 from contributions import Contribution, contributions, item_fields
 from investigation import group_labels
 from metadata_review import Review
@@ -52,38 +55,88 @@ def share_bars(review: Review, field: str, data: Contribution, key: str) -> None
         share_bars(review, child, branches[child][parent], f"{key}-{child}-{parent}")
 
 
-def treemap_nodes(data: Contribution, path: tuple[str, ...]) -> list[dict]:
+def tile_colour(value: float, low: float, high: float) -> str:
+    if low < 0 < high:
+        neutral = (244, 242, 239)
+        start, end = ((165, 77, 38), neutral) if value < 0 else (neutral, (19, 105, 95))
+        fraction = 1 - value / low if value < 0 else value / high
+    else:
+        start, end = (224, 241, 236), (23, 103, 93)
+        fraction = 0.5 if low == high else (value - low) / (high - low)
+    rgb = [round(a + (b - a) * fraction) for a, b in zip(start, end)]
+    return "#" + "".join(f"{channel:02x}" for channel in rgb)
+
+
+def treemap_nodes(data: Contribution, field: str, path: tuple[str, ...],
+                  colours: dict[str, dict[str, float]], extent: tuple[float, float]) -> list[dict]:
     labels = names(data)
     shares = data.shares
     nodes = []
     for item, value in data.values.items():
         node = {"name": safe_label(f"{labels[item]} · {shares[item]:.2f}%"), "value": value}
+        if colours:
+            colour = colours.get(field, {}).get(item)
+            node["value"] = [value, colour]
+            node["itemStyle"] = {"color": tile_colour(colour, *extent) if colour is not None else "#d5dad9"}
         if path:
             branch = data.children.get(path[0], {}).get(item)
             if branch:
-                node["children"] = treemap_nodes(branch, path[1:])
+                node["children"] = treemap_nodes(branch, path[0], path[1:], colours, extent)
         nodes.append(node)
     return nodes
 
 
-def treemap(data: Contribution, key: str) -> None:
+def treemap(review: Review, grouping: str, data: Contribution, key: str) -> None:
     fields: list[str] = []
+    items = {grouping: set(data.values)}
     layer = [data]
-    while choices := sorted({name for parent in layer for name in parent.children}):
-        field = control(key, f"level-{fields}", st.selectbox, "Show detail by", None, options=choices)
+    while levels := sorted({name for parent in layer for name in parent.children}):
+        field = control(key, f"level-{fields}", st.selectbox, "Show detail by", None, options=levels)
         fields.append(field)
         layer = [branch for parent in layer for branch in parent.children.get(field, {}).values()]
-    st.caption("Area shows contribution. Colour distinguishes groups. Percentages use the original whole.")
+        items[field] = {item for branch in layer for item in branch.values}
+    entities = set(entity_fields(review))
+    labels: dict[tuple[str, tuple[str, ...], str], str] = {}
+    scales: dict[tuple[str, tuple[str, ...], str], dict[str, dict[str, float]]] = {}
+    for field, visible in items.items():
+        for label, calc in compare(review, field, by_entity=field in entities).available.items():
+            values_at_level = {item: value for item, value in calc.values.items()
+                               if item in visible and value is not None and isfinite(value)}
+            if label != data.label and values_at_level:
+                signature = (calc.operation, calc.inputs, calc.unit)
+                labels.setdefault(signature, label)
+                scales.setdefault(signature, {})[field] = values_at_level
+    colour = control(key, "tree-colour", st.selectbox, "Colour by", None,
+                     options=[None, *labels], format_func=lambda spec: (
+                         "Group" if spec is None else f"{labels[spec]} ({spec[0]}, {spec[2]})"
+                         if list(labels.values()).count(labels[spec]) > 1 else labels[spec]
+                     )) if labels else None
+    colours = scales[colour] if colour is not None else {}
+    extent = (0.0, 0.0)
+    encoding = {}
+    if colour is not None:
+        values = [value for groups in colours.values() for value in groups.values()]
+        low, high = min(values), max(values)
+        if low < 0 < high:
+            bound = max(-low, high)
+            low, high = -bound, bound
+        extent = (low, high)
+        encoding = {"dimensions": [safe_label(data.label), safe_label(labels[colour])]}
+        legend = "Brown is negative, green is positive." if low < 0 < high else "Darker green shows a higher value."
+        st.caption(f"Colour · {labels[colour]} ({colour[2]}) · {low:,.4g} to {high:,.4g}. {legend} "
+                   "Grey indicates an unavailable colour value.")
+    st.caption("Area shows contribution. Percentages use the original whole.")
     st_echarts(options={
         "animation": False,
         "tooltip": {"renderMode": "richText"},
         "series": [{"type": "treemap", "name": safe_label(data.label),
-                    "data": treemap_nodes(data, tuple(fields)), "visibleMin": 0,
+                    "data": treemap_nodes(data, grouping, tuple(fields), colours, extent), "visibleMin": 0,
                     "width": "100%", "height": "90%", "roam": False,
                     "nodeClick": "zoomToNode", "upperLabel": {"show": True, "height": 26},
                     "itemStyle": {"gapWidth": 2, "borderWidth": 1},
-                    "color": ["#206F67", "#446487", "#955433", "#737437", "#735980"]}],
-    }, height="610px", key=f"tree-{key}-{fields}")
+                    "color": ["#206F67", "#446487", "#955433", "#737437", "#735980"],
+                    **encoding}],
+    }, height="610px", key=f"tree-{key}-{fields}-{colour}")
 
 
 def pareto(data: Contribution, key: str) -> None:
@@ -133,7 +186,7 @@ def show_contributions(review: Review) -> None:
         if mode == "Shares":
             share_bars(review, field, data, key)
         elif mode == "Treemap":
-            treemap(data, key)
+            treemap(review, field, data, key)
         else:
             pareto(data, key)
     if view.failed or view.unresolved:

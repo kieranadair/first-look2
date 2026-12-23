@@ -3,8 +3,9 @@ from math import isfinite
 
 import pandas as pd
 
+from comparisons import entity_fields, operation_scope
 from metadata_review import Review
-from time_series import FREQUENCIES, TimeSeries, calendar_clock, date_values, time_series
+from time_series import FREQUENCIES, TimeSeries, calendar_clock, date_values, time_measures, time_series
 
 
 MAX_SHIFT = 12
@@ -15,6 +16,19 @@ class SeriesSpec:
     field: str | None
     item: str | None = None
     operation: str = "value"
+
+
+def series_choices(review: Review, date: str, grouping: str | None) -> dict[str, SeriesSpec]:
+    measures = time_measures(review, date)
+    choices = {f"Value of {field}": SeriesSpec(field) for field in measures}
+    choices["Row count"] = SeriesSpec(None)
+    for field in entity_fields(review):
+        if field != grouping:
+            choices[f"Distinct count of {field}"] = SeriesSpec(field, operation="distinct")
+    for field in measures:
+        if review.get("Mean", *operation_scope(review, field, grouping)).value == "yes":
+            choices[f"Mean of {field}"] = SeriesSpec(field, operation="mean")
+    return choices
 
 
 @dataclass
