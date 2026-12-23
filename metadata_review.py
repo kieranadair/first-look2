@@ -2,6 +2,7 @@ import json
 import re
 from collections import Counter
 from dataclasses import dataclass, replace
+from itertools import product
 from typing import Callable, cast
 
 import pandas as pd
@@ -18,6 +19,10 @@ SPACE = "Space"
 SHAPE = "Value shape"
 JOINT = "Joint structure"
 CONTEXT = "Context and evidence"
+LATITUDE = {"lat", "latitude"}
+LONGITUDE = {"lon", "lng", "longitude"}
+WGS84 = "EPSG:4326"
+COUNTRY_CODES = "ISO 3166-1 alpha-3"
 FAMILIES = (OBS, VALUES, CATEGORIES, TIME, SPACE, SHAPE, JOINT, CONTEXT)
 Scope = tuple[str, ...]
 Key = tuple[str, Scope]
@@ -172,7 +177,7 @@ class Review:
                              ("year", "month", "day", "hour", "minute", "second"), "Recorded date tokens")
                 for prop in ("Date role", "Calendar", "Time zone", "Expected cadence", "Exposure"):
                     self.propose(TIME, prop, scope)
-            place = re.search(r"\b(city|state|region|country|latitude|longitude|lat|lon|postal code)\b",
+            place = re.search(r"\b(city|state|region|country|latitude|longitude|lat|lon|lng|postal code)\b",
                               col.lower().replace("_", " "))
             self.propose(SPACE, "Geography", scope, place[0] if place else None)
             if self.get("Geography", col).value:
@@ -184,8 +189,23 @@ class Review:
                     base = self.get(prop, measure)
                     self.propose(VALUES, prop, (measure, category), base.value, base.choices,
                                  "From field policy", inherited=True)
+        for pair in self.coordinate_pairs():
+            self.propose(SPACE, "CRS", pair, choices=(WGS84,),
+                         evidence="Confirm WGS 84 geographic longitude and latitude in degrees")
         self.relationships(categories, entities)
         self.time_scopes(times, categories + entities, measures, description)
+
+    def coordinate_pairs(self) -> list[tuple[str, str]]:
+        directions: tuple[list[str], list[str]] = ([], [])
+        for col in self.data:
+            if ("Minimum", (col,)) not in self.facts:
+                continue
+            geography = (self.get("Geography", col).value or "").strip().casefold()
+            if geography in LATITUDE:
+                directions[0].append(col)
+            if geography in LONGITUDE:
+                directions[1].append(col)
+        return list(product(*directions))
 
     def relationships(self, categories: list[str], entities: list[str]) -> None:
         for col in categories + entities:

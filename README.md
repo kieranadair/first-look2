@@ -154,3 +154,23 @@ two observations each and a finite combined range. The Q–Q plot, difference pl
 share linear percentile estimates. P0 and P100 are the observed minimum
 and maximum. Differences are second group minus first. Select **Whole
 table** to return to the individual distribution.
+
+## Explore geographic variation
+
+Open **Variation across space** and use **Review metadata → Space** to
+confirm the geography for the table.
+
+- **Filled areas** use the bundled Natural Earth country boundaries.
+  Set **Place context** to `ISO 3166-1 alpha-3` for a country-code field.
+  Select an identified rate, ratio, percentage or average with one
+  value per matched country, or an approved grouped calculation such as
+  a mean or per-entity ratio. Unmatched codes are listed in **Inspect
+  countries**. Countries without a value remain grey.
+- **Point maps** use numeric latitude and longitude in degrees.
+  Confirm **CRS** for the coordinate pair as `EPSG:4326` (WGS 84).
+  Select a measurement for colour. Confirmed nonnegative amounts,
+  flows, balances, stocks and measurements also use proportional circle
+  area. Coincident points stay at their supplied coordinates. Use
+  **Inspect mapped rows** to see their separate values.
+
+The maps work offline and use the [bundled boundary coverage](data/boundaries/README.md).

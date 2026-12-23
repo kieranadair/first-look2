@@ -9,6 +9,7 @@ from bars import control, show_comparison
 from contribution_charts import show_contributions
 from comparisons import compare, entity_fields
 from distribution_charts import show_measures
+from geography_charts import show_geography
 from interpretation import interpret
 from metadata_review import FAMILIES, Review, analyse
 
@@ -146,5 +147,7 @@ if section == SECTIONS[0]:
     show_categories(review)
 elif section == SECTIONS[1]:
     show_measures(review)
+elif section == SECTIONS[2]:
+    show_geography(review)
 else:
     st.info("Charts for this section are planned for a later build. You can review the table’s metadata here.")
