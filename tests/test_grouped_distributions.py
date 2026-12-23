@@ -17,8 +17,8 @@ def test_unequal_groups_compare_matching_positions_on_the_same_measure():
     assert matched[25] == (2.5, 7.5)
     assert matched[50] == (5, 15)
     assert matched[100] == (10, 30)
-    edges, percentages = view.frequencies(2)
-    assert edges == [0, 15, 30]
+    intervals, percentages = view.frequencies(2)
+    assert intervals.edges == [0, 15, 30]
     assert percentages["A"] == [100, 0]
     assert percentages["B"] == [50, 50]
     assert sum(percentages["D"]) == 100
@@ -32,9 +32,17 @@ def test_withdrawing_group_role_keeps_the_single_distribution():
     assert measures["Score"].values[-1] == 100
 
 
-def test_group_views_and_pairs_follow_metadata_review():
+def test_group_views_and_pairs_follow_metadata_review(monkeypatch):
+    import distribution_charts
+
     from streamlit.testing.v1 import AppTest
 
+    charts = {}
+
+    def capture(options, key, **kwargs):
+        charts[key] = options
+
+    monkeypatch.setattr(distribution_charts, "st_echarts", capture)
     app = AppTest.from_file("../app.py", default_timeout=60).run()
     app.sidebar.file_uploader[0].set_value(("scores.csv", SAMPLE, "text/csv")).run()
     app.sidebar.radio[0].set_value("Variation within measures").run()
@@ -60,6 +68,12 @@ def test_group_views_and_pairs_follow_metadata_review():
     app.main.checkbox[0].set_value(True).run()
     table = app.main.dataframe[0].value.set_index("Percentile")
     assert table.loc[50].tolist() == [5, 15, 10]
+    qq = charts["distribution-group-qq-Score"]
+    assert qq["xAxis"] == qq["yAxis"]
+    assert [5, 15, 50] in qq["series"][1]["data"]
+    assert [50, 10] in charts["distribution-group-difference-Score"]["series"][0]["data"]
+    strips = charts["distribution-group-strips-Score"]["series"][0]["data"]
+    assert [[5, 0, 50], [15, 1, 50]] in [strips[i:i + 2] for i in range(0, len(strips), 3)]
 
     app.sidebar.toggle[0].set_value(True).run()
     app.selectbox(key="property").select("Group · Role").run()
@@ -69,3 +83,20 @@ def test_group_views_and_pairs_follow_metadata_review():
     assert not any(widget.label == "Compare by" for widget in app.main.selectbox)
     assert [heading.value for heading in app.main.subheader] == ["Score"]
     assert app.main.radio[0].options == ["Histogram", "Frequency polygon"]
+
+
+
+def test_relative_shape_and_quantile_differences_preserve_comparison_direction():
+    review = analyse("scores.csv", b"Group,Score\nA,0\nA,10\nB,0\nB,10\nB,0\nB,10\nC,-10\nC,1000")
+    view = grouped_distributions(review, distributions(review)["Score"])["Group"]
+    _, frequencies = view.frequencies(view.pooled.default_bins)
+    assert frequencies["A"] == frequencies["B"]
+    assert sum(frequencies["B"]) == 100
+    across = view.matched_percentiles("A", "C")
+    reverse = view.matched_percentiles("C", "A")
+    assert across[0].difference == -10
+    assert across[-1].difference == 990
+    for point, swapped in zip(across, reverse, strict=True):
+        assert (point.percentile, point.first, point.second, point.difference) == (
+            swapped.percentile, swapped.second, swapped.first, -swapped.difference,
+        )

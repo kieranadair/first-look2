@@ -109,6 +109,16 @@ def distributions(review: Review) -> dict[str, Distribution]:
 PERCENTILES = (0, 1, 5, *range(10, 95, 5), 95, 99, 100)
 
 
+class PercentileMatch(NamedTuple):
+    percentile: int
+    first: float
+    second: float
+
+    @property
+    def difference(self) -> float:
+        return self.second - self.first
+
+
 @dataclass
 class GroupedDistribution:
     groups: dict[str, Distribution]
@@ -122,28 +132,39 @@ class GroupedDistribution:
         )
         return Distribution(first.field, first.unit, first.grain, observations)
 
-    @property
+    def can_compare(self, first: str, second: str) -> bool:
+        if first == second:
+            return False
+        left, right = self.groups[first].values, self.groups[second].values
+        return (len(left) >= 2 and len(right) >= 2
+                and isfinite(max(left[-1], right[-1]) - min(left[0], right[0])))
+
+    @cached_property
     def pair_groups(self) -> list[str]:
-        return [name for name, group in self.groups.items() if len(group.values) >= 2]
+        return [name for name in self.groups if any(self.can_compare(name, other) for other in self.groups)]
+
+    def pair_partners(self, first: str) -> list[str]:
+        return [name for name in self.pair_groups if self.can_compare(first, name)]
 
     def ranked_points(self, group: str) -> list[tuple[float, float, int]]:
         observations = self.groups[group].observations
         return [(100 * (rank + 0.5) / len(observations), obs.value, obs.row)
                 for rank, obs in enumerate(observations)]
 
-    def matched_percentiles(self, first: str, second: str) -> list[tuple[int, float, float]]:
+    def matched_percentiles(self, first: str, second: str) -> list[PercentileMatch]:
         positions = np.array(PERCENTILES) / 100
         left = np.quantile(self.groups[first].values, positions, method="linear")
         right = np.quantile(self.groups[second].values, positions, method="linear")
-        return list(zip(PERCENTILES, left.tolist(), right.tolist()))
+        return [PercentileMatch(p, a, b)
+                for p, a, b in zip(PERCENTILES, left.tolist(), right.tolist())]
 
-    def frequencies(self, count: int) -> tuple[list[float], dict[str, list[float]]]:
-        edges = self.pooled.intervals(count).edges
+    def frequencies(self, count: int) -> tuple[Intervals, dict[str, list[float]]]:
+        intervals = self.pooled.intervals(count)
         percentages = {}
         for name, group in self.groups.items():
-            counts, _ = np.histogram(group.values, bins=edges)
+            counts, _ = np.histogram(group.values, bins=intervals.edges)
             percentages[name] = (100 * counts / len(group.values)).tolist()
-        return edges, percentages
+        return intervals, percentages
 
 
 def grouped_distributions(review: Review, view: Distribution) -> dict[str, GroupedDistribution]:

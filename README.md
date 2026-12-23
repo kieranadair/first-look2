@@ -150,7 +150,7 @@ number of observations in its group. **Grouped boxes** use the same
 quartile and whisker convention as individual distributions.
 
 Choose **Matching percentiles** and select any two groups with at least
-two observations each. The Q–Q plot, difference plot and companion strips
+two observations each and a finite combined range. The Q–Q plot, difference plot and companion strips
 share linear percentile estimates. P0 and P100 are the observed minimum
 and maximum. Differences are second group minus first. Select **Whole
 table** to return to the individual distribution.

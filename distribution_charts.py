@@ -1,3 +1,5 @@
+from math import isfinite
+
 import streamlit as st
 from streamlit_echarts import st_echarts
 
@@ -14,7 +16,7 @@ ACCENT = "#A75029"
 def render(view: Distribution, kind: str, x_axis: dict, y_axis: dict | list,
            series: list[dict], height: int = 320, *, legend: bool = False,
            square: bool = False) -> None:
-    grid = ({"left": "center", "top": 15, "width": 240, "height": 240} if square else
+    grid = ({"left": "center", "top": 15, "width": 240, "height": 240, "outerBoundsMode": "none"} if square else
             {"containLabel": True, "left": 8, "right": 20, "top": 38 if legend else 15, "bottom": 15})
     st_echarts(options={
         "animation": False, "grid": grid,
@@ -105,7 +107,7 @@ def show_distribution(view: Distribution, total: int, groupings: dict[str, Group
     st.subheader(view.field)
     if groupings:
         grouping = control(view.field, "distribution-group", st.selectbox, "Compare by", None,
-                           options=[None, *groupings], format_func=lambda value: value or "Whole table")
+                           options=[None, *groupings], format_func=lambda value: "Whole table" if value is None else f"By {value}")
         if grouping is not None:
             show_grouping(view, grouping, groupings[grouping])
             return
@@ -148,23 +150,24 @@ def show_measures(review: Review) -> None:
         show_distribution(view, len(review.data), grouped_distributions(review, view))
 
 
-def value_axis(grouped: GroupedDistribution) -> dict:
-    low, high = grouped.pooled.values[0], grouped.pooled.values[-1]
+def value_axis(low: float, high: float) -> dict:
     if low == high:
         pad = abs(low) * 0.05 or 1
-        low, high = low - pad, high + pad
+        low = low - pad if isfinite(low - pad) else low
+        high = high + pad if isfinite(high + pad) else high
     return {"type": "value", "min": low, "max": high}
 
 
 def quantile_panels(view: Distribution, grouped: GroupedDistribution) -> None:
     st.caption("Each point is a source observation. Ascending rank is shown as (rank − 0.5) / group size.")
+    axis = value_axis(grouped.pooled.values[0], grouped.pooled.values[-1])
     columns = st.columns(2)
     for index, (name, group) in enumerate(grouped.groups.items()):
         with columns[index % 2]:
             st.text(f"{name} · n = {len(group.values):,}")
             render(view, f"group-ranks-{index}", {"type": "value", "min": 0, "max": 100,
                                                  "axisLabel": {"formatter": "{value}%"}},
-                   value_axis(grouped), [{
+                   axis, [{
                        "type": "scatter", "symbolSize": 5, "itemStyle": {"color": INK},
                        "data": grouped.ranked_points(name),
                        "dimensions": ["Rank position (%)", "Value", "Data row"],
@@ -177,11 +180,11 @@ def quantile_panels(view: Distribution, grouped: GroupedDistribution) -> None:
 def group_polygons(view: Distribution, grouping: str, grouped: GroupedDistribution) -> None:
     count = grouped.pooled.default_bins
     if grouped.pooled.max_bins > 2:
-        count = control(view.field, f"group-bins-{grouping}", st.slider, "Shared equal-width intervals",
+        count = control((view.field, grouping), "group-bins", st.slider, "Shared equal-width intervals",
                         count, min_value=2, max_value=grouped.pooled.max_bins)
-    edges, frequencies = grouped.frequencies(count)
-    midpoints = [left + (right - left) / 2 for left, right in zip(edges, edges[1:])]
-    x_axis = value_axis(grouped)
+    intervals, frequencies = grouped.frequencies(count)
+    midpoints = intervals.midpoints
+    x_axis = value_axis(grouped.pooled.values[0], grouped.pooled.values[-1])
     y_axis = {"type": "value", "min": 0, "max": 100, "axisLabel": {"formatter": "{value}%"}}
     series = [{"type": "line", "name": f"{name} (n = {len(grouped.groups[name].values):,})",
                "data": list(zip(midpoints, values)), "dimensions": ["Midpoint", "Within-group %"]}
@@ -210,10 +213,11 @@ def group_boxes(view: Distribution, grouped: GroupedDistribution) -> None:
         outside.extend([obs.value, len(names) - 1, obs.row]
                        for obs in group.observations if box.outside(obs.value))
     if unsupported:
-        st.text("No box for " + ", ".join(unsupported) + ". See Detailed quantiles for these groups.")
+        st.text("No box for " + ", ".join(unsupported) + ". A box needs at least four values "
+                "and a nonzero interquartile range. See Detailed quantiles for these groups.")
     st.caption("Boxes cover Q1–Q3 with a median line. Whiskers end at observed values within "
                "1.5 × IQR of the quartiles. Orange points lie outside the whiskers.")
-    render(view, "group-boxes", value_axis(grouped), {"type": "category", "data": names, "inverse": True}, [
+    render(view, "group-boxes", value_axis(grouped.pooled.values[0], grouped.pooled.values[-1]), {"type": "category", "data": names, "inverse": True}, [
         {"type": "boxplot", "data": boxes, "itemStyle": {"borderColor": INK}},
         {"type": "scatter", "data": outside, "itemStyle": {"color": ACCENT},
          "dimensions": ["Value", "Group", "Data row"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]}},
@@ -224,18 +228,18 @@ def compare_pair(view: Distribution, grouping: str, grouped: GroupedDistribution
     eligible = grouped.pair_groups
     selectors = st.columns(2)
     with selectors[0]:
-        first = control(view.field, f"pair-first-{grouping}", st.selectbox, "First group (X)", eligible[0],
+        first = control((view.field, grouping), "pair-first", st.selectbox, "First group (X)", eligible[0],
                         options=eligible)
     with selectors[1]:
-        others = [name for name in eligible if name != first]
-        second = control(view.field, f"pair-second-{grouping}", st.selectbox, "Second group (Y)", others[0],
+        others = grouped.pair_partners(first)
+        second = control((view.field, grouping), "pair-second", st.selectbox, "Second group (Y)", others[0],
                          options=others)
 
     points = grouped.matched_percentiles(first, second)
     st.caption(f"{first} · n = {len(grouped.groups[first].values):,}  |  "
                f"{second} · n = {len(grouped.groups[second].values):,}. "
                "Linear interpolation at shared percentiles. P0 and P100 are observed extremes.")
-    axis = value_axis(grouped)
+    axis = value_axis(min(points[0].first, points[0].second), max(points[-1].first, points[-1].second))
     low, high = axis["min"], axis["max"]
     qq, difference = st.columns(2)
     with qq:
@@ -252,7 +256,7 @@ def compare_pair(view: Distribution, grouping: str, grouped: GroupedDistribution
         render(view, "group-difference", {"type": "value", "min": 0, "max": 100,
                                           "axisLabel": {"formatter": "{value}%"}},
                {"type": "value"}, [{
-                   "type": "scatter", "data": [[p, b - a] for p, a, b in points], "itemStyle": {"color": INK},
+                   "type": "scatter", "data": [[point.percentile, point.difference] for point in points], "itemStyle": {"color": INK},
                    "dimensions": ["Percentile", "Difference"], "markLine": {"silent": True, "symbol": "none",
                    "label": {"show": False}, "data": [{"yAxis": 0}]},
                }], height=295)
@@ -270,9 +274,9 @@ def compare_pair(view: Distribution, grouping: str, grouped: GroupedDistribution
          "label": {"show": True, "position": "top", "formatter": "P{@Percentile}"},
          "labelLayout": {"hideOverlap": True}, "itemStyle": {"color": INK}},
     ], height=175)
-    if control(view.field, f"group-pair-data-{grouping}", st.checkbox, "Inspect matching percentiles", False):
+    if control((view.field, grouping), "group-pair-data", st.checkbox, "Inspect matching percentiles", False):
         st.dataframe({"Percentile": [p for p, _, _ in points], "First value": [a for _, a, _ in points],
-                      "Second value": [b for _, _, b in points], "Second − first": [b - a for _, a, b in points]},
+                      "Second value": [b for _, _, b in points], "Second − first": [point.difference for point in points]},
                      hide_index=True)
 
 
@@ -281,10 +285,17 @@ def show_grouping(view: Distribution, grouping: str, grouped: GroupedDistributio
     charts = {"Detailed quantiles": lambda: quantile_panels(view, grouped)}
     if grouped.pooled.max_bins:
         charts["Frequency polygons"] = lambda: group_polygons(view, grouping, grouped)
+    else:
+        st.caption("Frequency polygons need a range that can be divided into distinct intervals.")
     if any(group.box for group in grouped.groups.values()):
         charts["Grouped boxes"] = lambda: group_boxes(view, grouped)
-    if len(grouped.pair_groups) >= 2:
+    else:
+        st.caption("Boxes need at least four values and a nonzero interquartile range within a group.")
+    if grouped.pair_groups:
         charts["Matching percentiles"] = lambda: compare_pair(view, grouping, grouped)
-    mode = control(view.field, f"group-chart-{grouping}", st.radio, "Grouped view", "Detailed quantiles",
+    else:
+        st.caption("Matching percentiles need two groups with at least two observations each "
+                   "and a finite combined range.")
+    mode = control((view.field, grouping), "group-chart", st.radio, "Grouped view", "Detailed quantiles",
                    options=list(charts), horizontal=True)
     charts[mode]()
