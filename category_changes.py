@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field as attribute, replace
 from math import fsum, isfinite
 
-from comparisons import operation_scope
+from comparisons import entity_fields, operation_scope
 from metadata_review import Review
 from time_series import FREQUENCIES, TimePoint, date_values, item_fields, time_measures, time_series
 
@@ -16,6 +16,8 @@ class CategoryChanges:
     reason: str = ""
     wholes: dict[str, float] = attribute(default_factory=dict)
     share_reasons: dict[str, str] = attribute(default_factory=dict)
+    unaligned: set[str] = attribute(default_factory=set)
+    excluded: int = 0
 
     def points(self, item: str, periods: list[str], *, shares: bool = False) -> list[TimePoint]:
         points = []
@@ -32,7 +34,7 @@ class CategoryChanges:
 
 def share_whole(points: list[TimePoint], unnamed: bool, eligible: bool) -> tuple[float | None, str]:
     if not eligible:
-        return None, "Shares need a row count or an additive total across items."
+        return None, "Shares need counts or an additive total across items."
     if unnamed:
         return None, "Some dated rows have no item identity."
     if any(p.value is None and p.status not in ("Absent", "Absent from table") for p in points):
@@ -50,48 +52,68 @@ def share_whole(points: list[TimePoint], unnamed: bool, eligible: bool) -> tuple
 
 
 def category_changes(review: Review, date: str, grouping: str,
-                     field: str | None = None, grain: str | None = None) -> CategoryChanges:
+                     field: str | None = None, grain: str | None = None, *,
+                     operation: str = "value") -> CategoryChanges:
     if grouping not in item_fields(review):
         return CategoryChanges(reason="Select a reviewed category or identified entity.")
-    if field is not None and field not in time_measures(review, date):
-        return CategoryChanges(reason="Select a reviewed numeric measurement.")
-    labels = set(review.data[grouping].dropna())
-    ordered = [label for label in review.order(grouping) if label in labels]
-    ordered.extend(sorted(labels.difference(ordered)))
-    if len(ordered) < 2:
-        return CategoryChanges(reason="Category changes need at least two identified items.")
     if review.get("Role", date).value != "time":
         return CategoryChanges(reason="Select a reviewed time field.")
     try:
         dates = date_values(review, date)
     except (ValueError, TypeError, KeyError, AttributeError):
         return CategoryChanges(reason="The time zone or recorded date format is unsupported.")
+    excluded = int(dates.isna().sum())
+    groups = review.data[grouping]
+    labels = set(groups[dates.notna()].dropna())
+    ordered = [label for label in review.order(grouping) if label in labels]
+    ordered.extend(sorted(labels.difference(ordered)))
+    if len(ordered) < 2:
+        return CategoryChanges(reason="Category changes need at least two identified items with usable dates.",
+                               excluded=excluded)
     views = {item: time_series(review, date, grouping, item, field, grain,
-                              source_dates=dates, keep_period_coverage=True) for item in ordered}
+                              source_dates=dates, keep_period_coverage=True, operation=operation)
+             for item in ordered}
     reference = next((view for view in views.values() if view.grain), None)
     if reference is None or not reference.grain:
         reason = next((view.reason for view in views.values() if view.reason), "")
-        return CategoryChanges(reason=reason or "Establish a reviewed period calculation before comparing endpoints.")
+        return CategoryChanges(reason=reason or "Establish a reviewed period calculation before comparing endpoints.",
+                               excluded=excluded)
 
     periods = [point.period or point.date for point in reference.points]
     result = CategoryChanges(periods, {
         item: {point.period or point.date: point for point in view.points} if view.grain else {}
         for item, view in views.items()
-    }, reference.grains, reference.grain, reference.unit)
+    }, reference.grains, reference.grain, reference.unit, excluded=excluded)
     if not any(point.value is not None for item in result.items.values() for point in item.values()):
         result.reason = "No usable values at this grain. Review period coverage or choose another period."
     scope = (date, grouping) + ((field,) if field is not None else ())
-    eligible = field is None or (
+    distinct = operation == "distinct"
+    eligible = distinct or field is None or (operation == "value" and
         review.get("Process", *scope).value in ("event", "flow")
         and review.get("Add across rows", field).value == "yes"
         and review.get("Add across rows", *operation_scope(review, field, grouping)).value == "yes"
     )
     clock = dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
-    unnamed = {period.start_time.isoformat() for period in
-               clock[review.data[grouping].isna()].dt.to_period(FREQUENCIES[reference.grain]).dropna()}
+    buckets = clock.dt.to_period(FREQUENCIES[reference.grain])
+    unnamed = {period.start_time.isoformat() for period in buckets[groups.isna()].dropna()}
+    overlap = set()
+    if distinct and field is not None:
+        memberships = groups.groupby([buckets, review.data[field]]).nunique()
+        overlap = {period.start_time.isoformat() for period, _ in memberships[memberships > 1].index}
+    mixed_dates = set()
+    if eligible and operation == "value" and field is not None and review.get("Add across time", field).value != "yes":
+        stamps = dates.groupby(buckets).nunique()
+        mixed_dates = {period.start_time.isoformat() for period in stamps[stamps > 1].index}
     for period in periods:
         points = [result.points(item, [period])[0] for item in ordered]
-        whole, reason = share_whole(points, period in unnamed, eligible)
+        if len({point.date for point in points if point.status == "Observed"}) > 1:
+            result.unaligned.add(period)
+        if period in overlap:
+            whole, reason = None, "The same entity contributes to multiple items this period."
+        elif period in mixed_dates:
+            whole, reason = None, "Combining these contributions needs time additivity."
+        else:
+            whole, reason = share_whole(points, period in unnamed, eligible)
         if whole is not None:
             result.wholes[period] = whole
         else:

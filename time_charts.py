@@ -1,11 +1,9 @@
-import re
-
 import streamlit as st
 from streamlit_echarts import st_echarts
 
 from bars import control
 from metadata_review import Review
-from time_series import item_fields, time_measures, time_series
+from time_series import chart_date, item_fields, time_measures, time_series
 
 
 @st.fragment
@@ -47,8 +45,7 @@ def show_time(review: Review) -> None:
                    "Open markers indicate confirmed zero activity. The first and last periods may be partial.")
     else:
         st.caption(f"{view.unit} · Recorded time positions. Times with an offset are displayed in UTC.")
-    values = [[point.date if re.search(r"[+-]\d{2}:\d{2}$", point.date) else point.date + "Z",
-               point.value, point.status] for point in view.points]
+    values = [[chart_date(point.date), point.value, point.status] for point in view.points]
     series: list[dict] = [{"type": "line" if view.mode == "line" else "scatter",
                "data": values, "symbolSize": 7, "connectNulls": False, "showSymbol": True,
                "dimensions": ["Date", "Value", "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]},

@@ -211,9 +211,17 @@ time**, then select a reviewed date, item field and measure. The selected
 start and end periods are shared by every item. An item with only one
 usable endpoint keeps its dot. A missing interior period breaks the
 trajectory without breaking a supported endpoint comparison.
+Recorded snapshots taken on different dates within an endpoint period
+appear as dots. The trajectory keeps their recorded dates.
+
+Available measures include period row and distinct-entity counts,
+reviewed numeric values and approved observation means. Means use
+the valid observations in each native period.
 
 For **Share of period whole**, each period uses all of its dated
-contributors. Filtering visible items leaves those wholes intact.
+contributors. A distinct count supports shares when each entity
+belongs to a single item in that period. Filtering visible items leaves
+the wholes intact.
 An unsupported share can interrupt a trajectory even when both endpoint
 shares are available. Switch to **Actual values** to see the underlying
 series and use **Inspect coverage and period wholes** for the reasons.
