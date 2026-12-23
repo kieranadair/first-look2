@@ -34,6 +34,9 @@ def test_bike_sharing_needs_spatial_reference_before_points_appear():
     unresolved = geography(review)
     assert not unresolved.points
     assert "Confirm the coordinate reference system" in " ".join(unresolved.reasons)
+    review.amend("CRS", ("lat", "lon"), "EPSG:4326", "Model", "Coordinate header guess")
+    review.refresh()
+    assert not geography(review).points
     review.correct("CRS", ("lat", "lon"), "EPSG:4326")
     view = geography(review).points["lat", "lon"]
     assert view.coordinates[1] == (-77.119089484, 38.803388238)
@@ -55,7 +58,7 @@ def test_bike_map_appears_after_correcting_coordinate_metadata():
     app.sidebar.toggle[0].set_value(True).run()
     next(widget for widget in app.selectbox if widget.label == "Review").select("Space").run()
     app.selectbox(key="property").select("lat × lon · CRS").run()
-    next(widget for widget in app.selectbox if widget.label == "CRS").select("EPSG:4326")
+    next(widget for widget in app.text_input if widget.label == "CRS").set_value("EPSG:4326")
     app.button[0].click().run()
     assert [heading.value for heading in app.main.subheader] == ["Point map · lat × lon"]
     next(widget for widget in app.selectbox if widget.label == "Encode points by").select("current_range_meters").run()
@@ -88,3 +91,25 @@ def test_established_area_map_shows_values_and_unmatched_codes():
     assert unmatched["Unmatched code"].tolist() == ["XXX"]
     assert mapped.set_index("Country code")["Value of Rate"].to_dict() == {"CAN": 10, "USA": 20}
     assert not app.exception
+
+
+
+def test_area_values_use_approved_grouped_calculations_and_common_periods():
+    data = b"Country,Date,Rate,Score\nCAN,2024-01-01,10,2\nCAN,2024-01-01,,4\nUSA,2025-01-01,20,6"
+    review = analyse("places.csv", data)
+    review.correct("Role", ("Country",), "category")
+    review.correct("Place context", ("Country",), "ISO 3166-1 alpha-3")
+    review.correct("Quantity kind", ("Rate",), "rate")
+    review.correct("Mean", ("Score", "Country"), "yes")
+    area = geography(review).areas["Country"]
+    assert "Rate" not in area.measures
+    assert area.measures["Mean Score"].values == {"CAN": 3, "USA": 6}
+
+
+def test_all_unmatched_country_codes_remain_inspectable():
+    review = analyse("countries.csv", b"Country,Rate\nXXX,2\nXXX,4\n,5")
+    review.correct("Place context", ("Country",), "ISO 3166-1 alpha-3")
+    area = geography(review).areas["Country"]
+    assert not area.measures
+    assert area.missing == 1
+    assert area.unmatched == {"XXX": 2}

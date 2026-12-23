@@ -15,7 +15,7 @@ from metadata_review import COUNTRY_CODES, LATITUDE, LONGITUDE, WGS84, Review
 
 BOUNDARY_SOURCE = "Natural Earth 1:110m · v5.1.2"
 NORMALISED = {"rate", "ratio", "percentage", "average"}
-SIZE_KINDS = {"amount", "flow", "balance", "stock", "measurement"}
+SIZE_KINDS = {"amount", "flow", "balance", "stock"}
 Key = TypeVar("Key", int, str)
 
 
@@ -56,6 +56,7 @@ class Geography:
 def area_measures(review: Review, location: str, keys: list[str],
                   measures: dict[str, Distribution]) -> dict[str, MapMeasure[str]]:
     result = {}
+    dates = [col for col in review.data if review.get("Role", col).value == "time"]
     for name, measure in measures.items():
         if review.get("Quantity kind", name).value not in NORMALISED:
             continue
@@ -63,7 +64,9 @@ def area_measures(review: Review, location: str, keys: list[str],
         for obs in measure.observations:
             if code := keys[obs.row - 1]:
                 grouped[code].append(obs.value)
-        if grouped and all(len(values) == 1 for values in grouped.values()):
+        rows = [obs.row - 1 for obs in measure.observations if keys[obs.row - 1]]
+        same_period = all(review.data[date].iloc[rows].nunique(dropna=False) <= 1 for date in dates)
+        if grouped and same_period and all(len(values) == 1 for values in grouped.values()):
             result[name] = MapMeasure(measure.unit, {code: values[0] for code, values in grouped.items()})
     labels = {label: key for label, key in zip(review.data[location], keys) if key}
     # Aliases would require regrouping source rows before computing a combined value.
@@ -76,14 +79,18 @@ def area_measures(review: Review, location: str, keys: list[str],
             values = {labels[label]: value for label, value in calculation.values.items()
                       if label in labels and value is not None and isfinite(value)}
             if values:
-                label = f"{name} ({calculation.operation})" if name in result else name
+                label = name
+                suffix = 2
+                while label in result:
+                    label = f"{name} ({suffix})"
+                    suffix += 1
                 result[label] = MapMeasure(calculation.unit, values)
     return result
 
 
 def add_areas(result: Geography, review: Review, location: str, measures: dict[str, Distribution]) -> None:
-    context = (review.get("Place context", location).value or "").strip()
-    if context.casefold() != COUNTRY_CODES.casefold():
+    context = review.get("Place context", location)
+    if context.status != "Supplied" or (context.value or "").strip().casefold() != COUNTRY_CODES.casefold():
         result.reasons.append(f"{location} · Confirm {COUNTRY_CODES} in Place context for bundled country boundaries.")
         return
     codes = {f["properties"]["name"] for f in country_boundaries()["features"]
@@ -93,13 +100,14 @@ def add_areas(result: Geography, review: Review, location: str, measures: dict[s
     keys = [code if code in codes else "" for code in labels]
     unmatched = dict(Counter(code for code in labels if code and code not in codes))
     if not any(keys):
+        result.areas[location] = Areas({}, unmatched, labels.count(""))
         result.reasons.append(f"{location} · No country identifiers match the bundled boundaries.")
         return
     values = area_measures(review, location, keys, measures)
     result.areas[location] = Areas(values, unmatched, labels.count(""))
     if not values:
         result.reasons.append(f"{location} · Filled areas need a comparable rate, ratio, percentage or "
-                              "average with one value per country, or an approved normalised calculation.")
+                              "average with one value per country at a common period, or an approved normalised calculation.")
 
 
 def add_points(result: Geography, review: Review, latitude: str, longitude: str,
@@ -107,8 +115,11 @@ def add_points(result: Geography, review: Review, latitude: str, longitude: str,
     scope = (latitude, longitude)
     crs = review.get("CRS", *scope)
     name = f"{latitude} × {longitude}"
-    if crs.value != WGS84:
-        result.reasons.append(f"{name} · Confirm the coordinate reference system ({WGS84}) in metadata review.")
+    if crs.status != "Supplied":
+        result.reasons.append(f"{name} · Confirm the coordinate reference system for this pair in metadata review.")
+        return
+    if (crs.value or "").strip().upper() != WGS84:
+        result.reasons.append(f"{name} · CRS {crs.value} is unsupported. Point maps use {WGS84} (WGS 84).")
         return
     lat = pd.to_numeric(review.data[latitude], errors="coerce")
     lon = pd.to_numeric(review.data[longitude], errors="coerce")
@@ -124,14 +135,15 @@ def add_points(result: Geography, review: Review, latitude: str, longitude: str,
         if not values:
             continue
         mapped[field] = MapMeasure(measure.unit, values)
-        if min(values.values()) >= 0 and review.get("Quantity kind", field).value in SIZE_KINDS:
+        if (min(values.values()) >= 0 and review.get("Quantity kind", field).value in SIZE_KINDS
+                and review.get("Valid domain", field).value != "signed"):
             sized.add(field)
     result.points[scope] = Points(coordinates, mapped, sized, len(review.data) - len(coordinates))
 
 
 def geography(review: Review) -> Geography:
     result = Geography()
-    roles = {col: (review.get("Geography", col).value or "").strip().casefold() for col in review.data}
+    roles = {col: review.geographic_role(col) for col in review.data}
     if not any(roles.values()):
         return result
     measures = {col: view for col, view in distributions(review).items() if not roles[col]}

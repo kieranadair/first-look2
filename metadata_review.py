@@ -23,6 +23,8 @@ LATITUDE = {"lat", "latitude"}
 LONGITUDE = {"lon", "lng", "longitude"}
 WGS84 = "EPSG:4326"
 COUNTRY_CODES = "ISO 3166-1 alpha-3"
+GEOGRAPHIC_HEADERS = LATITUDE | LONGITUDE | {"city", "state", "region", "country", "postal code"}
+GEOGRAPHIC_HEADER = re.compile(r"\b(?:" + "|".join(sorted(GEOGRAPHIC_HEADERS, key=lambda word: (-len(word), word))) + r")\b")
 FAMILIES = (OBS, VALUES, CATEGORIES, TIME, SPACE, SHAPE, JOINT, CONTEXT)
 Scope = tuple[str, ...]
 Key = tuple[str, Scope]
@@ -177,11 +179,11 @@ class Review:
                              ("year", "month", "day", "hour", "minute", "second"), "Recorded date tokens")
                 for prop in ("Date role", "Calendar", "Time zone", "Expected cadence", "Exposure"):
                     self.propose(TIME, prop, scope)
-            place = re.search(r"\b(city|state|region|country|latitude|longitude|lat|lon|lng|postal code)\b",
-                              col.lower().replace("_", " "))
+            place = GEOGRAPHIC_HEADER.search(col.lower().replace("_", " "))
             self.propose(SPACE, "Geography", scope, place[0] if place else None)
-            if self.get("Geography", col).value:
-                for prop in ("Place context", "CRS", "Boundary source and match"):
+            geo_role = self.geographic_role(col)
+            if geo_role and geo_role not in LATITUDE | LONGITUDE:
+                for prop in ("Place context", "Boundary source and match"):
                     self.propose(SPACE, prop, scope)
         for measure in measures:
             for category in categories:
@@ -190,22 +192,25 @@ class Review:
                     self.propose(VALUES, prop, (measure, category), base.value, base.choices,
                                  "From field policy", inherited=True)
         for pair in self.coordinate_pairs():
-            self.propose(SPACE, "CRS", pair, choices=(WGS84,),
+            self.propose(SPACE, "CRS", pair,
                          evidence="Confirm WGS 84 geographic longitude and latitude in degrees")
         self.relationships(categories, entities)
         self.time_scopes(times, categories + entities, measures, description)
 
+    def geographic_role(self, col: str) -> str:
+        return (self.get("Geography", col).value or "").strip().casefold()
+
     def coordinate_pairs(self) -> list[tuple[str, str]]:
-        directions: tuple[list[str], list[str]] = ([], [])
+        latitudes, longitudes = [], []
         for col in self.data:
             if ("Minimum", (col,)) not in self.facts:
                 continue
-            geography = (self.get("Geography", col).value or "").strip().casefold()
-            if geography in LATITUDE:
-                directions[0].append(col)
-            if geography in LONGITUDE:
-                directions[1].append(col)
-        return list(product(*directions))
+            role = self.geographic_role(col)
+            if role in LATITUDE:
+                latitudes.append(col)
+            if role in LONGITUDE:
+                longitudes.append(col)
+        return list(product(latitudes, longitudes))
 
     def relationships(self, categories: list[str], entities: list[str]) -> None:
         for col in categories + entities:
