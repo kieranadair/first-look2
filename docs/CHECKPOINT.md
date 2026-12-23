@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Cycles and dense time series implemented.** [#22](https://github.com/kieranadair/first-look2/issues/22) adds T09–T12 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#23 — Explore quantitative relationships](https://github.com/kieranadair/first-look2/issues/23). Use GitHub’s native blockers for subsequent tickets.
+**Quantitative relationships implemented.** [#23](https://github.com/kieranadair/first-look2/issues/23) adds R01–R05 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#24 — Compare categorical combinations](https://github.com/kieranadair/first-look2/issues/24). Use GitHub’s native blockers for subsequent tickets.
+
+See relationships.py and relationship_charts.py for paired observations, reviewed entity keys, shared group-panel scales and optional overlays. Exclude pairs with incompatible grains or conflicting entity measurements. Eligible transforms preserve the paired population. Least squares, explicit omissions ranked by Cook’s distance and a tricube-weighted local linear smooth each have their own support criteria. Source values remain inspectable. See the [relationship controls](../README.md#explore-quantitative-relationships).
 
 See time_patterns.py and time_pattern_charts.py. Recurring positions average usable periods equally and preserve gaps in each group’s chronological progression. Heatmaps use the recorded hour by date or day by month, with coverage states and a fixed scale across windows. Horizon rows fold three signed bands around each series mean. Axis positions and source dates remain available. The Hospital ER test reconciles hourly counts to all 9,216 records. Call Center’s date-only precision withholds hourly views. See the [time pattern controls](../README.md#explore-cycles-and-dense-periods).
 

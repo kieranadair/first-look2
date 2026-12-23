@@ -170,6 +170,8 @@ class Review:
                     "average", "score", "measurement",
                 ))
                 self.propose(VALUES, "Ratio components", scope, evidence="Numerator / Denominator")
+                self.propose(VALUES, "Measurement key", scope,
+                             evidence="Identifier column for a measure recorded once per entity. Leave open for source rows.")
                 self.propose(VALUES, "Meaningful zero", scope, choices=("yes", "no"),
                              evidence="Whether ratios to a baseline are meaningful in the supplied units")
                 for prop in ("Repeated aggregate", "Add across rows", "Add across time", "Mean"):
