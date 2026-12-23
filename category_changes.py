@@ -51,6 +51,14 @@ def share_whole(points: list[TimePoint], unnamed: bool, eligible: bool) -> tuple
     return whole, ""
 
 
+def share_eligible(review: Review, date: str, grouping: str, field: str | None, operation: str) -> bool:
+    if field is None or operation == "distinct":
+        return True
+    return (operation == "value" and review.get("Process", date, grouping, field).value in ("event", "flow")
+            and review.get("Add across rows", field).value == "yes"
+            and review.get("Add across rows", *operation_scope(review, field, grouping)).value == "yes")
+
+
 def category_changes(review: Review, date: str, grouping: str,
                      field: str | None = None, grain: str | None = None, *,
                      operation: str = "value") -> CategoryChanges:
@@ -86,13 +94,8 @@ def category_changes(review: Review, date: str, grouping: str,
     }, reference.grains, reference.grain, reference.unit, excluded=excluded)
     if not any(point.value is not None for item in result.items.values() for point in item.values()):
         result.reason = "No usable values at this grain. Review period coverage or choose another period."
-    scope = (date, grouping) + ((field,) if field is not None else ())
     distinct = operation == "distinct"
-    eligible = distinct or field is None or (operation == "value" and
-        review.get("Process", *scope).value in ("event", "flow")
-        and review.get("Add across rows", field).value == "yes"
-        and review.get("Add across rows", *operation_scope(review, field, grouping)).value == "yes"
-    )
+    eligible = share_eligible(review, date, grouping, field, operation)
     clock = dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
     buckets = clock.dt.to_period(FREQUENCIES[reference.grain])
     unnamed = {period.start_time.isoformat() for period in buckets[groups.isna()].dropna()}

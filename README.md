@@ -219,6 +219,27 @@ has fewer than four valid values or covers a partial reporting period.
 **Inspect period samples** shows the observation counts. For longer
 comparisons, **Periods shown** changes the date range across all panels.
 
+### Compare multiple time series
+
+Under **Variation through time**, turn on **Compare multiple time
+series** and select measures or items. The panels share one time axis
+and zoom, with independent value scales. A shared value scale is
+available for compatible units and quantities.
+
+- **Index to 100** uses a named common date where each selected series
+  has a positive baseline value and a meaningful zero. Each series is
+  expressed relative to its own value on that date.
+- **Share of period whole** uses the full eligible whole in each period.
+  The selected items determine which lines are visible.
+- **Lead or lag** shifts a series by up to 12 calendar periods when at
+  least three usable pairs remain. Hover to see the original date.
+- **Constant prices** uses a reviewed nominal monetary measure, an
+  applicable price-index column, its source and geography, and a named
+  price reference period. Set these in metadata review. Rates use the
+  source index at the selected native cadence. Missing or conflicting
+  prices leave a gap in the adjusted line. The nominal line stays
+  available.
+
 ### Compare category changes over time
 
 Under **Variation within categories**, choose **Compare changes over

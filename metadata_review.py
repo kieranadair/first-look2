@@ -170,6 +170,8 @@ class Review:
                     "average", "score", "measurement",
                 ))
                 self.propose(VALUES, "Ratio components", scope, evidence="Numerator / Denominator")
+                self.propose(VALUES, "Meaningful zero", scope, choices=("yes", "no"),
+                             evidence="Whether ratios to a baseline are meaningful in the supplied units")
                 for prop in ("Repeated aggregate", "Add across rows", "Add across time", "Mean"):
                     self.propose(VALUES, prop, scope, choices=("yes", "no"))
             elif role == "time":
@@ -191,6 +193,17 @@ class Review:
                 for prop in ("Place context", "Boundary source and match"):
                     self.propose(SPACE, prop, scope)
         for measure in measures:
+            unit = self.get("Unit", measure).value or ""
+            kind = self.get("Quantity kind", measure).value
+            if re.fullmatch(r"[A-Z]{3}", unit) and kind in ("amount", "flow", "balance", "stock"):
+                self.propose(VALUES, "Price basis", (measure,), choices=("nominal", "constant"))
+                for time in times:
+                    indexes = tuple(field for field in measures if field != measure)
+                    if indexes:
+                        self.propose(TIME, "Price index", (time, measure), choices=indexes,
+                                     evidence="Column supplying the applicable price index for each period")
+                        self.propose(TIME, "Price index source and geography", (time, measure),
+                                     evidence="Name the index source and the geography it represents")
             for category in categories:
                 for prop in ("Add across rows", "Mean"):
                     base = self.get(prop, measure)

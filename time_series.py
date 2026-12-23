@@ -27,6 +27,7 @@ class TimePoint:
     value: float | None
     status: str
     period: str | None = None
+    source_date: str | None = None
 
 
 @dataclass

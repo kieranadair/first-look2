@@ -12,6 +12,7 @@ from comparisons import compare, entity_fields
 from distribution_charts import show_measures
 from geography_charts import show_geography
 from temporal_charts import show_grouped_period_distributions
+from time_comparison_charts import show_time_comparison
 from time_charts import show_time
 from interpretation import interpret
 from metadata_review import FAMILIES, Review, analyse
@@ -170,5 +171,8 @@ elif section == SECTIONS[2]:
     show_geography(review)
 elif section == SECTIONS[3]:
     show_time(review)
+    if (any(review.get("Role", field).value == "time" for field in review.data)
+            and control("time", "comparison", st.toggle, "Compare multiple time series", False)):
+        show_time_comparison(review)
 else:
     st.info("Charts for this section are planned for a later build. You can review the table’s metadata here.")
