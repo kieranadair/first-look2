@@ -139,3 +139,18 @@ Equal values alone do not imply a repeated aggregate.
   within 1.5 IQR of the box. Hiding outside points affects only this strip.
 - **Inspect ranks and intervals** shows one-based source data row numbers,
   ranks, measured values and interval counts.
+
+### Compare groups
+
+Choose a category under **Compare by** on a measurement. Groups contain
+finite source values with a known category. **Detailed quantiles** show
+each observation at the proportional rank (rank − 0.5) / group size.
+**Frequency polygons** use common intervals and divide each count by the
+number of observations in its group. **Grouped boxes** use the same
+quartile and whisker convention as individual distributions.
+
+Choose **Matching percentiles** and select any two groups with at least
+two observations each. The Q–Q plot, difference plot and companion strips
+share linear percentile estimates. P0 and P100 are the observed minimum
+and maximum. Differences are second group minus first. Select **Whole
+table** to return to the individual distribution.

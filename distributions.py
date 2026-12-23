@@ -104,3 +104,61 @@ def distributions(review: Review) -> dict[str, Distribution]:
             observations.sort(key=lambda item: item.value)
             result[field] = Distribution(field, unit, grain, observations)
     return result
+
+
+PERCENTILES = (0, 1, 5, *range(10, 95, 5), 95, 99, 100)
+
+
+@dataclass
+class GroupedDistribution:
+    groups: dict[str, Distribution]
+
+    @cached_property
+    def pooled(self) -> Distribution:
+        first = next(iter(self.groups.values()))
+        observations = sorted(
+            (obs for group in self.groups.values() for obs in group.observations),
+            key=lambda obs: obs.value,
+        )
+        return Distribution(first.field, first.unit, first.grain, observations)
+
+    @property
+    def pair_groups(self) -> list[str]:
+        return [name for name, group in self.groups.items() if len(group.values) >= 2]
+
+    def ranked_points(self, group: str) -> list[tuple[float, float, int]]:
+        observations = self.groups[group].observations
+        return [(100 * (rank + 0.5) / len(observations), obs.value, obs.row)
+                for rank, obs in enumerate(observations)]
+
+    def matched_percentiles(self, first: str, second: str) -> list[tuple[int, float, float]]:
+        positions = np.array(PERCENTILES) / 100
+        left = np.quantile(self.groups[first].values, positions, method="linear")
+        right = np.quantile(self.groups[second].values, positions, method="linear")
+        return list(zip(PERCENTILES, left.tolist(), right.tolist()))
+
+    def frequencies(self, count: int) -> tuple[list[float], dict[str, list[float]]]:
+        edges = self.pooled.intervals(count).edges
+        percentages = {}
+        for name, group in self.groups.items():
+            counts, _ = np.histogram(group.values, bins=edges)
+            percentages[name] = (100 * counts / len(group.values)).tolist()
+        return edges, percentages
+
+
+def grouped_distributions(review: Review, view: Distribution) -> dict[str, GroupedDistribution]:
+    result = {}
+    for field in review.groupings():
+        labels = review.data[field].fillna("").tolist()
+        groups: dict[str, Distribution] = {}
+        for obs in view.observations:
+            label = labels[obs.row - 1]
+            if not label:
+                continue
+            if label not in groups:
+                groups[label] = Distribution(view.field, view.unit, view.grain, [])
+            groups[label].observations.append(obs)
+        if len(groups) >= 2:
+            order = review.order(field) or tuple(sorted(groups))
+            result[field] = GroupedDistribution({label: groups[label] for label in order if label in groups})
+    return result
