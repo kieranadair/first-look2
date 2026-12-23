@@ -174,3 +174,25 @@ confirm the geography for the table.
   **Inspect mapped rows** to see their separate values.
 
 The maps work offline and use the [bundled boundary coverage](data/boundaries/README.md).
+
+## Explore time series
+
+Open **Variation through time**, choose a date field and measure, and
+optionally select an item from a reviewed category or identified entity.
+Use **Review metadata → Time** to establish the date role, expected
+cadence and observation process. The calendar defaults to Gregorian.
+Unknown or irregular cadence leaves dated readings as unconnected dots.
+A single-date table has no trend.
+
+Event and flow counts can be grouped into periods. Totals require
+approved additivity where observations are combined. Snapshot balances
+and rates stay at their supported grain. **Period** offers coarser
+choices for counts and time-additive totals. Coarser periods with
+unknown constituent periods stay incomplete.
+
+In **Inspect period coverage**, **Observed** includes recorded zeros.
+**Explicit null** means a row exists without a valid value. **Absent**
+means there was no row for that item in the period. Only a count or
+supported total can show an absent period as **Zero activity**, when the
+reviewed **Absence** property permits it. The date range comes from the
+table's observed dates. Generated periods are labels for coverage.

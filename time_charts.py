@@ -1,0 +1,72 @@
+import re
+
+import streamlit as st
+from streamlit_echarts import st_echarts
+
+from bars import control
+from metadata_review import Review
+from time_series import item_fields, time_measures, time_series
+
+
+@st.fragment
+def show_time(review: Review) -> None:
+    dates = [name for name in review.data if review.get("Role", name).value == "time"]
+    if not dates:
+        st.info("No time field is established. Check field roles in metadata review.")
+        return
+    date = control("time", "date", st.selectbox, "Date field", dates[0], options=dates)
+    grouping = control(date, "time-grouping", st.selectbox, "Identify items by", None,
+                       options=[None, *item_fields(review)],
+                       format_func=lambda name: "Whole table" if name is None else f"By {name}")
+    item = None
+    if grouping:
+        labels = set(review.data[grouping].dropna())
+        options = [label for label in review.order(grouping) if label in labels]
+        options.extend(sorted(labels.difference(options)))
+        if not options:
+            st.info("The item field has no observed identities.")
+            return
+        item = control((date, grouping), "time-item", st.selectbox, "Item", options[0], options=options)
+    measures = time_measures(review, date)
+    measure = control((date, grouping), "time-measure", st.selectbox, "Measure", measures[0] if measures else None,
+                      options=[*measures, None], format_func=lambda name: "Row count" if name is None else f"Value of {name}")
+    view = time_series(review, date, grouping, item, measure)
+    if len(view.grains) > 1:
+        grain = control((date, grouping, measure), "time-grain", st.selectbox, "Period", view.grains[0],
+                        options=list(view.grains), format_func=str.capitalize)
+        if grain != view.grain:
+            view = time_series(review, date, grouping, item, measure, grain)
+    if view.reason:
+        st.info(view.reason)
+    if view.excluded:
+        st.caption(f"{view.excluded:,} rows for this item have missing or unusable dates.")
+    if view.mode == "none" and not view.points:
+        return
+    if view.grain:
+        st.caption(f"{view.unit} · {view.grain.capitalize()} periods. Gaps break the line. "
+                   "Open markers indicate confirmed zero activity. The first and last periods may be partial.")
+    else:
+        st.caption(f"{view.unit} · Recorded time positions. Times with an offset are displayed in UTC.")
+    values = [[point.date if re.search(r"[+-]\d{2}:\d{2}$", point.date) else point.date + "Z",
+               point.value, point.status] for point in view.points]
+    series: list[dict] = [{"type": "line" if view.mode == "line" else "scatter",
+               "data": values, "symbolSize": 7, "connectNulls": False, "showSymbol": True,
+               "dimensions": ["Date", "Value", "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]},
+               "itemStyle": {"color": "#206F67"}}]
+    zeros = [row for row in values if row[2] == "Zero activity"]
+    if zeros:
+        series.append({"type": "scatter", "data": zeros, "symbol": "emptyCircle", "symbolSize": 9, "z": 5,
+                       "dimensions": ["Date", "Value", "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]},
+                       "itemStyle": {"color": "#206F67"}})
+        series[0]["data"] = [{"value": row, "symbol": "none"} if row[2] == "Zero activity" else row for row in values]
+    if view.mode != "none":
+        st_echarts({
+            "animation": False, "useUTC": True,
+            "grid": {"left": 8, "right": 25, "top": 25, "bottom": 42, "containLabel": True},
+            "xAxis": {"type": "time"}, "yAxis": {"type": "value", "scale": True},
+            "tooltip": {"renderMode": "richText"},
+            "dataZoom": [{"type": "slider", "filterMode": "none"}], "series": series,
+        }, height="390px", key=f"time-chart-{(date, grouping, item, measure, view.grain)!r}")
+    if control((date, grouping, item, measure), "time-data", st.checkbox, "Inspect period coverage", False):
+        st.dataframe({"Date": [point.date for point in view.points], "Value": [point.value for point in view.points],
+                      "Coverage": [point.status for point in view.points]}, hide_index=True)

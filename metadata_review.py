@@ -177,7 +177,13 @@ class Review:
                 precision = self.get("Recorded precision", col).value
                 self.propose(TIME, "Precision", scope, precision,
                              ("year", "month", "day", "hour", "minute", "second"), "Recorded date tokens")
-                for prop in ("Date role", "Calendar", "Time zone", "Expected cadence", "Exposure"):
+                self.propose(TIME, "Date role", scope, "observation",
+                             ("observation", "event", "period", "reference"), "Parsed date field")
+                self.propose(TIME, "Calendar", scope, "Gregorian", evidence="Parsed date field")
+                self.propose(TIME, "Expected cadence", scope, choices=(
+                    "irregular", "hour", "day", "week", "month", "quarter", "year",
+                ))
+                for prop in ("Time zone", "Exposure"):
                     self.propose(TIME, prop, scope)
             place = GEOGRAPHIC_HEADER.search(col.lower().replace("_", " "))
             self.propose(SPACE, "Geography", scope, place[0] if place else None)
@@ -246,10 +252,24 @@ class Review:
                     inherited = default
                     evidence = "Analyst description" if default else ""
                     if len(target) > 1:
-                        inherited = self.get("Absence", *target[:-1]).value
-                        evidence = "From " + " × ".join(target[:-1]) if inherited else ""
+                        parent = self.time_parent("Absence", target)
+                        inherited = self.get("Absence", *parent).value
+                        evidence = "From " + " × ".join(parent) if inherited else ""
                     self.propose(TIME, "Absence", target, inherited, ("zero_activity", "null"), evidence)
-                    self.propose(TIME, "Process", target, choices=("event", "flow", "snapshot", "rate"))
+                    parent = self.time_parent("Process", target)
+                    process = self.get("Process", *parent).value if parent else None
+                    self.propose(TIME, "Process", target, process,
+                                 choices=("event", "flow", "snapshot", "rate"),
+                                 evidence="From " + " × ".join(parent) if process else "")
+
+    def time_parent(self, name: str, scope: Scope) -> Scope:
+        parent = scope[:-1]
+        if len(scope) == 3:
+            measure_scope = (scope[0], scope[2])
+            measure = self.get(name, *measure_scope)
+            if self.get(name, *parent).origin == "Inference" and measure.origin != "Inference":
+                return measure_scope
+        return parent
 
 
 def profile(review: Review) -> None:
