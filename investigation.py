@@ -49,7 +49,7 @@ class Field:
 
 def infer_field(name: str, counts: Counter[str], observed: set[str]) -> Field:
     words = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
-    if observed == {"0", "1"} and re.match(r"(is|has)[ _-]", words, re.I):
+    if observed and {value.casefold() for value in observed} <= {"0", "1", "true", "false"} and re.match(r"(is|has)[ _-]", words, re.I):
         return Field("category")
     if re.search(r"(^|[ _-])(type|category)[ _-]id$", words, re.I) and any(
         counts[v] > 1 for v in observed

@@ -333,3 +333,23 @@ with missing calculation values.
 Turn on **Facet quantitative relationships** to compare paired measures
 for each crossed group. The facets use common x and y scales and show
 the paired sample size. Long sets of panels are paged.
+
+## Explore multivariable profiles
+
+In **Quantitative relationships**, open **Show table lens** to compare
+two or more quantitative columns at one grain. Sorting moves every
+profile together across columns. Each column keeps its own scale. Use
+**Compact rows** to scan more profiles or **Inspect table lens values**
+to read exact displayed values.
+
+**Multiple perspectives and variables** shows parallel coordinates.
+Choose source rows or a reviewed entity key, then select numeric or
+categorical axes. Entity categories need one observed value per entity.
+Coordinate fields and generated row indexes do not count as measurements.
+Lines use profiles with usable values on every selected axis. Categorical
+axes use reviewed order when available and otherwise use label order.
+
+Drag along an axis to brush a range. Highlighted lines stand out while
+peers stay visible. **Filter profiles** removes lines from this view while
+keeping the original axis ranges. Use **Clear brush** for the highlights
+and **All profiles** for the filter.

@@ -76,7 +76,9 @@ def control(group, name, widget, label, default, **kwargs):
         options = kwargs["options"]
         kwargs["index"] = options.index(value) if value in options else 0
     elif widget == st.slider:
-        kwargs["value"] = min(value, kwargs["max_value"])
+        low, high = kwargs["min_value"], kwargs["max_value"]
+        kwargs["value"] = (tuple(max(low, min(endpoint, high)) for endpoint in value) if isinstance(value, tuple)
+                           else max(low, min(value, high)))
     else:
         kwargs["value"] = value
     saved[key] = widget(label, key=key, **kwargs)

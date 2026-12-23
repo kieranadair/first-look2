@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Categorical combinations implemented.** [#24](https://github.com/kieranadair/first-look2/issues/24) adds X01–X03 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#25 — Explore multivariable profiles](https://github.com/kieranadair/first-look2/issues/25). Use GitHub’s native blockers for subsequent tickets.
+**Multivariable profiles implemented.** [#25](https://github.com/kieranadair/first-look2/issues/25) adds R06 and M01–M03 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#26 — Verify the complete investigation experience](https://github.com/kieranadair/first-look2/issues/26). Profile search and clustering remain candidates.
+
+See profiles.py and profile_charts.py. Table lenses align at least two quantitative columns by identity and preserve independent scales when sorting. Parallel coordinates support mixed attributes at a reviewed row or entity grain. Entity categories must be scalar. Brushing retains peers, and local filters retain the original axis ranges. Missing values exclude lines from the selected complete-profile population. Bike Sharing supports mixed profiles with a single meaningful numeric measurement. See the [profile controls](../README.md#explore-multivariable-profiles).
 
 See crossings.py and crossing_charts.py for crossed bar panels, aligned measures and faceted quantitative pairs. The grouped calculations use the same row and time operation rules as the category comparisons, plus additivity or mean permission for each crossed dimension. Blanks and reference scales retain their meaning when a context level is hidden. Entity pairs require one assignment to the selected crossed dimensions. The Superstore check uses Category by Segment with Region as context. See the [categorical combination controls](../README.md#compare-categorical-combinations).
 
