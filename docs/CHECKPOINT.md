@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Multiple time series implemented.** [#21](https://github.com/kieranadair/first-look2/issues/21) adds T05–T07 and T14–T16 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#22 — Explore cycles and dense time series](https://github.com/kieranadair/first-look2/issues/22). Use GitHub’s native blockers for subsequent tickets.
+**Cycles and dense time series implemented.** [#22](https://github.com/kieranadair/first-look2/issues/22) adds T09–T12 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#23 — Explore quantitative relationships](https://github.com/kieranadair/first-look2/issues/23). Use GitHub’s native blockers for subsequent tickets.
+
+See time_patterns.py and time_pattern_charts.py. Recurring positions average usable periods equally and preserve gaps in each group’s chronological progression. Heatmaps use the recorded hour by date or day by month, with coverage states and a fixed scale across windows. Horizon rows fold three signed bands around each series mean. Axis positions and source dates remain available. The Hospital ER test reconciles hourly counts to all 9,216 records. Call Center’s date-only precision withholds hourly views. See the [time pattern controls](../README.md#explore-cycles-and-dense-periods).
 
 See time_comparison.py and time_comparison_charts.py. Actual-series panels share their time axis. Item shares reuse the full per-period whole. Indexing requires a meaningful zero and a shared positive baseline. Manual calendar shifts preserve original dates and require at least three overlapping values. Constant-price comparisons use an analyst-confirmed price basis, an index column in the supplied table, and its source and geography at the native grain. External index acquisition is open. T08 remains a candidate. See the [time comparison controls](../README.md#compare-multiple-time-series).
 

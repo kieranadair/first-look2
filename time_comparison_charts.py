@@ -8,6 +8,8 @@ from category_changes import CategoryChanges, category_changes, share_eligible
 from comparisons import entity_fields, operation_scope
 from metadata_review import Review
 from time_comparison import SeriesSpec, TimeComparison, compare_time, inflation_adjustment
+from time_pattern_charts import render_horizon
+from time_patterns import horizon_profile
 from time_series import TimeSeries, chart_date, item_fields, item_labels, time_measures
 
 
@@ -135,6 +137,10 @@ def show_additional_comparisons(review: Review, date: str, grouping: str | None,
     has_shift = any(comparison.shifts(name, other) for name in specs for other in specs if name != other)
     if has_shift:
         options.append("Lead or lag")
+    horizons = {name: profile for name, view in comparison.series.items() if comparison.grain == view.grain
+                and (profile := horizon_profile(view)) is not None}
+    if len(horizons) >= 2:
+        options.append("Horizon charts")
     price_checks = {name: inflation_adjustment(review, date, spec, comparison.series[name], grouping=grouping)
                     for name, spec in specs.items()}
     adjustments = {name: result for name, result in price_checks.items() if result.baselines}
@@ -181,6 +187,8 @@ def show_additional_comparisons(review: Review, date: str, grouping: str | None,
                    f"Index: {adjustment.index_field} · {adjustment.source}. Missing index periods leave gaps.")
         plot_series({"Nominal": adjustment.nominal, "Constant prices": adjustment.adjusted(reference)},
                     f"real-{(scope, name)!r}", shared=True)
+    elif mode == "Horizon charts":
+        render_horizon(horizons, scope, comparable=comparison.shared_scale)
     elif mode == "Share of period whole" and grouping and share_spec:
         shares = category_changes(review, date, grouping, share_spec.field, comparison.grain,
                                   operation=share_spec.operation)

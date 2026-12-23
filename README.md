@@ -219,6 +219,31 @@ has fewer than four valid values or covers a partial reporting period.
 **Inspect period samples** shows the observation counts. For longer
 comparisons, **Periods shown** changes the date range across all panels.
 
+### Explore cycles and dense periods
+
+Under **Variation through time**, select a measure or row count and turn
+on **Explore cycles and dense periods**. **Pattern period** lists the
+supported grains, including hourly periods when the recorded clock and
+metadata support them.
+
+- **Recurring cycle** shows the mean at each repeated calendar position
+  and the date-ordered values behind it. **Start cycle at** changes the
+  order of both views. Every usable period contributes equally. Known
+  zeros count, and a missing period breaks its group’s progression.
+- **Calendar heatmap** lays out hours by date or days by month. Gray
+  cells are missing. White cells are outside the observed span or
+  calendar. The color scale stays fixed when changing the displayed
+  range.
+- **Horizon chart** folds departures from the series mean into three
+  equal-width bands. Teal shows values above the mean, and terracotta
+  shows values below it. The full series sets the band widths. Dense
+  aligned series can also use horizon charts under **Compare multiple
+  time series**.
+
+Hourly heatmaps use the recorded clock for unzoned timestamps and UTC
+for zoned timestamps. Recorded dates without times support daily
+views. The first and last observed periods may have partial exposure.
+
 ### Compare multiple time series
 
 Under **Variation through time**, turn on **Compare multiple time

@@ -5,6 +5,7 @@ from bars import control
 from metadata_review import Review
 from temporal import moving_average, moving_window_limit, variability_references
 from temporal_charts import show_period_distributions
+from time_pattern_charts import show_time_patterns
 from time_series import TimeSeries, chart_date, item_fields, item_labels, time_measures, time_series
 
 
@@ -40,6 +41,8 @@ def show_time(review: Review) -> None:
         st.caption(f"{view.excluded:,} rows for this item have missing or unusable dates.")
     scope = (date, grouping, item, measure)
     show_observed_series(view, scope)
+    if control(scope, "time-patterns", st.toggle, "Explore cycles and dense periods", False):
+        show_time_patterns(review, date, grouping, item, measure)
     if measure is not None:
         st.subheader("Distributions by period")
         show_period_distributions(review, date, measure, grouping=grouping, item=item,

@@ -94,8 +94,9 @@ def cadence_problem(review: Review, date: str, dates: pd.Series) -> str:
     cadence = review.get("Expected cadence", date).value
     if cadence not in FREQUENCIES:
         return "Cadence is irregular or unresolved."
-    precision = review.get("Precision", date).value
-    if precision not in PRECISION or list(FREQUENCIES).index(cadence) < PRECISION[precision]:
+    precisions = [review.get(name, date).value for name in ("Precision", "Recorded precision")]
+    if any(precision not in PRECISION or list(FREQUENCIES).index(cadence) < PRECISION[precision]
+           for precision in precisions):
         return "The cadence is finer than the recorded date precision."
     if cadence == "hour" and dates.dt.tz is not None and str(dates.dt.tz) not in ("UTC", "Etc/UTC"):
         return "Hourly period coverage uses UTC or an unzoned recorded clock."
@@ -106,16 +107,16 @@ def calendar_clock(dates: pd.Series) -> pd.Series:
     return dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
 
 
-def period_grains(clock: pd.Series, candidates: tuple[str, ...]) -> tuple[str, ...]:
+def period_grains(clock: pd.Series, candidates: tuple[str, ...], limit: int = 10_000) -> tuple[str, ...]:
     first, last = clock.min(), clock.max()
     return tuple(grain for grain in candidates
-                 if last.to_period(FREQUENCIES[grain]).ordinal - first.to_period(FREQUENCIES[grain]).ordinal < 10_000)
+                 if last.to_period(FREQUENCIES[grain]).ordinal - first.to_period(FREQUENCIES[grain]).ordinal < limit)
 
 
 def time_series(review: Review, date: str, grouping: str | None = None, item: str | None = None,
                 field: str | None = None, grain: str | None = None, *,
                 source_dates: pd.Series | None = None, keep_period_coverage: bool = False,
-                operation: str = "value") -> TimeSeries:
+                operation: str = "value", period_limit: int = 10_000) -> TimeSeries:
     if review.get("Role", date).value != "time":
         return TimeSeries("none", "Select a reviewed time field.")
     if grouping is not None and (grouping not in item_fields(review) or not item):
@@ -194,7 +195,7 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
         can_coarsen = additive and review.get("Add across time", field).value == "yes"
     calendar_dates = calendar_clock(dates)
     candidates = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
-    grains = period_grains(calendar_dates, candidates)
+    grains = period_grains(calendar_dates, candidates, period_limit)
     if not grains:
         return dots("The observed span is too large for the supported period grains. Showing recorded times.")
     grain = grain if grain is not None and grain in grains else grains[0]
@@ -220,7 +221,7 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
         label = period.start_time.isoformat()
         has_rows = period in observed
         gap = "Absent" if period in table_periods else "Absent from table"
-        if has_rows:
+        if has_rows and (field is not None or distinct):
             bucket = buckets.get_group(period)
             if not (count or mean) and not all(pd.notna(value) and isfinite(value) for value in bucket["value"]):
                 points.append(TimePoint(label, None, "Explicit null"))
@@ -244,7 +245,7 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
             if distinct:
                 value = float(bucket["value"].nunique())
             elif count:
-                value = float(len(bucket))
+                value = float(observed[period])
             elif mean:
                 value = float(bucket["value"].dropna().mean())
             else:
