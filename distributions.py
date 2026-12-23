@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from functools import cached_property
-from math import ceil, isfinite, log2
+from math import ceil, isfinite, log2, ulp
 from statistics import quantiles
+from typing import NamedTuple
 
 import numpy as np
 
@@ -14,15 +15,29 @@ class Observation:
     value: float
 
 
+class Box(NamedTuple):
+    low: float
+    q1: float
+    median: float
+    q3: float
+    high: float
+
+    def outside(self, value: float) -> bool:
+        return not self.low <= value <= self.high
+
+
 @dataclass
 class Intervals:
     edges: list[float]
     counts: list[int]
 
     @property
+    def midpoints(self) -> list[float]:
+        return [left + (right - left) / 2 for left, right in zip(self.edges, self.edges[1:])]
+
+    @property
     def polygon(self) -> list[tuple[float, int]]:
-        return [((left + right) / 2, count)
-                for left, right, count in zip(self.edges, self.edges[1:], self.counts)]
+        return list(zip(self.midpoints, self.counts))
 
 
 @dataclass
@@ -45,20 +60,20 @@ class Distribution:
         return float(q1), float(median), float(q3)
 
     @cached_property
-    def box(self) -> tuple[float, float, float, float, float] | None:
+    def box(self) -> Box | None:
         q1, median, q3 = self.quartiles
         if len(self.values) < 4 or q1 == q3:
             return None
         margin = 1.5 * (q3 - q1)
         low = next(v for v in self.values if v >= q1 - margin)
         high = next(v for v in reversed(self.values) if v <= q3 + margin)
-        return low, q1, median, q3, high
+        return Box(low, q1, median, q3, high)
 
     @cached_property
     def max_bins(self) -> int:
         values = self.values
         span = values[-1] - values[0]
-        if not span:
+        if not isfinite(span) or span < 4 * max(ulp(values[0]), ulp(values[-1])):
             return 0
         increment = min(b - a for a, b in zip(values, values[1:]) if b > a)
         return max(2, int(min(30, len(values), span / increment + 1e-9)))
@@ -79,6 +94,8 @@ def distributions(review: Review) -> dict[str, Distribution]:
     grain = review.get("Row meaning").value or "Source row"
     for field, series in review.data.items():
         if review.get("Role", field).value != "number":
+            continue
+        if review.get("Repeated aggregate", field).value == "yes":
             continue
         observations = [Observation(index + 1, value) for index, token in series.dropna().items()
                         if isfinite(value := float(token))]

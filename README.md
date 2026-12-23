@@ -120,9 +120,11 @@ percentage of the same whole. Zero contributions stay in the ranking.
 
 Open **Variation within measures** with a prepared table such as
 [Mortgage Rates](data/samples/flat/wow_mortgage_rates__mortgage_rates.csv).
-Every field with the reviewed number role and a finite observation gets
-its own views. Each point represents one source observation. No grouping
-or permission to add the values is required.
+Each numeric measurement with finite observations gets its own views.
+No grouping or permission to add the values is required. If an order
+total repeats on every line, set **Repeated aggregate** to **yes** for
+that field in metadata review to exclude it from row-level distributions.
+Equal values alone do not imply a repeated aggregate.
 
 - The quantile plot orders values from lowest to highest, keeping tied rows
   in source order. Quartiles use linear interpolation between ordered values.

@@ -52,7 +52,15 @@ def test_optional_views_do_not_gate_the_observations():
     assert small.box is None and small.intervals(2).counts == [1, 1]
 
 
-def test_mortgage_page_keeps_detail_and_independent_interval_choices():
+def test_mortgage_page_keeps_detail_and_independent_interval_choices(monkeypatch):
+    import distribution_charts
+
+    charts = {}
+
+    def capture(options, key, **kwargs):
+        charts[key] = options["series"]
+
+    monkeypatch.setattr(distribution_charts, "st_echarts", capture)
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file("../app.py", default_timeout=60).run()
@@ -65,6 +73,11 @@ def test_mortgage_page_keeps_detail_and_independent_interval_choices():
     app.main.checkbox[0].set_value(True).run()
     assert not app.exception
     assert app.main.radio[1].value == "Histogram"
+    assert charts["distribution-shape-30 yr FRM"][0]["type"] == "line"
+    assert charts["distribution-shape-15 yr FRM"][0]["type"] == "bar"
+    strip = charts["distribution-strip-30 yr FRM"]
+    assert any(series["type"] == "boxplot" for series in strip)
+    assert sum(len(series["data"]) for series in strip if series["type"] == "scatter") == 523
     observations, intervals = [table.value for table in app.main.dataframe]
     assert len(observations) == intervals["Count"].sum() == 523
     assert len(intervals) == 8
@@ -77,3 +90,33 @@ def test_mortgage_page_keeps_detail_and_independent_interval_choices():
     assert [h.value for h in app.main.subheader] == ["30 yr FRM"]
     assert app.main.radio[0].value == "Frequency polygon"
     assert app.main.slider[0].value == 8
+
+
+def test_hiding_outside_points_is_local_and_reversible():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    app.sidebar.file_uploader[0].set_value(("values.csv", b"Value\n1\n2\n3\n4\n5\n50", "text/csv")).run()
+    app.sidebar.radio[0].set_value("Variation within measures").run()
+    app.main.toggle[0].set_value(True).run()
+    app.main.checkbox[0].set_value(True).run()
+    for hidden, visible in [(False, 6), (True, 5), (False, 6)]:
+        app.main.toggle[1].set_value(hidden).run()
+        assert not app.exception
+        assert any(f"{visible} of 6 observations shown" in caption.value for caption in app.main.caption)
+        assert list(app.main.dataframe[0].value["Value"]) == [1, 2, 3, 4, 5, 50]
+        assert app.main.dataframe[1].value["Count"].sum() == 6
+
+
+def test_repeated_order_totals_are_not_line_observations():
+    review = analyse("orders.csv", b"Total,Cost\n20,10\n20,10\n14,14")
+    review.correct("Repeated aggregate", ("Total",), "yes")
+    assert list(distributions(review)) == ["Cost"]
+    assert distributions(review)["Cost"].values == [10, 10, 14]
+
+
+def test_no_intervals_when_a_midpoint_cannot_be_represented():
+    review = analyse("values.csv", b"Value\n1\n1.0000000000000002")
+    view = distributions(review)["Value"]
+    assert view.max_bins == 0
+    assert len(view.observations) == 2

@@ -163,7 +163,7 @@ class Review:
                     "average", "score", "measurement",
                 ))
                 self.propose(VALUES, "Ratio components", scope, evidence="Numerator / Denominator")
-                for prop in ("Add across rows", "Add across time", "Mean"):
+                for prop in ("Repeated aggregate", "Add across rows", "Add across time", "Mean"):
                     self.propose(VALUES, prop, scope, choices=("yes", "no"))
             elif role == "time":
                 times.append(col)

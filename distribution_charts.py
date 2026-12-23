@@ -41,7 +41,9 @@ def interval_plot(view: Distribution) -> Intervals:
         count = control(view.field, "distribution-bins", st.slider, "Equal-width intervals",
                         count, min_value=2, max_value=view.max_bins)
     bins = view.intervals(count)
-    midpoints = [f"{x:.8g}" for x, _ in bins.polygon]
+    midpoints = [f"{x:.8g}" for x in bins.midpoints]
+    if len(set(midpoints)) < count:
+        midpoints = [str(x) for x in bins.midpoints]
     histogram = mode == "Histogram"
     render(view, "shape", {"type": "category", "data": midpoints, "boundaryGap": True,
                            "axisLabel": {"hideOverlap": True}},
@@ -62,10 +64,9 @@ def strip_plot(view: Distribution) -> None:
     hide = False
     series = []
     if overlay and box:
-        low, _, _, _, high = box
-        st.caption(f"Whiskers end at observed values {low:g} and {high:g} within 1.5 × IQR "
+        st.caption(f"Whiskers end at observed values {box.low:g} and {box.high:g} within 1.5 × IQR "
                    "of the quartiles. Orange points lie outside these limits.")
-        if low > view.values[0] or high < view.values[-1]:
+        if box.outside(view.values[0]) or box.outside(view.values[-1]):
             hide = control(view.field, "distribution-outliers", st.toggle, "Hide outside points on this strip", False)
         series.append({"type": "boxplot", "yAxisIndex": 1, "data": [list(box)],
                        "itemStyle": {"color": "rgba(32,111,103,0.12)", "borderColor": INK}})
@@ -75,7 +76,7 @@ def strip_plot(view: Distribution) -> None:
     points, outside = [], []
     for obs in view.observations:
         point = [obs.value, (obs.row * 0.61803398875) % 1, obs.row]
-        if overlay and box and not box[0] <= obs.value <= box[-1]:
+        if overlay and box and box.outside(obs.value):
             if not hide:
                 outside.append(point)
         else:
@@ -90,7 +91,8 @@ def strip_plot(view: Distribution) -> None:
         {"type": "value", "show": False, "min": 0, "max": 1},
         {"type": "category", "show": False, "data": [""]},
     ], series, height=158)
-    st.caption("Horizontal position shows the measured value. Vertical offsets separate overlapping points.")
+    st.caption(f"{len(points) + len(outside):,} of {len(view.observations):,} observations shown. "
+               "Horizontal position shows the measured value. Vertical offsets separate overlapping points.")
 
 
 @st.fragment
@@ -107,7 +109,7 @@ def show_distribution(view: Distribution, total: int) -> None:
             bins = interval_plot(view)
     else:
         quantile_plot(view)
-        st.caption("All observed values are equal. There is no range to divide into intervals.")
+        st.caption("The observed range is too narrow to divide into distinct intervals.")
     q1, median, q3 = view.quartiles
     st.caption(f"Q1 {q1:.6g} · Median {median:.6g} · Q3 {q3:.6g} · Linear interpolation. "
                "Equal observations keep source order.")
@@ -117,13 +119,19 @@ def show_distribution(view: Distribution, total: int) -> None:
                       "Data row": [item.row for item in view.observations]}, hide_index=True)
         if bins:
             st.dataframe({"Lower": bins.edges[:-1], "Upper": bins.edges[1:],
-                          "Midpoint": [x for x, _ in bins.polygon], "Count": bins.counts}, hide_index=True)
+                          "Midpoint": bins.midpoints, "Count": bins.counts}, hide_index=True)
 
 
 def show_measures(review: Review) -> None:
     views = distributions(review)
+    aggregation = review.get("Source aggregation").value
+    if aggregation:
+        st.text(f"Source aggregation · {aggregation}")
+    for field in review.data:
+        if review.get("Role", field).value == "number" and review.get("Repeated aggregate", field).value == "yes":
+            st.text(f"{field} · Repeated aggregate, excluded from row-level distributions.")
     if not views:
-        st.info("No numeric measurements with finite observations. Check field roles in Review metadata.")
+        st.info("No eligible row-level measurements. Check field roles in Review metadata.")
     for view in views.values():
         st.divider()
         show_distribution(view, len(review.data))
