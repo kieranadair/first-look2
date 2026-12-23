@@ -3,7 +3,9 @@ from streamlit_echarts import st_echarts
 
 from bars import control
 from metadata_review import Review
-from time_series import chart_date, item_fields, time_measures, time_series
+from temporal import moving_average, moving_window_limit, variability_references
+from temporal_charts import show_period_distributions
+from time_series import TimeSeries, chart_date, item_fields, time_measures, time_series
 
 
 @st.fragment
@@ -38,6 +40,15 @@ def show_time(review: Review) -> None:
         st.info(view.reason)
     if view.excluded:
         st.caption(f"{view.excluded:,} rows for this item have missing or unusable dates.")
+    scope = (date, grouping, item, measure)
+    show_observed_series(view, scope)
+    if measure is not None:
+        st.subheader("Distributions by period")
+        show_period_distributions(review, date, measure, grouping=grouping, item=item,
+                                  preferred_grain=view.grain, section="time")
+
+
+def show_observed_series(view: TimeSeries, scope: tuple) -> None:
     if view.mode == "none" and not view.points:
         return
     if view.grain:
@@ -46,7 +57,7 @@ def show_time(review: Review) -> None:
     else:
         st.caption(f"{view.unit} · Recorded time positions. Times with an offset are displayed in UTC.")
     values = [[chart_date(point.date), point.value, point.status] for point in view.points]
-    series: list[dict] = [{"type": "line" if view.mode == "line" else "scatter",
+    series: list[dict] = [{"name": "Actual values", "type": "line" if view.mode == "line" else "scatter",
                "data": values, "symbolSize": 7, "connectNulls": False, "showSymbol": True,
                "dimensions": ["Date", "Value", "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]},
                "itemStyle": {"color": "#206F67"}}]
@@ -56,15 +67,42 @@ def show_time(review: Review) -> None:
                        "dimensions": ["Date", "Value", "Coverage"], "encode": {"x": 0, "y": 1, "tooltip": [0, 1, 2]},
                        "itemStyle": {"color": "#206F67"}})
         series[0]["data"] = [{"value": row, "symbol": "none"} if row[2] == "Zero activity" else row for row in values]
+    overlay_scope = (*scope, view.grain)
+    limit = moving_window_limit(view)
+    window = None
+    if limit >= 2:
+        window = control(overlay_scope, "moving-window", st.selectbox, "Moving average", None,
+                         options=[None, *range(2, limit + 1)],
+                         format_func=lambda length: f"Trailing {length} {view.grain}s" if length else "Off")
+    elif view.grain:
+        st.caption("A moving average needs at least two consecutive usable periods.")
+    if window:
+        smoothed = moving_average(view, window)
+        series.append({"name": "Moving average", "type": "line", "connectNulls": False, "symbolSize": 5,
+                       "data": [[chart_date(point.date), value] for point, value in zip(view.points, smoothed)],
+                       "itemStyle": {"color": "#A75029"}})
+        st.caption("Each moving average uses a full trailing window. A gap starts a new window.")
+    references = variability_references(view)
+    if references and control(overlay_scope, "variability", st.checkbox, "Show low, mean and high", False):
+        labels: dict[float, list[str]] = {}
+        for label, value in references.items():
+            labels.setdefault(value, []).append(label)
+        series[0]["markLine"] = {
+            "silent": True, "symbol": "none", "label": {"formatter": "{b} · {c}"},
+            "lineStyle": {"color": "#686D73", "type": "dashed"},
+            "data": [{"name": " / ".join(names), "yAxis": value} for value, names in labels.items()],
+        }
+        st.caption("References use all usable values at the selected grain. Zooming keeps the reference span.")
     if view.mode != "none":
         st_echarts({
             "animation": False, "useUTC": True,
-            "grid": {"left": 8, "right": 25, "top": 25, "bottom": 42, "containLabel": True},
+            "grid": {"left": 8, "right": 25, "top": 36 if window else 25, "bottom": 42, "containLabel": True},
+            "legend": {"show": bool(window), "data": ["Actual values", "Moving average"], "selectedMode": False},
             "xAxis": {"type": "time"}, "yAxis": {"type": "value", "scale": True},
             "tooltip": {"renderMode": "richText"},
             "dataZoom": [{"type": "slider", "filterMode": "none"}], "series": series,
-        }, height="390px", key=f"time-chart-{(date, grouping, item, measure, view.grain)!r}")
-    if control((date, grouping, item, measure), "time-data", st.checkbox, "Inspect period coverage", False):
+        }, height="390px", key=f"time-chart-{overlay_scope!r}", replace_merge=["series"])
+    if control(scope, "time-data", st.checkbox, "Inspect period coverage", False):
         table = {"Date": [point.date for point in view.points], "Value": [point.value for point in view.points],
                  "Coverage": [point.status for point in view.points]}
         if view.grain:

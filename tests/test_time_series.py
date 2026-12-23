@@ -35,11 +35,16 @@ def test_missing_item_periods_preserve_nulls_and_observed_zeros():
 
 
 def test_single_date_supply_chain_has_no_time_trend():
+    from temporal import moving_window_limit, period_distributions, variability_references
+
     path = Path("data/samples/flat/rwfd_supply_chain__orderlist.csv")
     review = analyse(path.name, path.read_bytes())
     view = time_series(review, "Order Date", field="Weight")
     assert view.mode != "line"
     assert "one observed date" in view.reason.lower()
+    assert moving_window_limit(view) == 0
+    assert not variability_references(view)
+    assert "more than one observed date" in period_distributions(review, "Order Date", "Weight").reason
 
 
 def test_financials_process_controls_period_totals_and_snapshot_balances():

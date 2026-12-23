@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Category changes over time implemented.** [#19](https://github.com/kieranadair/first-look2/issues/19) adds C05 and C06 under Variation within categories in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#20 — Examine temporal variation and distributions](https://github.com/kieranadair/first-look2/issues/20). Use GitHub’s native blockers for subsequent tickets.
+**Temporal variation implemented.** [#20](https://github.com/kieranadair/first-look2/issues/20) adds D06 and T02–T04 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#21 — Compare multiple time series](https://github.com/kieranadair/first-look2/issues/21). Use GitHub’s native blockers for subsequent tickets.
+
+See temporal.py and temporal_charts.py. Moving averages require complete trailing windows and respect the reviewed period coverage. Low, mean and high use the full plotted series at its selected aggregation. Period distributions use valid source measurements, with aligned category panels under Variation within measures. Dates with too few values break the connected median, and group counts are available for interpretation. The period distributions have their own grain eligibility because grouping observations for a box does not require time additivity.
 
 See category_changes.py and category_change_charts.py. The slope uses shared endpoints and keeps one-sided points. The trajectory preserves gaps and recorded observation dates. The metadata controls zero activity, and explicit nulls stay missing. Each supported share uses the full dated whole for its period. Item filtering leaves the whole unchanged. Distinct counts that overlap across items withhold shares for that period. Approved means use valid observations at the native cadence. See the [category change instructions](../README.md#compare-category-changes-over-time).
 

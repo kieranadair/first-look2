@@ -89,21 +89,20 @@ class Distribution:
         return Intervals(edges.tolist(), counts.tolist())
 
 
+def distribution(review: Review, field: str) -> Distribution | None:
+    if review.get("Role", field).value != "number" or review.get("Repeated aggregate", field).value == "yes":
+        return None
+    observations = [Observation(index + 1, value) for index, token in review.data[field].dropna().items()
+                    if isfinite(value := float(token))]
+    if not observations:
+        return None
+    observations.sort(key=lambda item: item.value)
+    return Distribution(field, review.get("Unit", field).value or "Source units",
+                        review.get("Row meaning").value or "Source row", observations)
+
+
 def distributions(review: Review) -> dict[str, Distribution]:
-    result = {}
-    grain = review.get("Row meaning").value or "Source row"
-    for field, series in review.data.items():
-        if review.get("Role", field).value != "number":
-            continue
-        if review.get("Repeated aggregate", field).value == "yes":
-            continue
-        observations = [Observation(index + 1, value) for index, token in series.dropna().items()
-                        if isfinite(value := float(token))]
-        if observations:
-            unit = review.get("Unit", field).value or "Source units"
-            observations.sort(key=lambda item: item.value)
-            result[field] = Distribution(field, unit, grain, observations)
-    return result
+    return {field: view for field in review.data if (view := distribution(review, field)) is not None}
 
 
 PERCENTILES = (0, 1, 5, *range(10, 95, 5), 95, 99, 100)

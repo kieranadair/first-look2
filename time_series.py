@@ -71,6 +71,41 @@ def chart_date(date: str) -> str:
     return date if re.search(r"[+-]\d{2}:\d{2}$", date) else date + "Z"
 
 
+def calendar_problem(review: Review, date: str) -> str:
+    if review.get("Date role", date).value == "reference":
+        return "This field is a reference date rather than an observation date."
+    if ("Mixed recorded precision", (date,)) in review.facts:
+        return "This field has mixed recorded date precision. Use dates at a consistent precision."
+    if (review.get("Calendar", date).value or "").casefold() != "gregorian":
+        return "Establish a Gregorian calendar for this date field."
+    return ""
+
+
+def cadence_problem(review: Review, date: str, dates: pd.Series) -> str:
+    if not review.get("Date role", date).value:
+        return "Date role is unresolved. Confirm observation, event or reporting period."
+    cadence = review.get("Expected cadence", date).value
+    if cadence not in FREQUENCIES:
+        return "Cadence is irregular or unresolved."
+    precision = review.get("Precision", date).value
+    if precision not in PRECISION or list(FREQUENCIES).index(cadence) < PRECISION[precision]:
+        return "The cadence is finer than the recorded date precision."
+    if cadence == "hour" and dates.dt.tz is not None and str(dates.dt.tz) not in ("UTC", "Etc/UTC"):
+        return "Hourly period coverage uses UTC or an unzoned recorded clock."
+    return ""
+
+
+def calendar_clock(dates: pd.Series) -> pd.Series:
+    return dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
+
+
+def period_grains(clock: pd.Series, cadence: str, can_coarsen: bool) -> tuple[str, ...]:
+    first, last = clock.min(), clock.max()
+    candidates = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
+    return tuple(grain for grain in candidates
+                 if last.to_period(FREQUENCIES[grain]).ordinal - first.to_period(FREQUENCIES[grain]).ordinal < 10_000)
+
+
 def time_series(review: Review, date: str, grouping: str | None = None, item: str | None = None,
                 field: str | None = None, grain: str | None = None, *,
                 source_dates: pd.Series | None = None, keep_period_coverage: bool = False,
@@ -89,12 +124,9 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
     if mean and (field is None or review.get("Mean", *operation_scope(review, field, grouping)).value != "yes"):
         return TimeSeries("none", "Establish that averaging these observations is meaningful.")
     date_role = review.get("Date role", date).value
-    if date_role == "reference":
-        return TimeSeries("none", "This field is a reference date rather than an observation date.")
-    if ("Mixed recorded precision", (date,)) in review.facts:
-        return TimeSeries("none", "This field has mixed recorded date precision. Use dates at a consistent precision.")
-    if (review.get("Calendar", date).value or "").casefold() != "gregorian":
-        return TimeSeries("none", "Establish a Gregorian calendar for this date field.")
+    problem = calendar_problem(review, date)
+    if problem:
+        return TimeSeries("none", problem)
     try:
         dates = date_values(review, date) if source_dates is None else source_dates
     except (ValueError, TypeError, KeyError, AttributeError):
@@ -141,14 +173,11 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
     if count and process not in ("event", "flow"):
         return TimeSeries("none", "Period counts require a confirmed event or flow process.")
 
-    if not date_role:
-        return dots("Date role is unresolved. Confirm observation, event or reporting period before building a trend.")
+    problem = cadence_problem(review, date, dates)
+    if problem:
+        return dots(f"{problem} Showing recorded times without connecting them.")
     cadence = review.get("Expected cadence", date).value
-    if cadence not in FREQUENCIES:
-        return dots("Cadence is irregular or unresolved. Showing recorded times without connecting them.")
-    precision = review.get("Precision", date).value
-    if precision not in PRECISION or list(FREQUENCIES).index(cadence) < PRECISION[precision]:
-        return dots("The cadence is finer than the recorded date precision.")
+    assert cadence is not None
     additive = False
     can_coarsen = count
     if field and not distinct and not mean and process in ("event", "flow"):
@@ -157,14 +186,8 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
             return dots("This quantity does not support totals. Check the observation process.")
         additive = review.get("Add across rows", *operation_scope(review, field, grouping)).value == "yes"
         can_coarsen = additive and review.get("Add across time", field).value == "yes"
-    if cadence == "hour" and dates.dt.tz is not None and str(dates.dt.tz) not in ("UTC", "Etc/UTC"):
-        return dots("Hourly period coverage uses UTC or an unzoned recorded clock. Showing recorded times.")
-    calendar_dates = dates.dt.tz_localize(None) if dates.dt.tz is not None else dates
-    first_date, last_date = calendar_dates.min(), calendar_dates.max()
-    candidates = (cadence, *COARSER[cadence]) if can_coarsen else (cadence,)
-    grains = tuple(candidate for candidate in candidates
-                   if last_date.to_period(FREQUENCIES[candidate]).ordinal
-                   - first_date.to_period(FREQUENCIES[candidate]).ordinal < 10_000)
+    calendar_dates = calendar_clock(dates)
+    grains = period_grains(calendar_dates, cadence, can_coarsen)
     if not grains:
         return dots("The observed span is too large for the supported period grains. Showing recorded times.")
     grain = grain if grain is not None and grain in grains else grains[0]

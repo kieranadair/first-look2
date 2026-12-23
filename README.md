@@ -204,6 +204,20 @@ hourly readings stay as dots. A date field that mixes month labels with
 exact dates, or date-only values with timestamps, needs consistent source
 precision before it can be used here.
 
+Use **Moving average** to choose a trailing window of complete periods.
+Missing values break the window. A zero established by the absence rule
+is a usable period value. **Show low, mean and high** uses all usable
+values at the selected grain. Zooming keeps that reference span.
+
+**Distributions by period** uses the valid source measurements within
+each period. Under **Variation within measures**, turn on **Compare
+distributions across periods** to align group panels on the same
+periods and value scale. Boxes use inclusive quartiles and observed
+whiskers within 1.5 IQR. Periods with fewer than four measurements
+show their available points. The median line breaks where a period
+has fewer than four valid values. **Inspect period samples** shows the
+observation counts.
+
 ### Compare category changes over time
 
 Under **Variation within categories**, choose **Compare changes over

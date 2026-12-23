@@ -11,6 +11,7 @@ from contribution_charts import show_contributions
 from comparisons import compare, entity_fields
 from distribution_charts import show_measures
 from geography_charts import show_geography
+from temporal_charts import show_grouped_period_distributions
 from time_charts import show_time
 from interpretation import interpret
 from metadata_review import FAMILIES, Review, analyse
@@ -161,7 +162,11 @@ if show_review:
 if section == SECTIONS[0]:
     show_categories(review)
 elif section == SECTIONS[1]:
-    show_measures(review)
+    if (any(review.get("Role", field).value == "time" for field in review.data)
+            and control("measure-variation", "periods", st.toggle, "Compare distributions across periods", False)):
+        show_grouped_period_distributions(review)
+    else:
+        show_measures(review)
 elif section == SECTIONS[2]:
     show_geography(review)
 elif section == SECTIONS[3]:
