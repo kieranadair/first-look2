@@ -11,6 +11,7 @@ from contribution_charts import show_contributions
 from comparisons import compare, entity_fields
 from distribution_charts import show_measures
 from geography_charts import show_geography
+from crossing_charts import show_crossings
 from relationship_charts import show_relationships
 from temporal_charts import show_grouped_period_distributions
 from time_comparison_charts import show_time_comparison
@@ -177,5 +178,7 @@ elif section == SECTIONS[3]:
         show_time_comparison(review)
 elif section == SECTIONS[4]:
     show_relationships(review)
+elif section == SECTIONS[5]:
+    show_crossings(review)
 else:
     st.info("Charts for this section are planned for a later build. You can review the table’s metadata here.")

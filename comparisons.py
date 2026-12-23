@@ -89,14 +89,22 @@ def operation_scope(review: Review, col: str, grouping: str | None) -> tuple[str
     return (col,)
 
 
-def total_supported(result: Comparison, review: Review, col: str, groups: pd.Series) -> bool:
+def grouped_permission(result: Comparison, review: Review, col: str, label: str, dimensions: tuple[str, ...],
+                       property_name: str, requirement: str) -> bool:
+    checks = [result.allowed(label, review.get(property_name, *operation_scope(review, col, dimension)).value,
+                             f"{requirement} within {dimension}" if len(dimensions) > 1 else requirement)
+              for dimension in dimensions or (None,)]
+    return all(checks)
+
+
+def total_supported(result: Comparison, review: Review, col: str, groups: pd.Series,
+                    dimensions: tuple[str, ...] = ()) -> bool:
     label = f"Total {col}"
     kind = review.get("Quantity kind", col).value
     if kind in ("rate", "ratio", "percentage", "average"):
         result.failed[label] = f"A supplied {kind} cannot be summed"
         return False
-    scope = operation_scope(review, col, result.grouping)
-    rows_allowed = result.allowed(label, review.get("Add across rows", *scope).value, "Row additivity")
+    rows_allowed = grouped_permission(result, review, col, label, dimensions, "Add across rows", "Row additivity")
     time_allowed = True
     valid = review.data[col].notna()
     for date in review.data:
@@ -129,12 +137,17 @@ def compare(review: Review, grouping: str | None = None, *, by_entity: bool = Fa
     if not by_entity and grouping and (review.get("Role", grouping).value != "category" or frame[grouping].nunique() < 2):
         result.failed["Grouping"] = "Requires a category with two or more observed levels"
         return result
+    return calculate_groups(review, groups, result, (grouping,) if grouping else ())
+
+
+def calculate_groups(review: Review, groups: pd.Series, result: Comparison, dimensions: tuple[str, ...]) -> Comparison:
+    frame = review.data
     rows = frame.groupby(groups, sort=False).size()
     result.add("rows", "Rows", "rows", (), rows)
     counts = {"Rows": rows}
     entities: dict[str, str] = {}
     for col in frame:
-        if col == grouping or review.get("Role", col).value != "identifier":
+        if col in dimensions or review.get("Role", col).value != "identifier":
             continue
         entity = review.get("Entity", col).value
         if not entity:
@@ -172,11 +185,16 @@ def compare(review: Review, grouping: str | None = None, *, by_entity: bool = Fa
         result.add("valid", f"Valid {col}", "observations", (col,), valid, population=f"Valid {col}")
         result.add("coverage", f"Valid {col} / Rows", "fraction", (col,), valid / rows,
                    "Rows", divisors=rows)
-        scope = operation_scope(review, col, grouping)
-        if result.allowed(f"Mean {col}", review.get("Mean", *scope).value, "Observation mean"):
+        if len(dimensions) > 1 and (review.get("Repeated aggregate", col).value == "yes"
+                                    or review.get("Measurement key", col).value):
+            reason = "Measurement grain differs from the source rows in these combinations"
+            result.reject(f"Mean {col}", reason)
+            result.reject(f"Total {col}", reason)
+            continue
+        if grouped_permission(result, review, col, f"Mean {col}", dimensions, "Mean", "Observation mean"):
             result.add("mean", f"Mean {col}", unit, (col,), total / valid.where(valid > 0),
                        f"Valid {col}", f"Valid {col}", valid)
-        if total_supported(result, review, col, groups):
+        if total_supported(result, review, col, groups, dimensions):
             result.add("total", f"Total {col}", unit, (col,), total, population=f"Valid {col}")
             for key, entity in entities.items():
                 if frame[key][values.notna()].isna().any():

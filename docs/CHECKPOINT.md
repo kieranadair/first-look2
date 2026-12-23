@@ -2,7 +2,9 @@
 
 ## Start here
 
-**Quantitative relationships implemented.** [#23](https://github.com/kieranadair/first-look2/issues/23) adds R01–R05 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#24 — Compare categorical combinations](https://github.com/kieranadair/first-look2/issues/24). Use GitHub’s native blockers for subsequent tickets.
+**Categorical combinations implemented.** [#24](https://github.com/kieranadair/first-look2/issues/24) adds X01–X03 in [spec #9](https://github.com/kieranadair/first-look2/issues/9). Continue with [#25 — Explore multivariable profiles](https://github.com/kieranadair/first-look2/issues/25). Use GitHub’s native blockers for subsequent tickets.
+
+See crossings.py and crossing_charts.py for crossed bar panels, aligned measures and faceted quantitative pairs. The grouped calculations use the same row and time operation rules as the category comparisons, plus additivity or mean permission for each crossed dimension. Blanks and reference scales retain their meaning when a context level is hidden. Entity pairs require one assignment to the selected crossed dimensions. The Superstore check uses Category by Segment with Region as context. See the [categorical combination controls](../README.md#compare-categorical-combinations).
 
 See relationships.py and relationship_charts.py for paired observations, reviewed entity keys, supported entity calculations, shared group-panel scales and optional overlays. Exclude pairs with incompatible grains or conflicting entity measurements. Eligible transforms preserve the paired population. Least squares, explicit omissions ranked by Cook’s distance and a tricube-weighted local linear smooth each have their own support criteria. Source values remain inspectable. See the [relationship controls](../README.md#explore-quantitative-relationships).
 

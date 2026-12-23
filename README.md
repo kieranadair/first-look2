@@ -314,3 +314,22 @@ on the displayed scales. The smooth uses tricube weights, with a span
 expressed as a percentage of distinct horizontal values. To compare
 influence, select observations ranked by Cook’s distance for omission
 from the second fit. Their points remain visible.
+
+## Compare categorical combinations
+
+Under **Categorical relationships**, choose a category for the bars and
+a separate dimension for the panels. Add another category under
+**Context dimension** to split the panels further. **Show context
+levels** changes which panels and scatterplots are visible in this
+section. The full comparison sets the scales.
+
+Select **Aligned measures** to compare supported calculations against
+the same category order. Each measure has its own scale, shared across
+its panels. **Inspect combinations and calculations** shows the units,
+populations, input counts, and applicable denominators. It distinguishes
+absent cells, cells outside a reviewed hierarchy, and observed cells
+with missing calculation values.
+
+Turn on **Facet quantitative relationships** to compare paired measures
+for each crossed group. The facets use common x and y scales and show
+the paired sample size. Long sets of panels are paged.
