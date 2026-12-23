@@ -78,7 +78,7 @@ def time_series(review: Review, date: str, grouping: str | None = None, item: st
     if date_role == "reference":
         return TimeSeries("none", "This field is a reference date rather than an observation date.")
     if ("Mixed recorded precision", (date,)) in review.facts:
-        return TimeSeries("none", "This field mixes recorded date precisions. Use dates at a consistent precision.")
+        return TimeSeries("none", "This field has mixed recorded date precision. Use dates at a consistent precision.")
     if (review.get("Calendar", date).value or "").casefold() != "gregorian":
         return TimeSeries("none", "Establish a Gregorian calendar for this date field.")
     try:
