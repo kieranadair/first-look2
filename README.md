@@ -4,17 +4,10 @@ An analyst data-sensemaking investigation grounded in Stephen Few's *Now You See
 
 **Fresh conversation: read [docs/CHECKPOINT.md](docs/CHECKPOINT.md) first.** It records current decisions, evidence, limits and the next step.
 
-- [Product conception](docs/product-conception.md)
-- [Complete investigation framework](docs/investigation-framework.md)
-- [Dataset properties and generated operations](docs/dataset-capabilities.md)
-- [Latest investigation-inventory results](docs/research/investigation-inventory-report.md)
-- [Wayfinder map](https://github.com/kieranadair/first-look2/issues/1)
-
-**Publication status:** saved to GitHub after explicit user approval of public publication. The source-rights notes below remain applicable.
-
-Read the [First Look specification](https://github.com/kieranadair/first-look2/issues/9) for the agreed behaviour and acceptance examples. The [UI demo and rule exercises](prototypes/) are exploratory references.
-
-Sample source attribution, pinned revisions, hashes and usage-rights limitations are preserved in [the corpus report](docs/research/sample-dataset-corpus.md) and [manifest](data/samples/manifest.json). No blanket licence for third-party datasets is asserted.
+- [Product decisions](docs/product-conception.md) and [investigation framework](docs/investigation-framework.md)
+- [Metadata and generated operations](docs/dataset-capabilities.md)
+- [Specification and acceptance examples](https://github.com/kieranadair/first-look2/issues/9)
+- [Sample fixtures and attribution](data/samples/README.md)
 
 ## Run First Look
 

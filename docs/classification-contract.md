@@ -1,6 +1,6 @@
-# Initial-analysis classification contract — discussion draft
+# Initial-analysis classification contract
 
-Status: working information baseline recorded in [Define the metadata needed to populate Few’s framework](https://github.com/kieranadair/first-look2/issues/2#issuecomment-7936098050). Chart/data trials will refine it and determine where deterministic rules suffice versus where AI judgement helps. This is not a final implementation schema, selected inference pipeline, or validated automation system. See the [48-investigation matrix](research/chart-requirements-matrix.json), [source research](research/chart-metadata-requirements.md), and [worked cases](classification-worked-cases.md).
+This information contract describes the analytical meaning each investigation can require. Use it with the [requirements matrix](research/chart-requirements-matrix.json), [acquisition workflow](metadata-acquisition.md), and [implemented coverage](integration-verification.md). The contract describes the evidence needed for each binding. Individual facts, calculations, and controls are scoped by the rules that use them.
 
 ## What initial analysis produces
 
@@ -38,15 +38,13 @@ User clarification: establish whether missing records mean no activity or no obs
 Capture separately:
 
 - Date/datetime role and actual precision; typical observed recording increment/cadence, including irregular recording.
-- Use the existing temporal property `absence_meaning` for missing records. Apply zero to activity counts and totals for `zero_activity`. Leave a gap for `no_observation` or `unknown`. An absent record and an empty field in an existing record are distinct. A mean with no observations remains undefined.
+- Use the reviewed **Absence** property for missing records. Apply zero to supported activity counts and additive totals for `zero_activity`. Leave a gap for `null` or unresolved absence. An absent record and an empty field in an existing record are distinct. A mean with no observations remains undefined.
 - Contextually allowable chronological granularities and recurring groups, with the valid measure calculation at each. Daily sales may roll up to weekly/monthly totals; a monthly aggregate does not reveal daily observations. Fine timestamps do not make every fine-grained display meaningful.
 - Consequences for scaffolding, gaps, connection of points, cycle summaries and heatmap cells. A generated date is a display scaffold, not an observation.
 
-The initial analysis should determine these together so templates can populate sensible time views and controls. Detailed implementation and provider choices remain open.
-
 ### Practical breadth and construction defaults
 
-User correction: curated analyst inputs will usually contain the selected ratio or its components, rather than every alternative. A quirk in one sample must not drive a new exception-handling workflow or block this planning stage. Ratios belong among the sums/counts/averages calculations when meaningful; other useful eligible views can coexist and the analyst can scroll to what helps. Possible construction-time AI/Jev defaults and view toggles remain options, not selected mechanisms. Preserve basic calculation meaning without demanding a product decision for each sample discrepancy.
+A supplied ratio and a calculation from its components can support different uses. Offer each when it is meaningful at the binding’s grain and its prerequisites are met.
 
 ## Calculation contract
 
@@ -60,7 +58,7 @@ Each reusable calculation needs:
 6. **Output:** meaning, unit, grain, format, zero/negative/domain behaviour and eligibility for subsequent calculations. Reassess aggregation after derivation; a sum’s result and a ratio’s result have different rollup rules.
 7. **Evidence and result:** supporting determinations/checks; unmet prerequisites or violated conditions; actual support; downstream bindings. Unsupported on this input is different from intrinsically meaningless.
 
-Eligibility should describe a rule and its scope, rather than enumerate every possible grouping combination. Evaluate applicable conditions when generating a binding or changing a view. Exact rule representation remains a later implementation choice.
+Eligibility should describe a rule and its scope, rather than enumerate every possible grouping combination. Evaluate applicable conditions when generating a binding or changing a view.
 
 ### Initial operation families to describe
 
@@ -83,7 +81,7 @@ User-set rule: part-to-whole uses percentages; sums/counts/averages comparisons 
 
 A composition binding additionally states the whole, membership and denominator. `COUNTD(Customer ID)` by Category can be a useful absolute count despite overlapping membership. Dividing each by all customers describes penetration, not a partition summing to 100%. Do not silently offer that as ordinary part-to-whole or normalize summed overlapping distinct counts and call the result a share of unique customers.
 
-Signed measures remain useful for rankings, distributions, relationships and colour. Ordinary treemap area requires nonnegative additive leaf sizes. Examine signedness at the actual binding grain: negative rows do not prove that every grouped total is negative. Signed contribution/Pareto presentation remains an open template choice. Categorical contribution drill-down retains parent bars and the original whole-total denominator for both parents and children; do not normalize children to their parent total.
+Signed measures remain useful for rankings, distributions, relationships and colour. Ordinary treemap area requires nonnegative additive leaf sizes. Examine signedness at the actual binding grain: negative rows do not prove that every grouped total is negative. Ordinary contribution shares and Pareto use nonnegative grouped values and a positive whole. Categorical contribution drill-down retains parent bars and the original whole-total denominator for both parents and children; do not normalize children to their parent total.
 
 ## From knowledge to a populated investigation
 
@@ -92,7 +90,7 @@ For each matrix row:
 1. Resolve required knowledge and any conditions that activate optional enrichment.
 2. Identify meaningful fields, observation populations and calculation candidates.
 3. Evaluate semantic prerequisites, then compute support for the proposed grain/population.
-4. Produce bindings and reasons: supported, conditionally supported pending named context, unsupported by this table, or contradicted by evidence. These are proposed internal distinctions, not selected review-screen badges or a requirement to block the whole app.
+4. Produce bindings and reasons: supported, conditionally supported pending named context, unsupported by this table, or contradicted by evidence.
 5. Apply the prepared template’s design policies and organize the eligible bindings broadly without redundancy. Statistical/model results can inform order and adaptations; ordinary patterns still belong.
 6. On changes to metadata, grouping or interactions, revisit dependent calculations/support according to the investigation. Filtering is purposeful removal for clarity/inspection, not universal population selection or automatic percentage rebasing. Brushing retains context. Categorical drill-down adds detail while retaining original bars and the same whole-total denominator.
 
@@ -122,10 +120,4 @@ The matrix remains the detailed list of all 48 consumers, including candidate in
 
 ## Establishment and review
 
-Acquisition is developed separately in [Establishing analytical metadata](metadata-acquisition.md), with a [25-key recipe inventory](research/metadata-acquisition-recipes.json) and [cross-dataset design trials](research/metadata-acquisition-trials.md). These distinguish measured evidence, manual semantic hypotheses and expected binding consequences; they do not constitute an automated inference system.
-
-Python profiling/checks can establish observed properties and test interpretations. Source definitions and business context support intended semantics. LLM/Jev judgements can propose meanings and operation applicability using that evidence. Libraries can supply computation and external matching. These are candidate responsibilities, not a validated or selected pipeline.
-
-The first screen should be populated with the resulting descriptions, roles, meanings, relationships, calculations and context; source observations and evidence should be inspectable, and interpretations amendable. Corrections must affect dependent bindings. The analyst should not be forced to understand serialization, fill every statistic, or design charts. Detailed visual layout is deferred.
-
-Next, exercise this working baseline against the prepared charts and representative datasets. Label expected outputs, distinguish observed facts from assumed meanings, and inspect investigation prerequisites. Use results to refine the contract and determine where deterministic rules suffice versus where AI judgement helps. The current manual examples do not establish generalisability or inference accuracy.
+Use the [metadata workflow](metadata-acquisition.md#agreed-workflow) to distinguish source facts, measured evidence, inferred meanings and corrections. Inspect and amend interpretations in metadata review. Re-evaluate dependent bindings after an amendment.

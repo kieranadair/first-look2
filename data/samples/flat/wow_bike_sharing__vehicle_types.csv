@@ -1,3 +1,0 @@
-data.vehicle_types.Index,form_factor,max_range_meters,propulsion_type,vehicle_type_id
-1,bicycle,,human,1
-2,bicycle,55844.24,electric_assist,2

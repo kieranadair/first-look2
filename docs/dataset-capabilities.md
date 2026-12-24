@@ -74,15 +74,4 @@ Do not conflate two decisions:
 - **Eligible coverage:** which operations and investigations are supported by the dataset?
 - **Initial presentation:** which supported levels, views and combinations are shown first, and how are the remainder reached?
 
-The user has established holistic coverage with useful defaults and drill-down. Exact default/cardinality thresholds and control layouts remain to test. This does not reopen the product purpose or the chosen Analytical Journal feel.
-
-## Changes to the existing work
-
-- The classification contract describes properties and the lineage of generated calculations; it is not a catalogue of predefined metrics.
-- The semantic judgement contract primarily obtains meanings, entities, relationships, aggregation capabilities and context. Its optional calculation-candidate specimen illustrates a supported expression; it is not a mandatory model call for each ratio.
-- Acquisition recipes gather facts needed by operation and chart rules. They do not need a bespoke metric interpretation for every generated sum/count expression.
-- The 48-chart criteria continue to evaluate the resulting bindings. Passing means inclusion; initial presentation can use the hierarchy/default mechanisms above.
-
-The bounded operation-inventory exercise is now executable: see [results and limits](research/operation-inventory-report.md) and `prototypes/operation-inventory/`. The same rules generated 865 operation/grouping assignments from manually normalised properties across seven tables, without a named metric list. Temporal/shape transformations and chart flags remain outside that implementation.
-
-See the separate [investigation-inventory exercise](research/investigation-inventory-report.md). It evaluates assignments/families against the 48 criteria variants with provisional policies and explicit unresolved states. It does not imply exhaustive candidate generation or production-approved chart defaults.
+Keep supported bindings reachable through grouping, useful defaults, and drill-down. See the [chart-build policy](chart-build-policy.md) for eligibility and the [integration report](integration-verification.md) for implemented views.

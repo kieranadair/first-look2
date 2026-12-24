@@ -1,6 +1,6 @@
 # Coding and verification guide
 
-Load this guide when writing, modifying or testing code, including prototypes. It is not required for planning, research or grilling sessions.
+Load this guide when writing, modifying, testing, or reviewing code. It is not required for planning, research or grilling sessions.
 
 User instructions take precedence over generic skill defaults.
 
@@ -9,8 +9,6 @@ User instructions take precedence over generic skill defaults.
 - Develop for analysts working on laptops and desktop PCs. Mobile layouts and mobile viewport checks are not current requirements. Choose checks from the product context rather than applying a generic responsive-web checklist.
 
 ## Checks
-
-Run `./prototypes/check.sh` from the repository root for both analytical suites. It reads the checked-in evidence. Regenerate evidence only when the exercise inputs or logic change, then review the diff.
 
 Run `./check.sh` for application type checking and tests. CI runs the same command.
 

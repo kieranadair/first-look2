@@ -1,6 +1,6 @@
 {
   "title": "Few investigation to initial-analysis knowledge requirements",
-  "status": "Research proposal; no rule engine or empirical generalisability claim",
+  "status": "Design dependency reference; see the integration report for implementation coverage",
   "generated_utc": "2026-12-22T02:40:55.969277+00:00",
   "scope": "All catalogue investigations, including explicitly labelled candidates; not all must appear for every dataset",
   "common_required_knowledge": [
@@ -178,7 +178,7 @@
       "eligibility": "Size is nonnegative and additive across displayed leaves; hierarchy/memberships must not double-count the intended whole. Standalone dimensions need no invented hierarchy.",
       "derivation": "Compute leaf sizes and rollups from valid grain; keep signed colour measure separate.",
       "bindings": "leaf identity, optional parents, size, colour, units",
-      "template_or_view_policy": "Area/colour legends; level and layout threshold; zero/negative-size alternative; drill.",
+      "template_or_view_policy": "Offer treemaps for a reviewed hierarchy or more than 16 items. Area uses a nonnegative contribution. A second eligible calculation can supply colour on a common scale.",
       "source_ids": [
         "F0",
         "P1",
@@ -202,7 +202,7 @@
       "eligibility": "A ranked entity population and interpretable contribution per entity; distinguish disjoint deciles from overlapping top-X-percent groups; signed/zero totals need a chosen alternative interpretation.",
       "derivation": "Aggregate to entity first, rank with tie handling, form population fractions, compute interval and cumulative contributions with explicit denominator.",
       "bindings": "entity, contribution, rank/fraction, cumulative share",
-      "template_or_view_policy": "Tie/decile construction, negative handling and Pareto/Lorenz choice unresolved; do not label all signed cumulative curves ordinary composition.",
+      "template_or_view_policy": "Pareto uses nonnegative grouped contributions and a positive whole. Rank from largest to smallest and break ties by item label. Decile and Lorenz alternatives are separate design choices.",
       "source_ids": [
         "F0",
         "D1"
@@ -228,7 +228,7 @@
       "eligibility": "Comparable period values, identities and units; endpoint completeness and entrants/exits known.",
       "derivation": "Aggregate each period at same grain; align categories; compute shares using explicit period population if requested.",
       "bindings": "category, period A/B, value, units",
-      "template_or_view_policy": "Endpoint selection; missing vs zero; absolute vs share; common category order; drill.",
+      "template_or_view_policy": "Use common endpoint periods. Connect comparable complete observations and keep one-sided values visible as dots.",
       "source_ids": [
         "F0",
         "D1",
@@ -254,7 +254,7 @@
       "eligibility": "Same semantic conditions as endpoint values and valid intermediate period aggregation.",
       "derivation": "Build chronological series per category retaining observed gaps; compute stated shares.",
       "bindings": "time, category/series, value",
-      "template_or_view_policy": "Period grain, whole/filter scope and series selection; preserve link to endpoint comparison.",
+      "template_or_view_policy": "Keep gaps and recorded observation dates in the trajectory. Period shares retain the whole across item selection.",
       "source_ids": [
         "F0",
         "V3"
@@ -297,7 +297,7 @@
       "eligibility": "Meaningful numeric observations with usable support and resolution; constant/small groups require deliberate handling.",
       "derivation": "Compute equal-width intervals and count/percentage of valid observations; retain exact underlying values.",
       "bindings": "bin edges, count/frequency, unit, support",
-      "template_or_view_policy": "Bin width/closure/nice edges and percent denominator; interactive bin changes; no universal bin threshold.",
+      "template_or_view_policy": "Use equal-width intervals with a closed final edge and adjustable bin count. Keep the underlying observations accessible.",
       "source_ids": [
         "F0",
         "V1"
@@ -363,7 +363,7 @@
       "eligibility": "Meaningful common measurement and supported category populations; precomputed summaries cannot recover original shapes.",
       "derivation": "Compute group Q1/median/Q3 and selected whiskers; retain outlier observations.",
       "bindings": "group, box statistics, outlier points, units/support",
-      "template_or_view_policy": "Min/max vs 1.5-IQR convention; consistent group order; detailed-view route.",
+      "template_or_view_policy": "Use observed whisker endpoints within 1.5 interquartile ranges. Keep detailed observations accessible.",
       "source_ids": [
         "F0",
         "D1"
@@ -594,7 +594,7 @@
       "eligibility": "Valid base series with meaningful ordered windows and known gaps/cadence.",
       "derivation": "Compute rolling average with explicit time-duration or observation-count window and required support.",
       "bindings": "base series, smoothed value, window metadata",
-      "template_or_view_policy": "Centred/trailing and edge behavior; window semantics; missing treatment; source line retained.",
+      "template_or_view_policy": "Use a trailing window of complete usable periods and retain the actual series.",
       "source_ids": [
         "F0",
         "V3"
@@ -618,7 +618,7 @@
       "eligibility": "Comparable values over stated reference span, with chosen aggregation and support.",
       "derivation": "Compute low/mean/high of plotted series within stated reference population.",
       "bindings": "time, value, reference statistics",
-      "template_or_view_policy": "Reference span/filter behavior; absolute vs transformed units; reference values describe plotted data.",
+      "template_or_view_policy": "Use all usable values at the selected grain for low, mean and high. Zooming retains the reference span.",
       "source_ids": [
         "F0"
       ],
@@ -667,7 +667,7 @@
       "eligibility": "Exact whole and support defined; category shares per period, time shares of a series total, and percent change are different questions.",
       "derivation": "Compute specified numerator/denominator at stated time/group/filter scope.",
       "bindings": "time, percentage, series, denominator identity",
-      "template_or_view_policy": "Denominator choice remains unresolved in original notes; mixed signs and zero totals need explicit handling.",
+      "template_or_view_policy": "Use the full eligible whole in each period. Ordinary shares require nonnegative contributions and a positive valid whole.",
       "source_ids": [
         "F0",
         "D1"
@@ -717,7 +717,7 @@
       "eligibility": "Meaningful relative-scale measure and valid nonzero baseline; negative/near-zero bases require interpretation; interval-scale values may not support ratios.",
       "derivation": "Compute 100*x_t/x_base and retain base time/value per series.",
       "bindings": "time, index, series, base metadata",
-      "template_or_view_policy": "Common or per-series base; baseline date availability; distinguish from inflation/FX or growth rate.",
+      "template_or_view_policy": "Use a shared date with a positive value for each series and meaningful zeros. Index each series to its own baseline value.",
       "source_ids": [
         "F0",
         "V2"
@@ -765,7 +765,7 @@
       "eligibility": "Meaningful dense time series, valid baseline/deviation and enough aligned series/points to justify compression; date presence alone insufficient.",
       "derivation": "Derive deviations, preserve sign, split into magnitude bands, reflect/fold using specified thresholds.",
       "bindings": "time, series, signed deviation, baseline, bands",
-      "template_or_view_policy": "Common vs independent ranges; legends; clipping/overflow; band count and display density are policy, not field metadata.",
+      "template_or_view_policy": "Use three signed bands around the series mean. Set widths from the full reference series.",
       "source_ids": [
         "F0",
         "V3"
@@ -790,7 +790,7 @@
       "eligibility": "Valid cycle grouping in relevant calendar, repeated cycles and comparable support/exposure; weekday sales averages must first choose day-level totals if source is transactions.",
       "derivation": "Create appropriate period series, then group by recurring position and calculate intended summary.",
       "bindings": "cycle position/order, group average, support",
-      "template_or_view_policy": "Equal-day vs observation weighting; complete cycles; business/weekend definitions.",
+      "template_or_view_policy": "Give each usable period equal weight in the recurring-position mean. Confirmed zeros count.",
       "source_ids": [
         "F0",
         "L1",
@@ -824,7 +824,7 @@
       "eligibility": "Average-cycle conditions plus ordered successive occurrences within each recurring group.",
       "derivation": "Partition base series by weekday/month/etc; retain chronology within each group and calculate group reference mean.",
       "bindings": "cycle position, occurrence time/order, value, group reference",
-      "template_or_view_policy": "Cycle arrangement, shared scale, starting position and support; not just weekday-average line.",
+      "template_or_view_policy": "Keep date-ordered values behind each recurring position. Apply the selected start position to both companion views.",
       "source_ids": [
         "F0",
         "L1",
@@ -858,7 +858,7 @@
       "eligibility": "Two meaningful temporal coordinates at supported resolution; sufficient coverage and density; compatible aggregation for each cell.",
       "derivation": "Map timestamp to ordered calendar coordinates; aggregate cell values; distinguish absent/unobserved/nonexistent dates from zero.",
       "bindings": "calendar row/column, cell value, optional series",
-      "template_or_view_policy": "Coordinate choice based on process; timezone/DST, unequal month lengths, cell size, colour scale.",
+      "template_or_view_policy": "Use hours by date or days by month at supported recorded precision. Preserve missing and outside-span states and a stable colour scale.",
       "source_ids": [
         "F0",
         "L1",
@@ -916,7 +916,7 @@
       "eligibility": "Comparable time series with a meaningful offset unit and enough overlap; business context supports investigating a delayed association.",
       "derivation": "Shift display time with explicit signed offset while retaining original time; align comparable periods.",
       "bindings": "original time, shifted time, series, offset, aligned values",
-      "template_or_view_policy": "Calendar vs row shift, search range/estimator and overlap; exploratory association, not causation.",
+      "template_or_view_policy": "Align period starts and allow calendar shifts of up to 12 periods when at least three usable pairs remain. Preserve the original dates.",
       "source_ids": [
         "F0",
         "L1"
@@ -966,7 +966,7 @@
       "eligibility": "Monetary meaning, nominal/already-real status, suitable index and matching periods established; currency alone insufficient.",
       "derivation": "Preserve nominal; compute real_t=nominal_t*index_base/index_t after versioned mapping.",
       "bindings": "time, nominal/adjusted amount, index and base",
-      "template_or_view_policy": "Index relevance, frequency mapping, missing index values and revisions; separate from FX conversion/rebasing.",
+      "template_or_view_policy": "Use a reviewed nominal quantity and a supplied price index with source, geography and reference period. Preserve gaps in the index and keep the nominal comparison available.",
       "source_ids": [
         "F0"
       ],
@@ -1036,7 +1036,7 @@
       "eligibility": "Meaningful paired observations and support for local smoothing.",
       "derivation": "Fit selected smoother; preserve underlying points and input population.",
       "bindings": "scatter binding, smooth curve",
-      "template_or_view_policy": "Algorithm/bandwidth/robustness settings; do not choose highest-scoring curve mechanically.",
+      "template_or_view_policy": "Use a supported local linear smooth with tricube weights. Express the span as a percentage of distinct horizontal values.",
       "source_ids": [
         "F0"
       ],
@@ -1057,7 +1057,7 @@
       "eligibility": "Transformation domain valid (e.g. positive for ordinary log); transformed quantity interpretable.",
       "derivation": "Apply named reversible/explainable transform retaining source values.",
       "bindings": "transformed X/Y, source units, transform identity",
-      "template_or_view_policy": "Log/sqrt/reciprocal/etc choice; zeros/negatives; axis labels; no silent row removal.",
+      "template_or_view_policy": "Offer log10 for positive values and square root for nonnegative values. Preserve access to the original paired observations.",
       "source_ids": [
         "F0",
         "A1",
@@ -1226,7 +1226,7 @@
       "eligibility": "Coherent profile representation plus stable entity linkage.",
       "derivation": "Evaluate selected ranges/categories on profile population and flag selected entities; retain other lines.",
       "bindings": "profile, brush predicates, selected keys",
-      "template_or_view_policy": "Selection vs reference population, cross-view linking, context opacity.",
+      "template_or_view_policy": "Highlight selected profiles while keeping peers visible.",
       "source_ids": [
         "F0"
       ],
@@ -1247,7 +1247,7 @@
       "eligibility": "Filter predicates meaningful for selected fields and profile grain.",
       "derivation": "Restrict population explicitly and recompute stated downstream domains/summaries.",
       "bindings": "profile, filters, retained keys",
-      "template_or_view_policy": "Distinct from brushing; domain/reference recalculation and reset state.",
+      "template_or_view_policy": "Filter profiles within the view and retain the original axis ranges.",
       "source_ids": [
         "F0",
         "L1"
@@ -1363,7 +1363,7 @@
     },
     "R0": {
       "title": "Preserved statistical/model research",
-      "url": "tabular-models-and-relevance.md",
+      "url": "https://github.com/kieranadair/first-look2/blob/12025ce76cce4424fd963ebe79610a917a62901b/docs/research/tabular-models-and-relevance.md",
       "scope": "Existing candidate-method evidence and qualifications; no empirical app evaluation"
     }
   },

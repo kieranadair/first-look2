@@ -175,7 +175,7 @@
         "roles"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Area/colour legends; level and layout threshold; zero/negative-size alternative; drill.",
+      "source_policy": "Offer treemaps for a reviewed hierarchy or more than 16 items. Area uses a nonnegative contribution. A second eligible calculation can supply colour on a common scale.",
       "source_ids": [
         "F0",
         "P1",
@@ -186,7 +186,7 @@
       "investigation_id": "C04",
       "section": 1,
       "name": "Pareto/decile concentration",
-      "template_status": "candidate",
+      "template_status": "catalogued_with_open_details",
       "evaluation_scope": "one assigned investigation binding",
       "common_required_flags": [
         "roles_assigned",
@@ -222,7 +222,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Tie/decile construction, negative handling and Pareto/Lorenz choice unresolved; do not label all signed cumulative curves ordinary composition.",
+      "source_policy": "Pareto uses nonnegative grouped contributions and a positive whole. Rank from largest to smallest and break ties by item label. Decile and Lorenz alternatives are separate design choices.",
       "source_ids": [
         "F0",
         "D1"
@@ -271,7 +271,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Endpoint selection; missing vs zero; absolute vs share; common category order; drill.",
+      "source_policy": "Use common endpoint periods. Connect comparable complete observations and keep one-sided values visible as dots.",
       "source_ids": [
         "F0",
         "D1",
@@ -320,7 +320,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Period grain, whole/filter scope and series selection; preserve link to endpoint comparison.",
+      "source_policy": "Keep gaps and recorded observation dates in the trajectory. Period shares retain the whole across item selection.",
       "source_ids": [
         "F0",
         "V3"
@@ -409,7 +409,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Bin width/closure/nice edges and percent denominator; interactive bin changes; no universal bin threshold.",
+      "source_policy": "Use equal-width intervals with a closed final edge and adjustable bin count. Keep the underlying observations accessible.",
       "source_ids": [
         "F0",
         "V1"
@@ -548,7 +548,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Min/max vs 1.5-IQR convention; consistent group order; detailed-view route.",
+      "source_policy": "Use observed whisker endpoints within 1.5 interquartile ranges. Keep detailed observations accessible.",
       "source_ids": [
         "F0",
         "D1"
@@ -1006,7 +1006,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Centred/trailing and edge behavior; window semantics; missing treatment; source line retained.",
+      "source_policy": "Use a trailing window of complete usable periods and retain the actual series.",
       "source_ids": [
         "F0",
         "V3"
@@ -1053,7 +1053,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Reference span/filter behavior; absolute vs transformed units; reference values describe plotted data.",
+      "source_policy": "Use all usable values at the selected grain for low, mean and high. Zooming retains the reference span.",
       "source_ids": [
         "F0"
       ]
@@ -1148,7 +1148,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Denominator choice remains unresolved in original notes; mixed signs and zero totals need explicit handling.",
+      "source_policy": "Use the full eligible whole in each period. Ordinary shares require nonnegative contributions and a positive valid whole.",
       "source_ids": [
         "F0",
         "D1"
@@ -1248,7 +1248,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Common or per-series base; baseline date availability; distinguish from inflation/FX or growth rate.",
+      "source_policy": "Use a shared date with a positive value for each series and meaningful zeros. Index each series to its own baseline value.",
       "source_ids": [
         "F0",
         "V2"
@@ -1342,7 +1342,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Common vs independent ranges; legends; clipping/overflow; band count and display density are policy, not field metadata.",
+      "source_policy": "Use three signed bands around the series mean. Set widths from the full reference series.",
       "source_ids": [
         "F0",
         "V3"
@@ -1402,7 +1402,7 @@
           "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
         }
       ],
-      "source_policy": "Equal-day vs observation weighting; complete cycles; business/weekend definitions.",
+      "source_policy": "Give each usable period equal weight in the recurring-position mean. Confirmed zeros count.",
       "source_ids": [
         "F0",
         "L1",
@@ -1459,7 +1459,7 @@
           "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
         }
       ],
-      "source_policy": "Cycle arrangement, shared scale, starting position and support; not just weekday-average line.",
+      "source_policy": "Keep date-ordered values behind each recurring position. Apply the selected start position to both companion views.",
       "source_ids": [
         "F0",
         "L1",
@@ -1520,7 +1520,7 @@
           "note": "Basic weekday/month extraction only needs established calendar/timezone; holiday applicability and business weekends need additional context."
         }
       ],
-      "source_policy": "Coordinate choice based on process; timezone/DST, unequal month lengths, cell size, colour scale.",
+      "source_policy": "Use hours by date or days by month at supported recorded precision. Preserve missing and outside-span states and a stable colour scale.",
       "source_ids": [
         "F0",
         "L1",
@@ -1620,7 +1620,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Calendar vs row shift, search range/estimator and overlap; exploratory association, not causation.",
+      "source_policy": "Align period starts and allow calendar shifts of up to 12 periods when at least three usable pairs remain. Preserve the original dates.",
       "source_ids": [
         "F0",
         "L1"
@@ -1720,7 +1720,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Index relevance, frequency mapping, missing index values and revisions; separate from FX conversion/rebasing.",
+      "source_policy": "Use a reviewed nominal quantity and a supplied price index with source, geography and reference period. Preserve gaps in the index and keep the nominal comparison available.",
       "source_ids": [
         "F0"
       ]
@@ -1859,7 +1859,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Algorithm/bandwidth/robustness settings; do not choose highest-scoring curve mechanically.",
+      "source_policy": "Use a supported local linear smooth with tricube weights. Express the span as a percentage of distinct horizontal values.",
       "source_ids": [
         "F0"
       ]
@@ -1907,7 +1907,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Log/sqrt/reciprocal/etc choice; zeros/negatives; axis labels; no silent row removal.",
+      "source_policy": "Offer log10 for positive values and square root for nonnegative values. Preserve access to the original paired observations.",
       "source_ids": [
         "F0",
         "A1",
@@ -2249,7 +2249,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Selection vs reference population, cross-view linking, context opacity.",
+      "source_policy": "Highlight selected profiles while keeping peers visible.",
       "source_ids": [
         "F0"
       ]
@@ -2293,7 +2293,7 @@
         "units"
       ],
       "conditional_dependencies": [],
-      "source_policy": "Distinct from brushing; domain/reference recalculation and reset state.",
+      "source_policy": "Filter profiles within the view and retain the original axis ranges.",
       "source_ids": [
         "F0",
         "L1"
